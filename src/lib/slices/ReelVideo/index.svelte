@@ -28,7 +28,7 @@
          up: 28.5rem at md, 30rem from lg; the 3rem added back is the frame's
          own padding. svh, not dvh, so the width holds still while a tablet's
          toolbar slides. Below 20rem wide it stops shrinking: a window under
-         about 600px tall scrolls rather than shows a postage stamp. -->
+         about 620px tall (about 600px at md) scrolls rather than shows a postage stamp. -->
     <div
       class="mx-auto bg-bone p-3 text-charcoal md:max-w-[max(20rem,calc((100svh-28.5rem)*16/9+3rem))] md:p-6 lg:max-w-[max(20rem,calc((100svh-30rem)*16/9+3rem))]"
     >

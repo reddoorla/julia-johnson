@@ -3,7 +3,7 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 
 // The home page is one screen (the operator, 2026-12-01): nav, reel and
 // footer fit without a scroll. From md up the reel's frame takes its width
-// from the screen's height; below md the stacked page already fits a phone.
+// from the window's height; below md the stacked page already fits a phone.
 // Geometry, so this is scaffold tier: jsdom performs no layout.
 for (const size of [
   { width: 1920, height: 1080 },
@@ -14,6 +14,9 @@ for (const size of [
   { width: 1366, height: 657 },
   { width: 1280, height: 720 },
   { width: 1024, height: 700 },
+  // An md width where the md budget (28.5rem), not the window's width,
+  // sets the reel: review round 2 found no case covering it.
+  { width: 1000, height: 640 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
 ]) {
