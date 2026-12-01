@@ -60,6 +60,19 @@ test.describe("with her content", () => {
     await expect(page).toHaveURL(nextHref!);
     await expect(more.getByRole("link", { name: /previous/i })).toHaveAttribute("href", firstHref!);
   });
+
+  test("the mobile menu passes axe when open", { tag: "@smoke" }, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.getByRole("button", { name: /open menu/i }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    const { violations, incomplete } = await axe(page).include('[role="dialog"]').analyze();
+    // axe files a link that sits 1:1 on its ground under the overlay as
+    // "incomplete" rather than a violation, so the contrast rule reads both.
+    const failed = [...violations, ...incomplete.filter((v) => v.id === "color-contrast")];
+    expect(failed.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+  });
 });
 
 // Nothing scrolls sideways at 390 (the brief's bar for mobile). Asked with
