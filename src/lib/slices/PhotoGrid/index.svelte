@@ -118,7 +118,9 @@
     </ul>
   </ContentBand>
 
-  <Modal bind:open label="Photo viewer" class="photo-lightbox">
+  <!-- The viewer opens wider than Modal's default 32rem: "Open larger" has to
+       be larger than the tile, and a single-photo banner is 1216px wide. -->
+  <Modal bind:open label="Photo viewer" dialogClass="max-w-[min(96vw,100rem)]">
     {#if photo}
       <figure class="flex flex-col items-center gap-3">
         <img
