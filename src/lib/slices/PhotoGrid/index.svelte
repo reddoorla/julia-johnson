@@ -1,11 +1,9 @@
 <script lang="ts">
   import { isFilled, type Content } from "@prismicio/client";
   import { PrismicImage, type SliceComponentProps } from "@prismicio/svelte";
-  import ChevronLeft from "@lucide/svelte/icons/chevron-left";
-  import ChevronRight from "@lucide/svelte/icons/chevron-right";
   import ContentBand from "$lib/components/ContentBand.svelte";
-  import Modal from "$lib/components/Modal.svelte";
-  import { imgix } from "$lib/utils/image";
+  import PhotoViewer from "$lib/components/PhotoViewer.svelte";
+  import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
 
@@ -56,34 +54,25 @@
         : "(min-width: 768px) 25vw, 50vw",
   );
 
-  // The lightbox (defect 5: on Squarespace nothing opened a photo larger).
-  // Modal.svelte is a native <dialog>: focus containment, Escape and focus
-  // restore come from the platform. The arrows are this slice's own.
+  // The viewer (defect 5: on Squarespace nothing opened a photo larger).
+  // PhotoViewer is a full-screen native <dialog>: focus containment, Escape
+  // and focus restore come from the platform; arrows, keys and swipe page it.
   let open = $state(false);
   let current = $state(0);
-  const photo = $derived(photos[current]);
   const show = (i: number) => {
     current = i;
     open = true;
   };
-  const step = (by: number) => {
-    if (!photos.length) return;
-    current = (current + by + photos.length) % photos.length;
-  };
-  function onkeydown(e: KeyboardEvent) {
-    if (!open) return;
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      step(1);
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      step(-1);
-    }
-  }
   const altFor = (i: number) => photos[i]?.image.alt || `Photo ${i + 1} of ${photos.length}`;
+  const viewerPhotos = $derived(
+    photos.map((p, i) => ({
+      src: imgix(p.image.url, { w: 2000 }),
+      srcset: srcset(p.image.url, [1200, 2000, 2880]),
+      alt: altFor(i),
+      caption: p.caption,
+    })),
+  );
 </script>
-
-<svelte:window {onkeydown} />
 
 {#if photos.length}
   <ContentBand
@@ -118,45 +107,5 @@
     </ul>
   </ContentBand>
 
-  <!-- The viewer opens wider than Modal's default 32rem: "Open larger" has to
-       be larger than the tile, and a single-photo banner is 1216px wide.
-       The photo's cap is the panel's height (Modal: 90vh; dvh here, which is
-       never larger) less 11rem: padding 4, gap 0.75, one caption line 1.25,
-       mt-4 1 and the arrows 2.75 make 9.75rem, and the rest allows a second
-       caption line. Previous/Next then stay inside the panel unscrolled. -->
-  <Modal bind:open label="Photo viewer" dialogClass="max-w-[min(96vw,100rem)]">
-    {#if photo}
-      <figure class="flex flex-col items-center gap-3">
-        <img
-          src={imgix(photo.image.url, { w: 2000 })}
-          alt={altFor(current)}
-          class="max-h-[calc(90dvh-11rem)] w-auto max-w-full object-contain"
-        />
-        <figcaption class="text-sm text-secondary">
-          {#if photo.caption}{photo.caption} ·
-          {/if}<span aria-live="polite">{current + 1} / {photos.length}</span>
-        </figcaption>
-      </figure>
-      {#if photos.length > 1}
-        <div class="mt-4 flex justify-center gap-4">
-          <button
-            type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone focus-visible:outline-charcoal"
-            aria-label="Previous photo"
-            onclick={() => step(-1)}
-          >
-            <ChevronLeft size={22} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone focus-visible:outline-charcoal"
-            aria-label="Next photo"
-            onclick={() => step(1)}
-          >
-            <ChevronRight size={22} aria-hidden="true" />
-          </button>
-        </div>
-      {/if}
-    {/if}
-  </Modal>
+  <PhotoViewer photos={viewerPhotos} bind:open bind:index={current} />
 {/if}

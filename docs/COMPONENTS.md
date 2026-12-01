@@ -18,6 +18,7 @@ source. It is the fastest way to recognise what a thing does.
 | module | surface | tests | its own first paragraph |
 | --- | --- | --- | --- |
 | [`animateIn.ts`](../src/lib/actions/animateIn.ts) | `animateIn` | 34 |  |
+| [`swipe.ts`](../src/lib/actions/swipe.ts) | `SWIPE_MIN_PX`, `swipe` | 5 | Horizontal swipe on touch, pen or mouse, as a Svelte action: `use:swipe={(dir) => …}` calls back with "left" or "right" |
 | [`trapFocus.ts`](../src/lib/actions/trapFocus.ts) | `trapFocus` | 24 | Focus management for modal overlays (WCAG 2.4.3 focus order + 2.1.2 no keyboard trap). Apply with `use:trapFocus` to an overlay element that is gated by an `{#if}` block, so the action's mount/destroy lifecycle matches open/close |
 | [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 8 |  |
 | [`cms-href.ts`](../src/lib/cms-href.ts) | `withDocumentLinks` | 2 | Document links as the hrefs the routes-free client cannot fill |
@@ -41,6 +42,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `dialogClass`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
 | [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions` | 3 |  |
 | [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo` | 17 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
+| [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label` | 6 | The photo on show, 0-based. Bindable, so the caller opens on a photo |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
 | [`PrismicPreview.svelte`](../src/lib/components/PrismicPreview.svelte) | — | — |  |
 | [`PrivacyNotice.svelte`](../src/lib/components/PrivacyNotice.svelte) | — | 1 |  |
@@ -75,6 +77,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`instantNavScroll.ts`](../src/lib/utils/instantNavScroll.ts) | `disableSmoothScroll`, `restoreSmoothScroll` | 5 |  |
 | [`preNavIntercept.ts`](../src/lib/utils/preNavIntercept.ts) | `shouldIntercept` | 11 |  |
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
+| [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 1 | Stop the document scrolling behind an open overlay, and return the undo |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-59 modules, 417 tests behind them.
+62 modules, 429 tests behind them.

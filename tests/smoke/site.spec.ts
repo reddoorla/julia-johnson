@@ -155,8 +155,13 @@ test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => 
     .click();
   const viewer = page.getByRole("dialog", { name: "Photo viewer" });
   await expect(viewer.getByText(/^1 \/ \d+$/)).toBeVisible();
-  const { violations } = await axe(page).include("dialog[open]").analyze();
+  const { violations, incomplete } = await axe(page).include("dialog[open]").analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+  // A pass needs a measurement: text whose ground axe could not find lands in
+  // `incomplete`, not `violations`, and the line above would pass it unread.
+  // That is how a 2.16:1 counter passed while the dialog sat at z auto.
+  const unmeasured = incomplete.filter((r) => r.id === "color-contrast");
+  expect(unmeasured.flatMap((r) => r.nodes.map((n) => n.html))).toEqual([]);
 });
 
 // R12 / WCAG 2.4.7: the keyboard ring must show on every ground the site

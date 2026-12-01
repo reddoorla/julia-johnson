@@ -1,0 +1,106 @@
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/svelte";
+import { tick } from "svelte";
+import PhotoViewer from "./PhotoViewer.svelte";
+
+beforeAll(() => {
+  // jsdom has no showModal (as in Modal.test.ts).
+  if (!HTMLDialogElement.prototype.showModal) {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    HTMLDialogElement.prototype.close = function () {
+      this.removeAttribute("open");
+      this.dispatchEvent(new Event("close"));
+    };
+  }
+});
+afterEach(() => cleanup());
+
+const photos = [
+  { src: "a.jpg", alt: "Nairobi asleep on a rug", caption: "On the rug" },
+  { src: "b.jpg", alt: "Nairobi at the beach" },
+  { src: "c.jpg", alt: "Nairobi in the snow" },
+];
+const dialog = () => document.querySelector("dialog")!;
+const shown = () => dialog().querySelector("figure img")?.getAttribute("alt");
+const isOpen = () => dialog().hasAttribute("open");
+
+// jsdom has no PointerEvent constructor; a MouseEvent carrying the fields the
+// swipe action reads stands in.
+function drag(node: Element, fromX: number, toX: number) {
+  for (const [type, x] of [
+    ["pointerdown", fromX],
+    ["pointerup", toX],
+  ] as const) {
+    const e = new MouseEvent(type, { clientX: x, clientY: 0, bubbles: true });
+    Object.assign(e, { pointerId: 1, isPrimary: true, pointerType: "touch" });
+    node.dispatchEvent(e);
+  }
+}
+
+describe("PhotoViewer", () => {
+  it("opens on the photo it is given, named, with a counter and that photo's caption", async () => {
+    render(PhotoViewer, { props: { photos, open: true, index: 0 } });
+    await tick();
+    expect(isOpen()).toBe(true);
+    expect(dialog().getAttribute("aria-label")).toBe("Photo viewer");
+    expect(shown()).toBe("Nairobi asleep on a rug");
+    expect(dialog().textContent).toContain("1 / 3");
+    expect(dialog().querySelector("figcaption")?.textContent?.trim()).toBe("On the rug");
+  });
+
+  it("opens with focus on Next, not on the ✕", async () => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    await tick();
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Next photo");
+  });
+
+  it("pages with the arrow keys, the buttons and a swipe, wrapping at both ends", async () => {
+    const { getByRole } = render(PhotoViewer, { props: { photos, open: true, index: 2 } });
+    await tick();
+    await fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(shown()).toBe("Nairobi asleep on a rug");
+    await fireEvent.click(getByRole("button", { name: "Previous photo", hidden: true }));
+    expect(shown()).toBe("Nairobi in the snow");
+    drag(dialog().querySelector("figure")!, 300, 100);
+    await tick();
+    expect(shown()).toBe("Nairobi asleep on a rug");
+    drag(dialog().querySelector("figure")!, 100, 300);
+    await tick();
+    expect(shown()).toBe("Nairobi in the snow");
+  });
+
+  it("closes from the ✕ and from the dark around the photo, but not from the photo", async () => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    await fireEvent.click(dialog().querySelector("figure img")!);
+    expect(isOpen()).toBe(true);
+    // The dark beside the photo: the stage the photo sits on.
+    await fireEvent.click(dialog().querySelector("figure img")!.parentElement!);
+    expect(isOpen()).toBe(false);
+
+    cleanup();
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    await fireEvent.click(dialog().querySelector('button[aria-label="Close"]')!);
+    expect(isOpen()).toBe(false);
+  });
+
+  it("locks the page's scroll while open and gives it back on close", async () => {
+    const { rerender } = render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    expect(document.body.style.overflow).toBe("hidden");
+    await rerender({ photos, open: false });
+    expect(document.body.style.overflow).toBe("");
+  });
+
+  it("shows one photo without arrows, and the arrow keys leave it alone", async () => {
+    render(PhotoViewer, { props: { photos: photos.slice(0, 1), open: true } });
+    await tick();
+    expect(dialog().querySelector('[aria-label="Next photo"]')).toBeNull();
+    await fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(shown()).toBe("Nairobi asleep on a rug");
+  });
+});
