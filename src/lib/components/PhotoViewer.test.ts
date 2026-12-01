@@ -46,7 +46,10 @@ describe("PhotoViewer", () => {
     expect(isOpen()).toBe(true);
     expect(dialog().getAttribute("aria-label")).toBe("Photo viewer");
     expect(shown()).toBe("Nairobi asleep on a rug");
-    expect(dialog().textContent).toContain("1 / 3");
+    // The position, not its visible format (a design value).
+    expect(dialog().querySelector("[aria-live] [aria-hidden]")?.textContent).toMatch(
+      /^\s*1\D+3\s*$/,
+    );
     expect(dialog().querySelector("figcaption")?.textContent?.trim()).toBe("On the rug");
   });
 
@@ -56,10 +59,8 @@ describe("PhotoViewer", () => {
     const status = document.getElementById(dialog().getAttribute("aria-describedby")!)!;
     expect(status.getAttribute("aria-live")).toBe("polite");
     expect(status.textContent).toContain("1 of 3, Nairobi asleep on a rug");
-    expect(status.textContent).toContain("Nairobi asleep on a rug");
     await fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(status.textContent).toContain("2 of 3, Nairobi at the beach");
-    expect(status.textContent).toContain("Nairobi at the beach");
   });
 
   it("leaves modified arrow keys (Alt+Left is Back) to the browser", async () => {

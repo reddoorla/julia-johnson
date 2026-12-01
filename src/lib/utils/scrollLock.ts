@@ -13,7 +13,11 @@
  *
  * Classic-scrollbar environments lose the scrollbar's width when the document
  * stops scrolling; it is paid back as padding so the page behind doesn't jump
- * sideways as the overlay opens.
+ * sideways as the overlay opens. app.css sets `scrollbar-gutter: stable` on
+ * <html>, which keeps the gutter reserved even then: the padding was paid
+ * twice, and a full-screen overlay stopped 15px short of the right edge
+ * (review round 4 of #10). So the gutter is released while locked
+ * (`scrollbar-gutter: auto`) and the padding alone stands in for it.
  *
  * Call it from an `$effect` keyed on the overlay's `open` and return its
  * result, so Svelte undoes it on EVERY close path and on unmount. A lock that
@@ -24,12 +28,16 @@
 export function lockScroll(): () => void {
   if (typeof document === "undefined") return () => {};
   const body = document.body;
+  const root = document.documentElement;
   const previousOverflow = body.style.overflow;
   const previousPaddingRight = body.style.paddingRight;
-  const gutter = window.innerWidth - document.documentElement.clientWidth;
+  const previousGutter = root.style.scrollbarGutter;
+  const gutter = window.innerWidth - root.clientWidth;
+  root.style.scrollbarGutter = "auto";
   body.style.overflow = "hidden";
   if (gutter > 0) body.style.paddingRight = `${gutter}px`;
   return () => {
+    root.style.scrollbarGutter = previousGutter;
     body.style.overflow = previousOverflow;
     body.style.paddingRight = previousPaddingRight;
   };

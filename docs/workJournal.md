@@ -871,3 +871,25 @@ The operator asked for "a JJ mark not Ju, for the favicon and footer". The previ
 **Test changes:** the smoke tests no longer pin the mark's file name, the SVG format or an icon count (conventions, round 1). The correctness lens noted in round 2 that a test which only checks some image loads would also pass the old wordmark brought back. The tests keep the visitor-observable checks: the link's name and target, that the image decodes, and that every icon is served.
 
 **Review:** round 1 was dirty (1 major, 3 minors); round 2 was minors only, so clean. Filed: #8 (the forced-colors spec runs only on demand) and #9 (the nav wordmark nearly vanishes in a dark contrast theme, outside this diff).
+
+## 2026-12-01 — Photos open in a full-screen dark viewer (#10)
+
+The operator asked for "nicer modals / details on other websites" on /nairobi and the case studies, whose photos opened in the starter's white `Modal` panel. The brief said to lift reddoor-website's `LandscapeModal`; that is a "please flip to portrait" overlay, and **reddoor-website has no lightbox at all**. So the viewer is composed from its parts: `InquiryModal`'s deep ground, 0.97 scale-in and corner close; Slideshow's round chevrons and swipe; `VideoCard`'s two-tone focus ring. It stays a native `<dialog>` with `showModal()`, which makes the page behind inert, rather than lifting `trapFocus`, which leaves it reachable to a screen reader. `Modal`'s scroll lock moved to `$lib/utils/scrollLock.ts`, shared by both.
+
+**The ground is opaque.** InquiryModal's 0.88, and then 0.96, let Julia's bone nav and the bright tiles ghost through behind the photo; the nav wordmark was legible at 0.96.
+
+**An instrument that passed a 2.16:1 counter.** The axe smoke on the open viewer stayed green with the counter mutated to 2.16:1. axe called it _incomplete_ ("overlapped by another element"), not a violation: its stacking model has no top layer, so with the dialog at `z auto` it put the fixed nav (`z-50`) over it. The dialog now carries `z-[100]`, which does nothing visible in the top layer but lets axe measure, and the smoke also fails on any contrast axe leaves incomplete inside the dialog.
+
+**The short screen took four rounds.** A landscape phone, or 400% zoom (1280×800 is 320×200), cannot stack a bar, a photo, arrows and a caption. Round 1 found the photo 35×52px at 320×200. The fix gave the photo the full height, and round 2 found a 667×375 phone opening 120px scrolled down with the ✕ off screen, because focusing Next scrolled to it. That fix opened at the top instead, and round 3 found Next at y 443–487 and the photo's foot at 435, both below a 375px screen. Round 3 laid the bar over the photo's top on a 70% charcoal band and the arrows over its sides. Round 4 found the band itself: it carried `data-dismiss`, so a tap on the photo's top 60px closed the viewer (30% of the photo at 320×200), and an empty caption spacer left 44–60px of dark to scroll the ✕ into. The band is now pinned, lets the pointer through to the photo (only the counter and ✕ take it), the counter sits on an opaque chip, and the spacer is gone there. The lesson is the order: each round fixed the part it measured and moved the defect to the part it didn't, so the last spec asserts every control, the whole photo, no overflow, and a tap on the band, at three short sizes.
+
+**Two CSS properties moved the arrows twice.** Tailwind v4's `-translate-y-1/2` sets the `translate` property, not `transform`, so the short-screen rule's `transform: translateY(-50%)` stacked on it at md widths: the arrows sat 22px above the photo's centre at 844×390.
+
+**`scrollbar-gutter: stable` defeated `w-screen`.** Round 3 widened the viewer from `w-full` to `w-screen` to fix a 15px-narrow dialog. With the root's gutter stable, `100vw` excludes it too, so nothing changed (1265px at 1280), and the scroll lock paid the gutter twice, reflowing the page behind (a tile 186.8 → 184.3px). The lock now releases the gutter (`scrollbar-gutter: auto`) while it holds, and pays the width back once as padding; the dialog measures 1280.
+
+**A swipe settled at node level leaves a stale start.** A drag released off the figure never reached its `pointerup`, so the next release paged from the old start: 1 → 30 / 30 on one click. Release is now settled at window level. After a pinch-zoom the action steps aside while `visualViewport.scale > 1`, so a one-finger pan pans.
+
+**An `<img>` in a closed `<dialog>` still downloads.** The viewer rendered its photo while closed, so every page load fetched the big image (worse with srcset at 2880w). The photo renders only while open.
+
+**Honest accounting.** Mutation M10 (focus Next with scrolling) went red in round 2's layout and is green since round 3 moved Next over the photo: the guard is kept, for a short screen with a caption, but no test now proves it. The round-3 claim that the nightly `modal-scroll-lock.spec.ts` covered the gutter padding was false (it checks only `scrollY`); round 4 added the unit test.
+
+**Filed:** #11 (captions on phones and short screens, the ✕ in forced colours, focus after paging) and #12 (the short-screen band dims the photo's top).

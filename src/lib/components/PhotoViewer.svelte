@@ -14,7 +14,8 @@
 </script>
 
 <script lang="ts">
-  // Composed from parts of reddoor-website, which has no lightbox of its own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
+  // Composed from parts of reddoor-website, which has no lightbox of its
+  // own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
   // at 0.96, Julia's bone nav and bright tiles ghosted through behind the
   // photo), 0.97 scale-in and corner close; Slideshow's round chevrons and
   // swipe; VideoCard's two-tone focus ring, so a ring shows over a white photo
@@ -64,11 +65,12 @@
    *  opens on Next instead, as Modal.svelte opens on an `[autofocus]` field;
    *  re-asserted a tick later for the same reasons Modal gives.
    *
-   *  Without scrolling: on a short screen the viewer is taller than the
-   *  window (the photo takes the full height, the arrows sit under it), and
-   *  focusing Next scrolled the dialog 120px, so a landscape phone opened
-   *  with the ✕ and the photo's top off screen (review round 2). The dialog
-   *  is put back at its top too, in case showModal()'s own focus scrolled. */
+   *  Without scrolling: in round 2's layout focusing Next scrolled a short
+   *  screen's dialog 120px, so a landscape phone opened with the ✕ and the
+   *  photo's top off screen. Since round 3 Next lies over the photo there,
+   *  so no test can turn this guard red (M10); it stays because a caption
+   *  still makes a short screen's dialog scroll. The dialog is put back at
+   *  its top too, in case showModal()'s own focus scrolled. */
   async function focusInitial() {
     await tick();
     const el = dialogEl;
@@ -169,7 +171,12 @@
         <!-- One spoken string, built in script, so no markup whitespace
              lands in it ("3 / 30 , …" in round 3); the visible digits are
              hidden from the accessibility tree so they are not read twice. -->
-        <p id={statusId} class="text-xs tracking-widest" aria-live="polite" aria-atomic="true">
+        <p
+          id={statusId}
+          class="viewer-count text-xs tracking-widest"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           <span aria-hidden="true">{index + 1} / {photos.length}</span><span class="sr-only">
             {spoken}
           </span>
@@ -231,7 +238,7 @@
             {photo.caption}
           </figcaption>
         {:else}
-          <div class="min-h-[3.75rem] md:min-h-11" data-dismiss></div>
+          <div class="viewer-spacer min-h-[3.75rem] md:min-h-11" data-dismiss></div>
         {/if}
       </figure>
     </div>
@@ -242,9 +249,9 @@
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% charcoal disc so the glyph reads over a white photo as well as the
      dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
-     where the 60% bone rim alone would not show). Below md they sit under
-     the photo, either side of the caption, so they cover none of it; from
-     md, and on any short screen, beside it. Hover fills with
+     where the 60% bone rim alone would not show). Below md they sit in the
+     row under the photo, either side of any caption, so they cover none of
+     it; from md they sit over its sides, and so on any short screen. Hover fills with
      rust: a fill, never text (app.css). */
   .viewer-arrow {
     position: absolute;
@@ -274,7 +281,11 @@
      the photo's foot below the fold (rounds 2 and 3). There the photo takes
      the whole screen, the bar lies over its top on a 70% charcoal band, and
      the arrows over its sides, so on open every control and the whole photo
-     are in view; only a caption, if there is one, scrolls below. */
+     are in view; only a caption, if there is one, scrolls below.
+     Round 4: the band is pinned and lets a tap or a swipe through to the
+     photo under it (only its counter and ✕ take the pointer), with no empty
+     spacer to scroll into, and the arrows are moved up once (the md utility
+     already sets `translate`, so a `transform` here moved them twice). */
   @media (max-height: 30rem) {
     .viewer-body,
     .viewer-figure {
@@ -282,17 +293,31 @@
       height: auto;
     }
     .viewer-bar {
-      position: absolute;
+      position: fixed;
       inset: 0 0 auto;
       z-index: 1;
+      pointer-events: none;
       background: color-mix(in srgb, var(--color-charcoal) 70%, transparent);
+    }
+    .viewer-bar > :global(*) {
+      pointer-events: auto;
+    }
+    /* An opaque chip, so the counter's ground is known whatever the photo
+       under the band (axe left it unmeasured over a photo at 320×200). */
+    .viewer-count {
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      background: var(--color-charcoal);
+    }
+    .viewer-spacer {
+      display: none;
     }
     .viewer-stage {
       height: 100dvh;
     }
     .viewer-arrow {
       top: 50%;
-      transform: translateY(-50%);
+      translate: 0 -50%;
     }
   }
   /* VideoCard's two-tone ring: bone outline inside a charcoal halo, visible

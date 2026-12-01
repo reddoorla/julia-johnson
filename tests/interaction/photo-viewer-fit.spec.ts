@@ -11,6 +11,7 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 for (const size of [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
+  { width: 320, height: 568 },
 ]) {
   for (const path of ["/producing/amazon-mgm-studios", "/nairobi"]) {
     test(`${path} at ${size.width}×${size.height}: the viewer's arrows are in view unscrolled`, async ({
@@ -78,33 +79,50 @@ test("/nairobi at 320×200 (400% zoom): the photo keeps the screen's height", as
 });
 
 // A landscape phone opened the viewer scrolled 120px down, with the ✕ and the
-// photo's top off screen: focusing Next, which sits under the full-height
-// photo on a short screen, scrolled the dialog to it (review round 2 of #10).
-test.describe("on a landscape phone", () => {
-  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
-  test("/nairobi: the viewer opens at its top, ✕ in view", async ({ page }) => {
-    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-    await page.goto("/nairobi");
-    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-    const opener = page.getByRole("button", { name: /^Open larger:/ }).nth(2);
-    const viewer = page.getByRole("dialog", { name: "Photo viewer" });
-    await expect(async () => {
-      await opener.click();
-      await expect(viewer).toBeVisible({ timeout: 1000 });
-    }).toPass({ timeout: 20000 });
-    await expect(viewer.getByRole("button", { name: "Next photo" })).toBeFocused();
-    const close = await viewer.getByRole("button", { name: "Close" }).boundingBox();
-    expect(close!.y).toBeGreaterThanOrEqual(0);
-    expect(await viewer.evaluate((d) => d.scrollTop)).toBe(0);
-    // ...and the focused Next and the photo's foot are on that first screen
-    // too (round 3: Next opened at y 443-487, the photo's foot at 435).
-    const next = await viewer.getByRole("button", { name: "Next photo" }).boundingBox();
-    expect(next!.y + next!.height).toBeLessThanOrEqual(375);
-    const img = viewer.locator("figure img");
-    await expect
-      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
-      .toBe(true);
-    const photo = await img.boundingBox();
-    expect(photo!.y + photo!.height).toBeLessThanOrEqual(375 + 1);
+// photo's top off screen (review round 2 of #10); round 3 then left Next and
+// the photo's foot off screen; round 4 found a tap on the band over the
+// photo's top closed the viewer, and a wheel turn scrolled the ✕ away.
+for (const viewport of [
+  { width: 667, height: 375 },
+  { width: 844, height: 390 },
+  { width: 320, height: 200 },
+]) {
+  const { width: w, height: h } = viewport;
+  test.describe(`on a short screen, ${w}×${h}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true });
+    test("/nairobi: the viewer opens at its top, every control and the whole photo in view", async ({
+      page,
+    }) => {
+      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+      await page.goto("/nairobi");
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      const opener = page.getByRole("button", { name: /^Open larger:/ }).nth(2);
+      const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+      await expect(async () => {
+        await opener.click();
+        await expect(viewer).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 20000 });
+      await expect(viewer.getByRole("button", { name: "Next photo" })).toBeFocused();
+      expect(await viewer.evaluate((d) => d.scrollTop)).toBe(0);
+      for (const name of ["Close", "Previous photo", "Next photo"]) {
+        const box = (await viewer.getByRole("button", { name }).boundingBox())!;
+        expect(box.y, name).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height, name).toBeLessThanOrEqual(h);
+      }
+      const img = viewer.locator("figure img");
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+        .toBe(true);
+      const photo = (await img.boundingBox())!;
+      expect(photo.y).toBeGreaterThanOrEqual(-1);
+      expect(photo.y + photo.height).toBeLessThanOrEqual(h + 1);
+      // Nairobi's photos have no caption, so nothing lies below the photo:
+      // there is no empty dark to scroll the ✕ away into (round 4: 60px).
+      expect(await viewer.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(1);
+      // A tap on the band over the photo's top is a tap on the photo: it
+      // closed the viewer in round 4.
+      await page.touchscreen.tap(photo.x + photo.width / 2, 30);
+      await expect(viewer).toBeVisible();
+    });
   });
-});
+}

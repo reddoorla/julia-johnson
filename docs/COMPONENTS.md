@@ -77,7 +77,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`instantNavScroll.ts`](../src/lib/utils/instantNavScroll.ts) | `disableSmoothScroll`, `restoreSmoothScroll` | 5 |  |
 | [`preNavIntercept.ts`](../src/lib/utils/preNavIntercept.ts) | `shouldIntercept` | 11 |  |
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
-| [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 1 | Stop the document scrolling behind an open overlay, and return the undo |
+| [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 2 | Stop the document scrolling behind an open overlay, and return the undo |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-62 modules, 434 tests behind them.
+62 modules, 435 tests behind them.
