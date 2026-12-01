@@ -1,0 +1,57 @@
+{
+  "id": "media_carousel",
+  "type": "SharedSlice",
+  "name": "MediaCarousel",
+  "description": "A carousel of images with captions",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A carousel of images with captions",
+      "imageUrl": "",
+      "primary": {
+        "label": {
+          "type": "Text",
+          "config": {
+            "label": "Carousel name",
+            "placeholder": "Names the carousel for screen readers, e.g. Livestreams"
+          }
+        },
+        "slides": {
+          "type": "Group",
+          "config": {
+            "label": "Slides",
+            "repeat": true,
+            "fields": {
+              "image": {
+                "type": "Image",
+                "config": {
+                  "label": "Image",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "caption": {
+                "type": "Text",
+                "config": {
+                  "label": "Caption",
+                  "placeholder": ""
+                }
+              },
+              "link": {
+                "type": "Link",
+                "config": {
+                  "label": "Link (optional)",
+                  "allowTargetBlank": true
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "marquee",
+  "type": "SharedSlice",
+  "name": "Marquee",
+  "description": "A line of text that scrolls across the screen",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A line of text that scrolls across the screen",
+      "imageUrl": "",
+      "primary": {
+        "text": {
+          "type": "Text",
+          "config": {
+            "label": "Text",
+            "placeholder": "e.g. television series"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

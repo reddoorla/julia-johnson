@@ -53,6 +53,33 @@
             },
             "cta_banner": {
               "type": "SharedSlice"
+            },
+            "reel_video": {
+              "type": "SharedSlice"
+            },
+            "profile_intro": {
+              "type": "SharedSlice"
+            },
+            "case_study_grid": {
+              "type": "SharedSlice"
+            },
+            "photo_grid": {
+              "type": "SharedSlice"
+            },
+            "video_grid": {
+              "type": "SharedSlice"
+            },
+            "title_block": {
+              "type": "SharedSlice"
+            },
+            "credits": {
+              "type": "SharedSlice"
+            },
+            "media_carousel": {
+              "type": "SharedSlice"
+            },
+            "marquee": {
+              "type": "SharedSlice"
             }
           }
         }

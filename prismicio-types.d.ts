@@ -46,6 +46,88 @@ type ContentRelationshipFieldWithData<
 		>
 }[Exclude<TCustomType[number], string>["id"]];
 
+type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | LeadTextSlice | RichTextSlice
+
+/**
+ * Content for Case study documents
+ */
+interface CaseStudyDocumentData {
+	/**
+	 * Title field in *Case study*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. NBA 2K Mart - Experiential Activations
+	 * - **API ID Path**: case_study.title
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	title: prismic.KeyTextField;
+	
+	/**
+	 * Thumbnail (shown on the Producing page) field in *Case study*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study.thumbnail
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	thumbnail: prismic.ImageField<never>;
+	
+	/**
+	 * Slice Zone field in *Case study*
+	 *
+	 * - **Field Type**: Slice Zone
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study.slices[]
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/slices
+	 */
+	slices: prismic.SliceZone<CaseStudyDocumentDataSlicesSlice>;/**
+	 * Meta Title field in *Case study*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A title of the page used for social media and search engines
+	 * - **API ID Path**: case_study.meta_title
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_title: prismic.KeyTextField;
+	
+	/**
+	 * Meta Description field in *Case study*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A brief summary of the page
+	 * - **API ID Path**: case_study.meta_description
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_description: prismic.KeyTextField;
+	
+	/**
+	 * Meta Image field in *Case study*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study.meta_image
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	meta_image: prismic.ImageField<never>;
+}
+
+/**
+ * Case study document from Prismic
+ *
+ * - **API ID**: `case_study`
+ * - **Repeatable**: `true`
+ * - **Documentation**: https://prismic.io/docs/content-modeling
+ *
+ * @typeParam Lang - Language API ID of the document.
+ */
+export type CaseStudyDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<CaseStudyDocumentData>, "case_study", Lang>;
+
 /**
  * Item in *form replies → replies*
  */
@@ -119,7 +201,7 @@ interface FormRepliesDocumentData {
  */
 export type FormRepliesDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<FormRepliesDocumentData>, "form_replies", Lang>;
 
-type PageDocumentDataSlicesSlice = LeadTextSlice | TextColumnsSlice | AccordionSlice | RichTextSlice | HeroSlice | MediaTextSlice | SectionGridSlice | TestimonialSlice | CtaBannerSlice
+type PageDocumentDataSlicesSlice = LeadTextSlice | TextColumnsSlice | AccordionSlice | RichTextSlice | HeroSlice | MediaTextSlice | SectionGridSlice | TestimonialSlice | CtaBannerSlice | ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice
 
 /**
  * Content for Page documents
@@ -190,7 +272,7 @@ interface PageDocumentData {
  */
 export type PageDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<PageDocumentData>, "page", Lang>;
 
-export type AllDocumentTypes = FormRepliesDocument | PageDocument;
+export type AllDocumentTypes = CaseStudyDocument | FormRepliesDocument | PageDocument;
 
 /**
  * Item in *Accordion → Default → Primary → items*
@@ -265,6 +347,152 @@ type AccordionSliceVariation = AccordionSliceDefault
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type AccordionSlice = prismic.SharedSlice<"accordion", AccordionSliceVariation>;
+
+/**
+ * Item in *CaseStudyGrid → Default → Primary → Case studies*
+ */
+export interface CaseStudyGridSliceDefaultPrimaryCaseStudiesItem {
+	/**
+	 * Case study field in *CaseStudyGrid → Default → Primary → Case studies*
+	 *
+	 * - **Field Type**: Content Relationship
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study_grid.default.primary.case_studies[].case_study
+	 * - **Documentation**: https://prismic.io/docs/fields/content-relationship
+	 */
+	case_study: ContentRelationshipFieldWithData<[{"id":"case_study","fields":["title","thumbnail"]}]>;
+}
+
+/**
+ * Primary content in *CaseStudyGrid → Default → Primary*
+ */
+export interface CaseStudyGridSliceDefaultPrimary {
+	/**
+	 * Eyebrow field in *CaseStudyGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. Selected Case Studies & Franchises
+	 * - **API ID Path**: case_study_grid.default.primary.eyebrow
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	eyebrow: prismic.KeyTextField;
+	
+	/**
+	 * Intro field in *CaseStudyGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study_grid.default.primary.intro
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	intro: prismic.RichTextField;
+	
+	/**
+	 * Case studies field in *CaseStudyGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: case_study_grid.default.primary.case_studies[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	case_studies: prismic.GroupField<Simplify<CaseStudyGridSliceDefaultPrimaryCaseStudiesItem>>;
+}
+
+/**
+ * Default variation for CaseStudyGrid Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: An intro band and a grid of case studies (the Producing page)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type CaseStudyGridSliceDefault = prismic.SharedSliceVariation<"default", Simplify<CaseStudyGridSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *CaseStudyGrid*
+ */
+type CaseStudyGridSliceVariation = CaseStudyGridSliceDefault
+
+/**
+ * CaseStudyGrid Shared Slice
+ *
+ * - **API ID**: `case_study_grid`
+ * - **Description**: An intro band and a grid of case studies (the Producing page)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type CaseStudyGridSlice = prismic.SharedSlice<"case_study_grid", CaseStudyGridSliceVariation>;
+
+/**
+ * Item in *Credits → Default → Primary → Credits*
+ */
+export interface CreditsSliceDefaultPrimaryCreditsItem {
+	/**
+	 * Role field in *Credits → Default → Primary → Credits*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. Director
+	 * - **API ID Path**: credits.default.primary.credits[].role
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	role: prismic.KeyTextField;
+	
+	/**
+	 * Name field in *Credits → Default → Primary → Credits*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: credits.default.primary.credits[].name
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	name: prismic.KeyTextField;
+}
+
+/**
+ * Primary content in *Credits → Default → Primary*
+ */
+export interface CreditsSliceDefaultPrimary {
+	/**
+	 * Heading (optional) field in *Credits → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: credits.default.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	heading: prismic.KeyTextField;
+	
+	/**
+	 * Credits field in *Credits → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: credits.default.primary.credits[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	credits: prismic.GroupField<Simplify<CreditsSliceDefaultPrimaryCreditsItem>>;
+}
+
+/**
+ * Default variation for Credits Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A list of roles and names
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type CreditsSliceDefault = prismic.SharedSliceVariation<"default", Simplify<CreditsSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *Credits*
+ */
+type CreditsSliceVariation = CreditsSliceDefault
+
+/**
+ * Credits Shared Slice
+ *
+ * - **API ID**: `credits`
+ * - **Description**: A list of roles and names
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type CreditsSlice = prismic.SharedSlice<"credits", CreditsSliceVariation>;
 
 /**
  * Primary content in *CtaBanner → Default → Primary*
@@ -462,6 +690,127 @@ type LeadTextSliceVariation = LeadTextSliceDefault
 export type LeadTextSlice = prismic.SharedSlice<"lead_text", LeadTextSliceVariation>;
 
 /**
+ * Primary content in *Marquee → Default → Primary*
+ */
+export interface MarqueeSliceDefaultPrimary {
+	/**
+	 * Text field in *Marquee → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. television series
+	 * - **API ID Path**: marquee.default.primary.text
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	text: prismic.KeyTextField;
+}
+
+/**
+ * Default variation for Marquee Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A line of text that scrolls across the screen
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type MarqueeSliceDefault = prismic.SharedSliceVariation<"default", Simplify<MarqueeSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *Marquee*
+ */
+type MarqueeSliceVariation = MarqueeSliceDefault
+
+/**
+ * Marquee Shared Slice
+ *
+ * - **API ID**: `marquee`
+ * - **Description**: A line of text that scrolls across the screen
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type MarqueeSlice = prismic.SharedSlice<"marquee", MarqueeSliceVariation>;
+
+/**
+ * Item in *MediaCarousel → Default → Primary → Slides*
+ */
+export interface MediaCarouselSliceDefaultPrimarySlidesItem {
+	/**
+	 * Image field in *MediaCarousel → Default → Primary → Slides*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: media_carousel.default.primary.slides[].image
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	image: prismic.ImageField<never>;
+	
+	/**
+	 * Caption field in *MediaCarousel → Default → Primary → Slides*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: media_carousel.default.primary.slides[].caption
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	caption: prismic.KeyTextField;
+	
+	/**
+	 * Link (optional) field in *MediaCarousel → Default → Primary → Slides*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: media_carousel.default.primary.slides[].link
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+}
+
+/**
+ * Primary content in *MediaCarousel → Default → Primary*
+ */
+export interface MediaCarouselSliceDefaultPrimary {
+	/**
+	 * Carousel name field in *MediaCarousel → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: Names the carousel for screen readers, e.g. Livestreams
+	 * - **API ID Path**: media_carousel.default.primary.label
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	label: prismic.KeyTextField;
+	
+	/**
+	 * Slides field in *MediaCarousel → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: media_carousel.default.primary.slides[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	slides: prismic.GroupField<Simplify<MediaCarouselSliceDefaultPrimarySlidesItem>>;
+}
+
+/**
+ * Default variation for MediaCarousel Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A carousel of images with captions
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type MediaCarouselSliceDefault = prismic.SharedSliceVariation<"default", Simplify<MediaCarouselSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *MediaCarousel*
+ */
+type MediaCarouselSliceVariation = MediaCarouselSliceDefault
+
+/**
+ * MediaCarousel Shared Slice
+ *
+ * - **API ID**: `media_carousel`
+ * - **Description**: A carousel of images with captions
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type MediaCarouselSlice = prismic.SharedSlice<"media_carousel", MediaCarouselSliceVariation>;
+
+/**
  * Primary content in *MediaText → Image Right → Primary*
  */
 export interface MediaTextSliceImageRightPrimary {
@@ -562,6 +911,242 @@ type MediaTextSliceVariation = MediaTextSliceImageRight | MediaTextSliceImageLef
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type MediaTextSlice = prismic.SharedSlice<"media_text", MediaTextSliceVariation>;
+
+/**
+ * Item in *PhotoGrid → Default → Primary → Photos*
+ */
+export interface PhotoGridSliceDefaultPrimaryPhotosItem {
+	/**
+	 * Image field in *PhotoGrid → Default → Primary → Photos*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: photo_grid.default.primary.photos[].image
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	image: prismic.ImageField<never>;
+	
+	/**
+	 * Caption field in *PhotoGrid → Default → Primary → Photos*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: photo_grid.default.primary.photos[].caption
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	caption: prismic.KeyTextField;
+}
+
+/**
+ * Primary content in *PhotoGrid → Default → Primary*
+ */
+export interface PhotoGridSliceDefaultPrimary {
+	/**
+	 * Heading (optional, for screen readers if blank) field in *PhotoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: photo_grid.default.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	heading: prismic.KeyTextField;
+	
+	/**
+	 * Columns on wide screens field in *PhotoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: 3
+	 * - **API ID Path**: photo_grid.default.primary.columns
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	columns: prismic.SelectField<"2" | "3" | "4" | "6", "filled">;
+	
+	/**
+	 * Crop field in *PhotoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: original
+	 * - **API ID Path**: photo_grid.default.primary.aspect
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	aspect: prismic.SelectField<"original" | "portrait" | "landscape" | "square", "filled">;
+	
+	/**
+	 * Photos field in *PhotoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: photo_grid.default.primary.photos[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	photos: prismic.GroupField<Simplify<PhotoGridSliceDefaultPrimaryPhotosItem>>;
+}
+
+/**
+ * Default variation for PhotoGrid Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A grid of photos that open larger when clicked
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type PhotoGridSliceDefault = prismic.SharedSliceVariation<"default", Simplify<PhotoGridSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *PhotoGrid*
+ */
+type PhotoGridSliceVariation = PhotoGridSliceDefault
+
+/**
+ * PhotoGrid Shared Slice
+ *
+ * - **API ID**: `photo_grid`
+ * - **Description**: A grid of photos that open larger when clicked
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type PhotoGridSlice = prismic.SharedSlice<"photo_grid", PhotoGridSliceVariation>;
+
+/**
+ * Item in *ProfileIntro → Default → Primary → Accordion sections*
+ */
+export interface ProfileIntroSliceDefaultPrimarySectionsItem {
+	/**
+	 * Label field in *ProfileIntro → Default → Primary → Accordion sections*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: e.g. Experience
+	 * - **API ID Path**: profile_intro.default.primary.sections[].label
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	label: prismic.KeyTextField;
+	
+	/**
+	 * Body field in *ProfileIntro → Default → Primary → Accordion sections*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: profile_intro.default.primary.sections[].body
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	body: prismic.RichTextField;
+}
+
+/**
+ * Primary content in *ProfileIntro → Default → Primary*
+ */
+export interface ProfileIntroSliceDefaultPrimary {
+	/**
+	 * Photo field in *ProfileIntro → Default → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: profile_intro.default.primary.photo
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	photo: prismic.ImageField<never>;
+	
+	/**
+	 * Headlines (one per paragraph) field in *ProfileIntro → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: profile_intro.default.primary.headline
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	headline: prismic.RichTextField;
+	
+	/**
+	 * Accordion sections field in *ProfileIntro → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: profile_intro.default.primary.sections[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	sections: prismic.GroupField<Simplify<ProfileIntroSliceDefaultPrimarySectionsItem>>;
+}
+
+/**
+ * Default variation for ProfileIntro Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A photo, display headlines and accordions (the About page)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type ProfileIntroSliceDefault = prismic.SharedSliceVariation<"default", Simplify<ProfileIntroSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *ProfileIntro*
+ */
+type ProfileIntroSliceVariation = ProfileIntroSliceDefault
+
+/**
+ * ProfileIntro Shared Slice
+ *
+ * - **API ID**: `profile_intro`
+ * - **Description**: A photo, display headlines and accordions (the About page)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type ProfileIntroSlice = prismic.SharedSlice<"profile_intro", ProfileIntroSliceVariation>;
+
+/**
+ * Primary content in *ReelVideo → Default → Primary*
+ */
+export interface ReelVideoSliceDefaultPrimary {
+	/**
+	 * Title field in *ReelVideo → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: Names the video for screen readers, e.g. Julia Johnson Producing Reel
+	 * - **API ID Path**: reel_video.default.primary.title
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	title: prismic.KeyTextField;
+	
+	/**
+	 * Video file field in *ReelVideo → Default → Primary*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: Upload to the Media Library, or paste the file's web address (https://…/video.mp4)
+	 * - **API ID Path**: reel_video.default.primary.video
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	video: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * Poster field in *ReelVideo → Default → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: reel_video.default.primary.poster
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	poster: prismic.ImageField<never>;
+}
+
+/**
+ * Default variation for ReelVideo Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type ReelVideoSliceDefault = prismic.SharedSliceVariation<"default", Simplify<ReelVideoSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *ReelVideo*
+ */
+type ReelVideoSliceVariation = ReelVideoSliceDefault
+
+/**
+ * ReelVideo Shared Slice
+ *
+ * - **API ID**: `reel_video`
+ * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type ReelVideoSlice = prismic.SharedSlice<"reel_video", ReelVideoSliceVariation>;
 
 /**
  * Primary content in *RichText → Default → Primary*
@@ -867,6 +1452,179 @@ type TextColumnsSliceVariation = TextColumnsSliceDefault
  */
 export type TextColumnsSlice = prismic.SharedSlice<"text_columns", TextColumnsSliceVariation>;
 
+/**
+ * Primary content in *TitleBlock → Default → Primary*
+ */
+export interface TitleBlockSliceDefaultPrimary {
+	/**
+	 * Logo (optional) field in *TitleBlock → Default → Primary*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: title_block.default.primary.logo
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	logo: prismic.ImageField<never>;
+	
+	/**
+	 * Heading field in *TitleBlock → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: title_block.default.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	heading: prismic.KeyTextField;
+	
+	/**
+	 * Text field in *TitleBlock → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: title_block.default.primary.text
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	text: prismic.RichTextField;
+	
+	/**
+	 * Background field in *TitleBlock → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: charcoal
+	 * - **API ID Path**: title_block.default.primary.background
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	background: prismic.SelectField<"charcoal" | "forest" | "bone", "filled">;
+}
+
+/**
+ * Default variation for TitleBlock Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A heading with an optional logo and line of text
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type TitleBlockSliceDefault = prismic.SharedSliceVariation<"default", Simplify<TitleBlockSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *TitleBlock*
+ */
+type TitleBlockSliceVariation = TitleBlockSliceDefault
+
+/**
+ * TitleBlock Shared Slice
+ *
+ * - **API ID**: `title_block`
+ * - **Description**: A heading with an optional logo and line of text
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type TitleBlockSlice = prismic.SharedSlice<"title_block", TitleBlockSliceVariation>;
+
+/**
+ * Item in *VideoGrid → Default → Primary → Videos*
+ */
+export interface VideoGridSliceDefaultPrimaryVideosItem {
+	/**
+	 * Title field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: Names the video for screen readers
+	 * - **API ID Path**: video_grid.default.primary.videos[].title
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	title: prismic.KeyTextField;
+	
+	/**
+	 * Video file field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Link
+	 * - **Placeholder**: Upload to the Media Library, or paste the file's web address (https://…/video.mp4)
+	 * - **API ID Path**: video_grid.default.primary.videos[].video
+	 * - **Documentation**: https://prismic.io/docs/fields/link
+	 */
+	video: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+	
+	/**
+	 * YouTube link (instead of a file) field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Embed
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: video_grid.default.primary.videos[].embed
+	 * - **Documentation**: https://prismic.io/docs/fields/embed
+	 */
+	embed: prismic.EmbedField
+	
+	/**
+	 * Poster field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: video_grid.default.primary.videos[].poster
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	poster: prismic.ImageField<never>;
+}
+
+/**
+ * Primary content in *VideoGrid → Default → Primary*
+ */
+export interface VideoGridSliceDefaultPrimary {
+	/**
+	 * Heading (optional) field in *VideoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: video_grid.default.primary.heading
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	heading: prismic.KeyTextField;
+	
+	/**
+	 * Columns on wide screens field in *VideoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: 2
+	 * - **API ID Path**: video_grid.default.primary.columns
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	columns: prismic.SelectField<"1" | "2" | "3" | "4", "filled">;
+	
+	/**
+	 * Videos field in *VideoGrid → Default → Primary*
+	 *
+	 * - **Field Type**: Group
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: video_grid.default.primary.videos[]
+	 * - **Documentation**: https://prismic.io/docs/fields/repeatable-group
+	 */
+	videos: prismic.GroupField<Simplify<VideoGridSliceDefaultPrimaryVideosItem>>;
+}
+
+/**
+ * Default variation for VideoGrid Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: A grid of click-to-play videos: uploaded files or YouTube links
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type VideoGridSliceDefault = prismic.SharedSliceVariation<"default", Simplify<VideoGridSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *VideoGrid*
+ */
+type VideoGridSliceVariation = VideoGridSliceDefault
+
+/**
+ * VideoGrid Shared Slice
+ *
+ * - **API ID**: `video_grid`
+ * - **Description**: A grid of click-to-play videos: uploaded files or YouTube links
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type VideoGridSlice = prismic.SharedSlice<"video_grid", VideoGridSliceVariation>;
+
 declare module "@prismicio/client" {
 	interface CreateClient {
 		(repositoryNameOrEndpoint: string, options?: prismic.ClientConfig): prismic.Client<AllDocumentTypes>;
@@ -882,6 +1640,9 @@ declare module "@prismicio/client" {
 	
 	namespace Content {
 		export type {
+			CaseStudyDocument,
+			CaseStudyDocumentData,
+			CaseStudyDocumentDataSlicesSlice,
 			FormRepliesDocument,
 			FormRepliesDocumentData,
 			FormRepliesDocumentDataRepliesItem,
@@ -894,6 +1655,16 @@ declare module "@prismicio/client" {
 			AccordionSliceDefaultPrimary,
 			AccordionSliceVariation,
 			AccordionSliceDefault,
+			CaseStudyGridSlice,
+			CaseStudyGridSliceDefaultPrimaryCaseStudiesItem,
+			CaseStudyGridSliceDefaultPrimary,
+			CaseStudyGridSliceVariation,
+			CaseStudyGridSliceDefault,
+			CreditsSlice,
+			CreditsSliceDefaultPrimaryCreditsItem,
+			CreditsSliceDefaultPrimary,
+			CreditsSliceVariation,
+			CreditsSliceDefault,
 			CtaBannerSlice,
 			CtaBannerSliceDefaultPrimary,
 			CtaBannerSliceVariation,
@@ -906,12 +1677,35 @@ declare module "@prismicio/client" {
 			LeadTextSliceDefaultPrimary,
 			LeadTextSliceVariation,
 			LeadTextSliceDefault,
+			MarqueeSlice,
+			MarqueeSliceDefaultPrimary,
+			MarqueeSliceVariation,
+			MarqueeSliceDefault,
+			MediaCarouselSlice,
+			MediaCarouselSliceDefaultPrimarySlidesItem,
+			MediaCarouselSliceDefaultPrimary,
+			MediaCarouselSliceVariation,
+			MediaCarouselSliceDefault,
 			MediaTextSlice,
 			MediaTextSliceImageRightPrimary,
 			MediaTextSliceImageLeftPrimary,
 			MediaTextSliceVariation,
 			MediaTextSliceImageRight,
 			MediaTextSliceImageLeft,
+			PhotoGridSlice,
+			PhotoGridSliceDefaultPrimaryPhotosItem,
+			PhotoGridSliceDefaultPrimary,
+			PhotoGridSliceVariation,
+			PhotoGridSliceDefault,
+			ProfileIntroSlice,
+			ProfileIntroSliceDefaultPrimarySectionsItem,
+			ProfileIntroSliceDefaultPrimary,
+			ProfileIntroSliceVariation,
+			ProfileIntroSliceDefault,
+			ReelVideoSlice,
+			ReelVideoSliceDefaultPrimary,
+			ReelVideoSliceVariation,
+			ReelVideoSliceDefault,
 			RichTextSlice,
 			RichTextSliceDefaultPrimary,
 			RichTextSliceVariation,
@@ -929,7 +1723,16 @@ declare module "@prismicio/client" {
 			TextColumnsSliceDefaultPrimaryColumnsItem,
 			TextColumnsSliceDefaultPrimary,
 			TextColumnsSliceVariation,
-			TextColumnsSliceDefault
+			TextColumnsSliceDefault,
+			TitleBlockSlice,
+			TitleBlockSliceDefaultPrimary,
+			TitleBlockSliceVariation,
+			TitleBlockSliceDefault,
+			VideoGridSlice,
+			VideoGridSliceDefaultPrimaryVideosItem,
+			VideoGridSliceDefaultPrimary,
+			VideoGridSliceVariation,
+			VideoGridSliceDefault
 		}
 	}
 }

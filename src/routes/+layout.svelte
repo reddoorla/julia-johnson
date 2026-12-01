@@ -57,7 +57,9 @@
 <div class="flex flex-col min-h-screen">
   <Nav navLinks={page.data.navLinks} items={siteConfig.nav.items} logo={siteConfig.nav.logo} />
 
-  <main id="main-content" tabindex="-1" class="flex-1">
+  <!-- Clears the fixed nav: its wordmark is 150px wide (46px tall) below lg
+       and 220px (68px) from lg, plus 12px of padding each side. -->
+  <main id="main-content" tabindex="-1" class="flex-1 pt-[4.5rem] lg:pt-24">
     {@render children?.()}
   </main>
 

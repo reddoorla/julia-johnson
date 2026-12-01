@@ -1,0 +1,59 @@
+{
+  "id": "profile_intro",
+  "type": "SharedSlice",
+  "name": "ProfileIntro",
+  "description": "A photo, display headlines and accordions (the About page)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A photo, display headlines and accordions (the About page)",
+      "imageUrl": "",
+      "primary": {
+        "photo": {
+          "type": "Image",
+          "config": {
+            "label": "Photo",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "headline": {
+          "type": "StructuredText",
+          "config": {
+            "label": "Headlines (one per paragraph)",
+            "allowTargetBlank": true,
+            "multi": "paragraph"
+          }
+        },
+        "sections": {
+          "type": "Group",
+          "config": {
+            "label": "Accordion sections",
+            "repeat": true,
+            "fields": {
+              "label": {
+                "type": "Text",
+                "config": {
+                  "label": "Label",
+                  "placeholder": "e.g. Experience"
+                }
+              },
+              "body": {
+                "type": "StructuredText",
+                "config": {
+                  "label": "Body",
+                  "allowTargetBlank": true,
+                  "multi": "paragraph,strong,em,hyperlink,list-item"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

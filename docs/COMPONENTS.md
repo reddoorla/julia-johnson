@@ -19,6 +19,7 @@ source. It is the fastest way to recognise what a thing does.
 | --- | --- | --- | --- |
 | [`animateIn.ts`](../src/lib/actions/animateIn.ts) | `animateIn` | 34 |  |
 | [`trapFocus.ts`](../src/lib/actions/trapFocus.ts) | `trapFocus` | 24 | Focus management for modal overlays (WCAG 2.4.3 focus order + 2.1.2 no keyboard trap). Apply with `use:trapFocus` to an overlay element that is gated by an `{#if}` block, so the action's mount/destroy lifecycle matches open/close |
+| [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 8 |  |
 | [`cms-href.ts`](../src/lib/cms-href.ts) | `withDocumentLinks` | 2 | Document links as the hrefs the routes-free client cannot fill |
 | [`Accordion.svelte`](../src/lib/components/Accordion.svelte) | `items`, `allowMultiple` | 4 |  |
 | [`AnimateInTriggered.svelte`](../src/lib/components/Animation/AnimateInTriggered.svelte) | `trigger`, `style`, `transitionDuration`, `children` | — |  |
@@ -36,7 +37,9 @@ source. It is the fastest way to recognise what a thing does.
 | [`HeroBackgroundImage.svelte`](../src/lib/components/HeroBackgroundImage.svelte) | `image`, `altFallback`, `preload` | 8 | LCP-optimized hero image. Two constraints drive the markup: the browser must discover the image before hydration (hence the <link rel="preload"> in <svelte:head> — fixes Lighthouse "LCP request discovery"), and it must never download the full-resolution master (hence the imgix srcset ladder) |
 | [`Img.svelte`](../src/lib/components/Img.svelte) | `src` | 5 | Progressive-loading wrapper around @zerodevx/svelte-img: the image renders blurred (`.progressive-img` in app.css) and sharpens once the underlying <img> finishes — or fails — loading. `src` must be a vite-imagetools `?as=run` import; SvelteImg renders nothing for plain string URLs |
 | [`LandscapeModal.svelte`](../src/lib/components/LandscapeModal.svelte) | — | 3 | Orientation lockout — a primitive the template deliberately does NOT mount (tests/smoke/landscape.spec.ts fails if it is re-mounted), because an undismissable landscape overlay fails WCAG 2.1 SC 1.3.4 (Orientation) |
+| [`LiteYouTube.svelte`](../src/lib/components/LiteYouTube.svelte) | `id`, `title`, `poster` | — |  |
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
+| [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster` | — |  |
 | [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo` | 17 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
 | [`PrismicPreview.svelte`](../src/lib/components/PrismicPreview.svelte) | — | — |  |
@@ -53,7 +56,8 @@ source. It is the fastest way to recognise what a thing does.
 | [`VimeoBanner.svelte`](../src/lib/components/VimeoBanner.svelte) | `vimeoId`, `poster`, `alt` | 7 | Full-bleed background-video banner. A static poster sits underneath; the muted/looping Vimeo iframe is layered on top and only revealed while playback is actually progressing. iOS/iPadOS suspends muted background autoplay after firing an initial play, so we gate the reveal on a continuous playback-progress heartbeat (not a one-shot) and fall back to the poster if the beat stops. The iframe is created only after the visitor first engages with the page AND the banner nears the viewport, and never under prefers-reduced-motion (see the mount effect for why) |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
-| [`page-load.ts`](../src/lib/page-load.ts) | `loadPage` | 5 |  |
+| [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
+| [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 4 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
@@ -73,4 +77,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-55 modules, 401 tests behind them.
+59 modules, 412 tests behind them.

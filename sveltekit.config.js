@@ -149,7 +149,6 @@ const config = {
         "https://static.cdn.prismic.io",
         "https://prismic.io/prismic-toolbar/",
         "https://html2canvas.hertzen.com/dist/html2canvas.min.js",
-        "https://player.vimeo.com",
         // Svelte 5 server-renders `onload="this.__e=event"` (and onerror) on
         // every element carrying an attribute spread — i.e. every
         // `<img {...getImageProps(field)} />` the Prismic helpers produce.
@@ -193,15 +192,21 @@ const config = {
       // Google Fonts stylesheet host (paired with fonts.gstatic.com under
       // font-src). Self-hosted fonts need nothing extra.
       "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
-      "img-src": ["self", "data:", "https://*.prismic.io"],
+      // i.ytimg.com: the YouTube poster a lite embed shows before it is clicked
+      // (LiteYouTube.svelte) when the editor gave no poster of their own.
+      "img-src": ["self", "data:", "https://*.prismic.io", "https://i.ytimg.com"],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
-      "media-src": ["self", "https://*.vimeocdn.com", "https://*.prismic.io"],
+      // Julia's native videos: Prismic's media library now, Cloudflare R2 later
+      // (add the R2 host here when they move). Vimeo is trimmed: nothing uses it.
+      "media-src": ["self", "https://*.prismic.io"],
       "frame-src": [
         "self",
         `https://${prismicRepository}.prismic.io`,
-        "https://player.vimeo.com",
+        // YouTube's privacy-enhanced player, loaded only when a visitor
+        // presses play on a lite embed (LiteYouTube.svelte).
+        "https://www.youtube-nocookie.com",
         // Cloudflare Turnstile renders its challenge in an iframe from this host.
         "https://challenges.cloudflare.com",
       ],

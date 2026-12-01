@@ -1,0 +1,50 @@
+{
+  "id": "title_block",
+  "type": "SharedSlice",
+  "name": "TitleBlock",
+  "description": "A heading with an optional logo and line of text",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A heading with an optional logo and line of text",
+      "imageUrl": "",
+      "primary": {
+        "logo": {
+          "type": "Image",
+          "config": {
+            "label": "Logo (optional)",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "Heading",
+            "placeholder": ""
+          }
+        },
+        "text": {
+          "type": "StructuredText",
+          "config": {
+            "label": "Text",
+            "allowTargetBlank": true,
+            "multi": "paragraph,strong,em,hyperlink"
+          }
+        },
+        "background": {
+          "type": "Select",
+          "config": {
+            "label": "Background",
+            "options": ["charcoal", "forest", "bone"],
+            "default_value": "charcoal"
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

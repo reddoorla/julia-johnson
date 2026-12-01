@@ -118,14 +118,14 @@
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-8 py-4 backdrop-blur-sm"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
     <a href="/" class="flex items-center text-lg font-bold">
       {#if logo}
         <img
           src={logo.url}
           alt="Home"
-          class="h-8 w-auto"
+          class="h-auto w-[150px] lg:w-[220px]"
           style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
         />
       {:else}
@@ -219,7 +219,7 @@
     >
       <button
         type="button"
-        class="group absolute top-4 right-8 flex min-h-11 min-w-11 items-center justify-center"
+        class="group absolute top-4 right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -247,7 +247,7 @@
     >
       <button
         type="button"
-        class="group absolute top-4 right-8 flex min-h-11 min-w-11 items-center justify-center"
+        class="group absolute top-4 right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -285,7 +285,9 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-3" onclick={closeMenu}>{item.label}</a>
+          <a href={item.href} class="px-4 py-2 font-heading text-4xl" onclick={closeMenu}>
+            {item.label}
+          </a>
         {:else}
           <span class="px-4 py-3">{item.label}</span>
         {/if}

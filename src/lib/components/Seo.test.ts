@@ -36,8 +36,10 @@ describe("Seo head output", () => {
     expect(attr('meta[property="og:locale"]')).toBe("en_US");
   });
 
+  // The site sets a DEFAULT_DESCRIPTION, so "no description" is a page that
+  // passes an empty one; a page that passes none gets the default.
   it("omits description tags when there is no description", () => {
-    render(Seo, base);
+    render(Seo, { ...base, description: "" });
     expect(head.querySelector('meta[name="description"]')).toBeNull();
     expect(head.querySelector('meta[property="og:description"]')).toBeNull();
   });

@@ -1,0 +1,42 @@
+{
+  "id": "reel_video",
+  "type": "SharedSlice",
+  "name": "ReelVideo",
+  "description": "A single click-to-play video in a bone frame (the home reel)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A single click-to-play video in a bone frame (the home reel)",
+      "imageUrl": "",
+      "primary": {
+        "title": {
+          "type": "Text",
+          "config": {
+            "label": "Title",
+            "placeholder": "Names the video for screen readers, e.g. Julia Johnson Producing Reel"
+          }
+        },
+        "video": {
+          "type": "Link",
+          "config": {
+            "label": "Video file",
+            "allowTargetBlank": true,
+            "placeholder": "Upload to the Media Library, or paste the file's web address (https://…/video.mp4)"
+          }
+        },
+        "poster": {
+          "type": "Image",
+          "config": {
+            "label": "Poster",
+            "constraint": {},
+            "thumbnails": []
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}
