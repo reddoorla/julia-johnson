@@ -27,10 +27,11 @@
         {@const s = slides[index]}
         <figure class="flex flex-col gap-3">
           {#if isFilled.link(s.link)}
-            <PrismicLink field={s.link} class="block">
+            <PrismicLink field={s.link} class="block" aria-label={s.caption || undefined}>
               <PrismicImage
                 field={s.image}
                 widths={[480, 800, 1200]}
+                alt={s.caption ? "" : undefined}
                 class="aspect-video h-auto w-full object-cover"
               />
             </PrismicLink>
