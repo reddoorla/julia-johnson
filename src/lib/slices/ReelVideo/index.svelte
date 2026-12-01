@@ -22,7 +22,12 @@
     <!-- text-charcoal: the video's focus ring (currentColor) lands on this bone
          frame, so it is charcoal here. -->
     <div class="bg-bone p-3 text-charcoal md:p-6">
-      <NativeVideo {src} {title} poster={slice.primary.poster} />
+      <NativeVideo
+        {src}
+        {title}
+        poster={slice.primary.poster}
+        captions={videoUrl(slice.primary.captions)}
+      />
     </div>
   {/if}
 </ContentBand>

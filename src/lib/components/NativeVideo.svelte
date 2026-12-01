@@ -8,12 +8,15 @@
     src,
     title,
     poster,
+    captions,
     class: passedClasses = "",
   }: {
     src: string;
     /** Names the video for screen readers. */
     title: string;
     poster?: ImageField | null;
+    /** A WebVTT captions file (a .vtt URL), when the video has one. */
+    captions?: string | null;
     class?: string;
   } = $props();
 
@@ -29,4 +32,8 @@
   preload="none"
   playsinline
   aria-label={title}
-></video>
+>
+  {#if captions}
+    <track kind="captions" src={captions} srclang="en" label="English" default />
+  {/if}
+</video>

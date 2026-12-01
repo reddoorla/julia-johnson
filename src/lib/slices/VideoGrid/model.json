@@ -61,6 +61,14 @@
                   "constraint": {},
                   "thumbnails": []
                 }
+              },
+              "captions": {
+                "type": "Link",
+                "config": {
+                  "label": "Captions (.vtt file)",
+                  "select": "media",
+                  "allowTargetBlank": false
+                }
               }
             }
           }

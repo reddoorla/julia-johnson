@@ -1123,6 +1123,16 @@ export interface ReelVideoSliceDefaultPrimary {
 	 * - **Documentation**: https://prismic.io/docs/fields/image
 	 */
 	poster: prismic.ImageField<never>;
+	
+	/**
+	 * Captions (.vtt file) field in *ReelVideo → Default → Primary*
+	 *
+	 * - **Field Type**: Link to Media
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: reel_video.default.primary.captions
+	 * - **Documentation**: https://prismic.io/docs/fields/link-to-media
+	 */
+	captions: prismic.LinkToMediaField<prismic.FieldState, never>;
 }
 
 /**
@@ -1564,6 +1574,16 @@ export interface VideoGridSliceDefaultPrimaryVideosItem {
 	 * - **Documentation**: https://prismic.io/docs/fields/image
 	 */
 	poster: prismic.ImageField<never>;
+	
+	/**
+	 * Captions (.vtt file) field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Link to Media
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: video_grid.default.primary.videos[].captions
+	 * - **Documentation**: https://prismic.io/docs/fields/link-to-media
+	 */
+	captions: prismic.LinkToMediaField<prismic.FieldState, never>;
 }
 
 /**
