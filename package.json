@@ -24,7 +24,20 @@
     "prismic:gen": "prismic gen types && prismic gen slice-index"
   },
   "reddoor": {
-    "a11yRoutes": []
+    "a11yRoutes": [
+      "/",
+      "/about",
+      "/producing",
+      "/nairobi",
+      "/producing/adidab",
+      "/producing/mass-reveal-stream",
+      "/producing/nba-2k-mart",
+      "/producing/borderlands",
+      "/producing/ho2k",
+      "/producing/amazon-mgm-studios",
+      "/producing/wwe-2k",
+      "/privacy"
+    ]
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.11.3",
