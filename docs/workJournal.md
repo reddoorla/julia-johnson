@@ -775,3 +775,63 @@ What ended the cycle was reading markup and CSS from `svelte/compiler`'s `parse(
 Filed, not fixed: #231 (`exportsOf` export forms), #232 (guards anchored on starter files, which matters for the fleet rollout), #235 (`--screen-*` breakpoints are dead in v4, and fixing them moves `sm:` and `xl:` on every site). `reddoor-starter-blux` shares Modal, Accordion, Nav, `app.css`, `animateIn.ts` and both full-width components, and was out of scope.
 
 Usage: $27.00, 816/321710 tokens, 72807811/957185 cache, rate limit allowed_warning
+
+## 2026-12-01 — Julia Johnson's site: capture, build, seeding and the staging check (#1, #3)
+
+This is the first entry for this site. It covers four sessions in one day, and the three before this one handed off without writing here. The site is Julia Johnson's personal site, moved off Squarespace onto the starter. It is the first Reddoor Personal site. It is not white-labelled: the footer says "Site by Reddoor".
+
+**What the site turned out to be.** The brief assumed 4 pages; the capture found 11. They are Home (the reel), About, Producing (a grid of 7 case studies), Nairobi (30 photos of her dog), and the 7 case studies. The capture (`capture/2026-12-01-squarespace/`) records every text block, image URL, HLS base and YouTube URL in `inventory.json`, with screenshots at 390 and 1280. It also names six mobile defects. Squarespace had no sideways scroll at all; its breakage was spacing and scale. At 390 the About photo was 216×144 and the footer was 480px of empty green. ADIDAB was 11,889px tall because 23 YouTube tiles stacked 1-up. Nairobi's thumbnails were 150px and nothing opened them, and the header was mostly empty.
+
+**Build decisions.**
+
+- `case_study` is its own type at `/producing/[uid]`. Previous/Next come from the order of the Producing page's grid, not from dates.
+- There are nine new slices. ProfileIntro lifts `Accordion.svelte`'s aria into a slice-local copy rather than reusing the component, because Accordion takes plain text and her panels are rich text. PhotoGrid's viewer is `Modal.svelte` (a native `<dialog>`) and MediaCarousel is `Slider.svelte`.
+- `/contact` is removed: she has no form, and her "Email" is a `mailto:` her site already published. Its test file went with it, and the sitemap tests were re-pointed at `/privacy`.
+- The CSP drops Vimeo and admits youtube-nocookie (frame-src) and i.ytimg.com (img-src).
+- **A video field is a Link with any target:** a Prismic media file today, and an R2 URL when the videos move (the operator's decision). Nothing is Prismic-only.
+- The Netlify site is `julia-johnson-rd`, because `julia-johnson.netlify.app` was taken.
+- The token for model pushes was checked before use. It got a 200 on `julia-johnson` and a 403 on `hedloc`. The environment's `PRISMIC_WRITE_TOKEN` belongs to another site, so the variable `JULIA_JOHNSON_PRISMIC` is passed explicitly.
+- `prismic-models` was installed into `staging` by hand from the recipe's own template (#1), because `reddoor-maint prismic-ci` always targets `main`. Its dry job proved the repo secret.
+
+**Seeding.** The Squarespace HLS streams needed no cookies and no password, so the Gmail thread holding the site password was never opened.
+
+- **Photos:** 109 photos were fetched with `Accept: image/jpeg` (Squarespace negotiates WebP). Anything over 4000px was resized to 3200px on the long edge, JPEG q85, under Prismic's 10 MB cap.
+- **Video posters:** 24 were cut from each video at 25% of its length; the reel kept its own Squarespace poster.
+- **Native videos:** 25, at the top 1080p HLS rendition, 2 to 45 MB each.
+- **Alt text:** Opus agents wrote alt text by looking at each photo. They name no person unless a name is printed in the image. Two Nairobi photos say "a woman in a bucket hat" and "a hiker", because nothing confirmed it was Julia.
+- **YouTube titles:** read from oEmbed and cleaned into readable accessible names. Neither video component shows a title on screen.
+- **Her words are verbatim.** There were four layout-only joins:
+  - House of 2K's hard line breaks inside sentences were joined.
+  - Its closing "Because only in 2K…" became its own paragraph.
+  - Borderlands' NYFW heading and line were swapped into heading and text.
+  - The Amazon carousel's 4 items, which Squarespace duplicated to 8 for its loop, were seeded once each.
+- The release "Site launch content" was published at about 10:55am PT.
+
+**Beliefs corrected on contact.**
+
+- **"The 24 YouTube tiles are seeded."** They were not. Each YouTube item was written with its title, but the `embed` field was silently dropped, and VideoGrid skips a row with neither file nor embed. So ADIDAB showed 5 of its 28 videos, and Mass Reveal showed none. Nothing failed: the axe gate, the smoke tests and the prerender were all green over a page missing 23 videos. It was found only by setting the staging screenshots against the Squarespace ones. The fix was content, not code: each item was matched to YouTube's oEmbed title, all 23 checked before writing, in release "Staging check fixes" (published about 11:00am PT). That release also moved Nairobi's title block to charcoal.
+- **"The focus floor makes focus visible."** On a light starter it does. On her charcoal page the floor's charcoal ring measured 1.00:1 on every link and button in `<main>`, and 2.06:1 in the forest footer. It is now `currentColor`.
+  - The first Playwright check of the ring passed the broken site. The shared harness forces `reducedMotion: "reduce"`, and under it the ring computed bone, so most visitors' view was never tested. The check now runs with `no-preference`. It also needed the browser to convert colours (a 1×1 canvas), because Tailwind v4 computes `oklab(…)` and `color(srgb …)`.
+  - The check sits in the scaffold tier, because it reads computed colours. The gate keeps the floor test, which now asserts each text-on-ground pair is at least 3:1 from `@theme`.
+- **A broken screenshot was the harness, not the site.** A page measured four times its height at 390 because a rebuild rewrote `build/` under a running `vite preview`, so the main stylesheet 404'd. Restart the preview after every build.
+
+**Defects found in the staging check and review.** All of these were fixed in #3:
+
+- `/privacy`'s effective-date line was `text-secondary` on charcoal (axe).
+- PhotoGrid at aspect "original" left gaps under landscape photos. It now packs as CSS columns, and a single photo is a full-width banner.
+- The lightbox counter was bone on its white panel (1.1:1), and so were its arrow rings.
+- "Open larger" opened at most about 448px, inside Modal's `max-w-lg`. Modal now takes a `dialogClass`.
+- Every page shipped no meta description: an empty Prismic field is `null`, and the default applied only to `undefined`.
+- The mobile menu was bone text on its bone panel, so phone navigation was invisible. No test opened it.
+- The YouTube tile's ring was clipped by `overflow-hidden`, and playing a video dropped focus to `<body>`.
+- Native videos had no way to carry captions. There is now an optional `.vtt` field on ReelVideo and VideoGrid; its model reaches Prismic when `staging` is promoted to `main`.
+- Focus could sit under the fixed nav (now `scroll-padding-top`).
+- Carousel arrows were gray-700 at 32px.
+
+**Left for the operator, and why.**
+
+- **`blog_post` and `text_block`:** pushed to Prismic at the operator's request to get past its onboarding gate, and unused. A model delete is a human action.
+- **`form_replies`:** unused, and left in place (defaulted: no visitor sees it).
+- **The Prismic webhook to the staging build hook:** his decision (4).
+- **The privacy `effectiveDate`:** a launch item.
+- **The starter slices still offered in Prismic** (LeadText, Testimonial and others) would put role-token text on her charcoal ground if Julia added one. That is #2.
