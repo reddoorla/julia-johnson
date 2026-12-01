@@ -7,6 +7,8 @@
   import Field from "$lib/components/Field.svelte";
   import HeroBackgroundImage from "$lib/components/HeroBackgroundImage.svelte";
   import Img from "$lib/components/Img.svelte";
+  import LiteYouTube from "$lib/components/LiteYouTube.svelte";
+  import NativeVideo from "$lib/components/NativeVideo.svelte";
   import ScreenWidthMedia from "$lib/components/ScreenWidthMedia.svelte";
   import VimeoBanner from "$lib/components/VimeoBanner.svelte";
   import RichTextBody from "$lib/components/RichTextBody.svelte";
@@ -388,6 +390,18 @@
       <p class="text-3xl font-bold">
         <CountUp value={1284} suffix="+" /> projects delivered
       </p>
+    </section>
+
+    <section aria-labelledby="lite-youtube-heading" class="space-y-4">
+      <h2 id="lite-youtube-heading" class="text-xl font-semibold">Lite YouTube</h2>
+      <!-- The poster state: the pixel stands in for YouTube's thumbnail so the
+           axe run stays hermetic. -->
+      <LiteYouTube id="dQw4w9WgXcQ" title="Fixture video" poster={pixel} />
+    </section>
+
+    <section aria-labelledby="native-video-heading" class="space-y-4">
+      <h2 id="native-video-heading" class="text-xl font-semibold">Native video</h2>
+      <NativeVideo src="https://example.com/fixture.mp4" title="Fixture native video" />
     </section>
 
     <!-- Prismic slices — each renders its own <section> + heading; axe
