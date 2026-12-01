@@ -371,8 +371,19 @@ main > section.hero-band:first-child {
      pseudo-class and every authored `focus-visible:ring-*` utility still wins
      twice over: higher specificity AND a later cascade layer than `base`. Form
      controls are deliberately absent — Field.svelte styles its own. */
-  :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--color-primary);
+  /* The ring takes the element's own text colour: the site paints three
+     grounds (bone nav, charcoal page, forest footer), and text is already
+     chosen to contrast with each. A fixed role colour (it was charcoal) is
+     invisible on two of them. <video> is here because its controls take focus
+     and the UA draws no ring on it. */
+  :where(a, button, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  /* A video's focus lands on its shadow-DOM controls, so :focus-visible does
+     not match the host element; :focus does. */
+  :where(video):focus {
+    outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 

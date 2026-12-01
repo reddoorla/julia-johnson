@@ -145,7 +145,7 @@
         {text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}
       </p>
       <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a href={PRIVACY_PATH} class="underline underline-offset-4 hover:text-bone-muted">
+        <a href={PRIVACY_PATH} class="py-0.5 underline underline-offset-4 hover:text-bone-muted">
           Privacy Policy
         </a>
         <!-- Reddoor Personal sites are not white-labelled: the credit is part of
@@ -155,7 +155,7 @@
           href="https://reddoorla.com"
           target="_blank"
           rel="noopener"
-          class="underline underline-offset-4 hover:text-bone-muted"
+          class="py-0.5 underline underline-offset-4 hover:text-bone-muted"
           data-testid="site-credit"
         >
           Site by Reddoor

@@ -19,7 +19,9 @@
   contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-16"
 >
   {#if src}
-    <div class="bg-bone p-3 md:p-6">
+    <!-- text-charcoal: the video's focus ring (currentColor) lands on this bone
+         frame, so it is charcoal here. -->
+    <div class="bg-bone p-3 text-charcoal md:p-6">
       <NativeVideo {src} {title} poster={slice.primary.poster} />
     </div>
   {/if}
