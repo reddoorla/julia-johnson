@@ -16,6 +16,49 @@ for (const path of isPlaceholderRepo ? ["/privacy"] : ["/", "/privacy"]) {
   });
 }
 
+// The JJ monogram (design pass, 2026-12-01): it signs the footer, linking home,
+// and the favicon set the head names is really served. A visitor sees a broken
+// image or the browser's blank tab icon when either goes missing.
+test(
+  "the footer's JJ monogram links home and its image loads",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await page.goto("/privacy");
+    const home = page.getByRole("contentinfo").getByRole("link", { name: "Julia Johnson, home" });
+    await expect(home).toHaveAttribute("href", "/");
+    const mark = home.locator("img");
+    await expect(mark).toHaveAttribute("src", /monogram/);
+    await expect
+      .poll(() => mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+      .toBe(true);
+  },
+);
+
+test(
+  "every icon the head names is served as an image",
+  { tag: "@smoke" },
+  async ({ page, request }) => {
+    await page.goto("/privacy");
+    const hrefs = await page
+      .locator("head link[rel~='icon'], head link[rel='apple-touch-icon']")
+      .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+    expect(
+      hrefs.some((h) => h.endsWith(".svg")),
+      "an SVG favicon is linked",
+    ).toBe(true);
+    const manifestHref = await page.locator("head link[rel='manifest']").getAttribute("href");
+    expect(manifestHref, "a web app manifest is linked").toBeTruthy();
+    const manifest = await (await request.get(manifestHref!)).json();
+    const all = [...hrefs, ...manifest.icons.map((i: { src: string }) => i.src)];
+    expect(all.length).toBeGreaterThan(3);
+    for (const href of all) {
+      const res = await request.get(href);
+      expect(res.status(), href).toBe(200);
+      expect(res.headers()["content-type"], href).toMatch(/^image\//);
+    }
+  },
+);
+
 test.describe("with her content", () => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
 

@@ -20,7 +20,7 @@
     owner?: string;
   }
 
-  // Julia's footer: forest ground, bone wordmark, socials, the rights line and
+  // Julia's footer: forest ground, the JJ monogram, socials, the rights line and
   // the Reddoor credit. `columns` (a per-route override) still wins when a
   // route supplies it.
   let { columns, socials = [], text, owner }: Props = $props();
@@ -97,13 +97,16 @@
       </div>
     {:else}
       <div class="flex items-center justify-between gap-6">
-        <a href="/" class="block w-40 shrink-0 sm:w-48" aria-label="Julia Johnson, home">
+        <!-- The JJ monogram signs the footer; the full wordmark stays in the nav.
+             The standard weight is drawn for 40 to 120px tall (brand sheet). -->
+        <a href="/" class="block shrink-0" aria-label="Julia Johnson, home">
           <img
-            src="/brand/julia-johnson-wordmark-bone.png"
+            src="/brand/monogram-standard-on-dark.svg"
             alt=""
-            width="640"
-            height="219"
-            class="h-auto w-full"
+            width="365"
+            height="464"
+            class="h-14 w-auto sm:h-16"
+            data-testid="footer-monogram"
           />
         </a>
         {#if known.length > 0}
