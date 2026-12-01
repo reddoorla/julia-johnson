@@ -102,15 +102,20 @@ describe("PhotoViewer", () => {
     await tick();
     const img = dialog().querySelector("figure img")!;
     const stage = img.parentElement!; // the dark beside the photo
-    await fireEvent.pointerDown(img);
-    await fireEvent.click(img);
+    const press = async (down: Element, up: Element, click: Element) => {
+      await fireEvent.pointerDown(down);
+      await fireEvent.pointerUp(up);
+      await fireEvent.click(click);
+    };
+    await press(img, img, img);
     expect(isOpen()).toBe(true);
-    // Pressed on the photo, released on the dark: a slip, not a dismissal.
-    await fireEvent.pointerDown(img);
-    await fireEvent.click(stage);
+    // A slip across the photo's edge, either way, lands its click on the
+    // stage (the common ancestor) and is not a dismissal.
+    await press(img, stage, stage);
     expect(isOpen()).toBe(true);
-    await fireEvent.pointerDown(stage);
-    await fireEvent.click(stage);
+    await press(stage, img, stage);
+    expect(isOpen()).toBe(true);
+    await press(stage, stage, stage);
     expect(isOpen()).toBe(false);
 
     cleanup();

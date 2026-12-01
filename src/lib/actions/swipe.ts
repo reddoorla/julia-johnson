@@ -29,6 +29,7 @@ const SWIPE_TOUCH_ACTION = "pan-y pinch-zoom";
 export function swipe(node: HTMLElement, onswipe: (dir: SwipeDirection) => void) {
   let handler = onswipe;
   let start: { id: number; x: number; y: number } | null = null;
+  let swallowing: ((c: MouseEvent) => void) | null = null;
   const previousTouchAction = node.style.touchAction;
   const vv = typeof window !== "undefined" ? window.visualViewport : null;
   const zoomed = () => (vv?.scale ?? 1) > 1.01;
@@ -43,7 +44,15 @@ export function swipe(node: HTMLElement, onswipe: (dir: SwipeDirection) => void)
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", settle);
   }
+  // The swallow ends at the next press as well as on its timer: when a
+  // swipe removes the element pressed (a {#key} swaps the photo), no click
+  // comes, and an input task can beat the timer to it (review round 2).
+  function stopSwallowing() {
+    if (swallowing) window.removeEventListener("click", swallowing, { capture: true });
+    swallowing = null;
+  }
   function down(e: PointerEvent) {
+    stopSwallowing();
     if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || zoomed()) return;
     settle();
     start = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -62,9 +71,12 @@ export function swipe(node: HTMLElement, onswipe: (dir: SwipeDirection) => void)
     const swallow = (c: MouseEvent) => {
       c.stopPropagation();
       c.preventDefault();
+      stopSwallowing();
     };
-    window.addEventListener("click", swallow, { capture: true, once: true });
-    setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
+    stopSwallowing();
+    swallowing = swallow;
+    window.addEventListener("click", swallow, { capture: true });
+    setTimeout(() => swallowing === swallow && stopSwallowing(), 0);
     handler(dx < 0 ? "left" : "right");
   }
 
@@ -75,6 +87,7 @@ export function swipe(node: HTMLElement, onswipe: (dir: SwipeDirection) => void)
     },
     destroy() {
       settle();
+      stopSwallowing();
       node.removeEventListener("pointerdown", down);
       vv?.removeEventListener("resize", syncTouchAction);
       node.style.touchAction = previousTouchAction;

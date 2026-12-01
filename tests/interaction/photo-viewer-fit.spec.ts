@@ -76,3 +76,25 @@ test("/nairobi at 320×200 (400% zoom): the photo keeps the screen's height", as
   const h = await img.evaluate((el) => el.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(200 * 0.9);
 });
+
+// A landscape phone opened the viewer scrolled 120px down, with the ✕ and the
+// photo's top off screen: focusing Next, which sits under the full-height
+// photo on a short screen, scrolled the dialog to it (review round 2 of #10).
+test.describe("on a landscape phone", () => {
+  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true });
+  test("/nairobi: the viewer opens at its top, ✕ in view", async ({ page }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.goto("/nairobi");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const opener = page.getByRole("button", { name: /^Open larger:/ }).nth(2);
+    const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+    await expect(async () => {
+      await opener.click();
+      await expect(viewer).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 20000 });
+    await expect(viewer.getByRole("button", { name: "Next photo" })).toBeFocused();
+    const close = await viewer.getByRole("button", { name: "Close" }).boundingBox();
+    expect(close!.y).toBeGreaterThanOrEqual(0);
+    expect(await viewer.evaluate((d) => d.scrollTop)).toBe(0);
+  });
+});

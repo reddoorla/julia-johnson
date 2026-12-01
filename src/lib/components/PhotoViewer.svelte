@@ -1,4 +1,7 @@
 <script lang="ts" module>
+  // A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕,
+  // Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and
+  // `index`.
   export interface ViewerPhoto {
     src: string;
     srcset?: string;
@@ -11,6 +14,14 @@
 </script>
 
 <script lang="ts">
+  // Composed from reddoor-website's parts, which has no lightbox of its own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
+  // at 0.96, Julia's bone nav and bright tiles ghosted through behind the
+  // photo), 0.97 scale-in and corner close; Slideshow's round chevrons and
+  // swipe; VideoCard's two-tone focus ring, so a ring shows over a white photo
+  // or a black one. It stays a native <dialog>, as Modal.svelte is:
+  // showModal() makes the page behind inert and gives Escape and focus
+  // restore, which reddoor-website's trapFocus does not (it leaves the
+  // background reachable to a screen reader).
   import X from "@lucide/svelte/icons/x";
   import ChevronLeft from "@lucide/svelte/icons/chevron-left";
   import ChevronRight from "@lucide/svelte/icons/chevron-right";
@@ -38,20 +49,6 @@
   const photo = $derived(photos[index]);
   const many = $derived(photos.length > 1);
 
-  // A full-screen dark viewer, composed from reddoor-website's parts (it has
-  // no lightbox of its own): InquiryModal's deep backdrop (made opaque: at
-  // its 0.88, and even at 0.96, Julia's bone nav and bright tiles ghosted
-  // through behind the photo), 0.97 scale-in and
-  // corner close; Slideshow's round chevrons and swipe; VideoCard's two-tone
-  // focus ring, so a ring shows over a white photo or a black one. It stays a
-  // native <dialog>, as Modal.svelte is: showModal() makes the page behind
-  // inert and gives Escape and focus restore, which reddoor-website's
-  // trapFocus does not (it leaves the background reachable to a screen reader).
-  // z-[100] changes nothing on screen: a modal <dialog> paints in the top
-  // layer whatever its z-index. It is there for axe, whose stacking model has
-  // no top layer: at z auto it put the fixed nav (z-50) over the dialog, could
-  // not find the counter's ground, and reported it "incomplete", so the
-  // smoke's contrast check passed without measuring anything.
   $effect(() => {
     if (!dialogEl) return;
     if (open && !dialogEl.open) {
@@ -65,11 +62,20 @@
   /** showModal() would focus the first control, the ✕, so the first key a
    *  visitor presses would be the exit. With more than one photo the viewer
    *  opens on Next instead, as Modal.svelte opens on an `[autofocus]` field;
-   *  re-asserted a tick later for the same reasons Modal gives. */
+   *  re-asserted a tick later for the same reasons Modal gives.
+   *
+   *  Without scrolling: on a short screen the viewer is taller than the
+   *  window (the photo takes the full height, the arrows sit under it), and
+   *  focusing Next scrolled the dialog 120px, so a landscape phone opened
+   *  with the ✕ and the photo's top off screen (review round 2). The dialog
+   *  is put back at its top too, in case showModal()'s own focus scrolled. */
   async function focusInitial() {
     await tick();
-    if (!dialogEl?.open) return;
-    dialogEl.querySelector<HTMLElement>("[autofocus]")?.focus();
+    const el = dialogEl;
+    if (!el?.open) return;
+    const target = el.querySelector<HTMLElement>("[autofocus]");
+    if (target && document.activeElement !== target) target.focus({ preventScroll: true });
+    el.scrollTop = 0;
   }
 
   $effect(() => {
@@ -108,17 +114,21 @@
 
   // The empty dark around the photo closes it, as InquiryModal's backdrop
   // does; the ✕ stays for touch, where nothing says "tap outside". Both the
-  // press and the release must land on the dark: a click goes to the nearest
-  // element holding both, so a sloppy drag off the photo's edge would
-  // otherwise arrive on the stage and close the viewer (review round 1).
+  // press and the release must land on the dark. A click goes to the nearest
+  // element holding both, so a slip off the photo's edge, either way, would
+  // otherwise arrive on the stage and close the viewer (review rounds 1, 2).
   const dismissable = (t: EventTarget | null) =>
     t instanceof HTMLElement && t.hasAttribute("data-dismiss");
   let pressedOnDark = false;
+  let releasedOnDark = false;
   function onpointerdown(e: PointerEvent) {
     pressedOnDark = dismissable(e.target);
   }
+  function onpointerup(e: PointerEvent) {
+    releasedOnDark = dismissable(e.target);
+  }
   function onclick(e: MouseEvent) {
-    if (pressedOnDark && dismissable(e.target)) open = false;
+    if (pressedOnDark && releasedOnDark && dismissable(e.target)) open = false;
   }
 
   // The live region speaks the photo's description with its number: focus
@@ -131,11 +141,17 @@
 
 <svelte:window {onkeydown} />
 
+<!-- z-[100] changes nothing on screen: a modal <dialog> paints in the top
+     layer whatever its z-index. It is there for axe, whose stacking model
+     has no top layer: at z auto it put the fixed nav (z-50) over the
+     dialog, could not find the counter's ground, and reported it
+     "incomplete", so the smoke's contrast check passed unmeasured. -->
 <dialog
   bind:this={dialogEl}
   onclose={() => (open = false)}
   {onclick}
   {onpointerdown}
+  {onpointerup}
   aria-label={label}
   aria-describedby={statusId}
   data-dismiss
@@ -145,14 +161,14 @@
        downloads, and at srcset's 2880w that was a large file on every load. -->
   {#if open && photo}
     <div class="viewer-body grid h-full grid-rows-[auto_minmax(0,1fr)]">
-      <div class="flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8">
-        <p
-          id={statusId}
-          class="text-xs tracking-widest uppercase"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <span>{index + 1} / {photos.length}</span><span class="sr-only">: {photo.alt}</span>
+      <div
+        class="flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8"
+        data-dismiss
+      >
+        <p id={statusId} class="text-xs tracking-widest" aria-live="polite" aria-atomic="true">
+          <span class="uppercase">{index + 1} / {photos.length}</span><span class="sr-only">
+            , {photo.alt}
+          </span>
         </p>
         <button
           type="button"
@@ -221,8 +237,8 @@
 <style>
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% charcoal disc so the glyph reads over a white photo as well as the
-     dark ground (the disc measures 4.47:1 on white, where the 60% bone rim
-     alone would not). Below md they sit under the photo, either side of the
+     dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
+     where the 60% bone rim alone would not show). Below md they sit under the photo, either side of the
      caption, so they cover none of it; from md, beside it. Hover fills with
      rust: a fill, never text (app.css). */
   .viewer-arrow {
