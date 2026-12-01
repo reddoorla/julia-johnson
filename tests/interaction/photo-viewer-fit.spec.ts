@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
 
 // The photo viewer's Previous/Next must be in view without the visitor
@@ -132,13 +132,13 @@ for (const viewport of [
 // page data. With a caption a short screen's dialog scrolls: round 5 found the
 // <dialog> itself became a Tab stop with an invisible ring, and Tab parked
 // Previous and Next under the pinned band, Next's ring reading as the ✕'s.
+// Chromium animates keyboard scrolling, so every reading waits for the scroll
+// to settle (round 6: without that, this case failed 3 runs in 10 unmutated).
 test.describe("on a short screen with a caption, 320×200", () => {
   test.use({ viewport: { width: 320, height: 200 }, bypassCSP: true });
-  test("/nairobi: Tab never stops on the dialog, and a focused arrow is never under the band", async ({
-    page,
-  }) => {
-    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-    const caption = "Nairobi on the trail above the dry wash, an hour before sunset, ears up.";
+  const caption = "Nairobi on the trail above the dry wash, an hour before sunset, ears up.";
+
+  async function openWithCaption(page: Page) {
     await page.route("**/nairobi", async (route) => {
       const res = await route.fetch();
       const body = (await res.text()).replaceAll(
@@ -157,25 +157,56 @@ test.describe("on a short screen with a caption, 320×200", () => {
     }).toPass({ timeout: 20000 });
     await expect(viewer.getByText(caption)).toBeAttached();
     await expect(viewer.getByRole("button", { name: "Next photo" })).toBeFocused();
+    return viewer;
+  }
+
+  // Resolves once the dialog's scrollTop has held still for 200ms.
+  const settle = (viewer: Locator) =>
+    viewer.evaluate(
+      (d) =>
+        new Promise<void>((done) => {
+          let last = -1;
+          let still = 0;
+          const tick = () => {
+            if (d.scrollTop === last) still += 1;
+            else {
+              last = d.scrollTop;
+              still = 0;
+            }
+            if (still >= 4) done();
+            else setTimeout(tick, 50);
+          };
+          tick();
+        }),
+    );
+
+  // The band lets the pointer through, so elementFromPoint cannot see it
+  // over an arrow: compare the arrow's top with the band's foot instead.
+  const focused = (page: Page) =>
+    page.evaluate(() => {
+      const a = document.activeElement as HTMLElement;
+      const band = document.querySelector("dialog[open] .viewer-bar")!.getBoundingClientRect();
+      return {
+        tag: a.tagName,
+        name: a.getAttribute("aria-label") ?? a.tagName,
+        top: a.getBoundingClientRect().top,
+        bandFoot: band.bottom,
+      };
+    });
+
+  test("/nairobi: Tab never stops on the dialog, and a focused arrow is never under the band", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openWithCaption(page);
     for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
-    await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBeGreaterThan(0);
-    // The band lets the pointer through, so elementFromPoint cannot see it
-    // over an arrow: compare the arrow's top with the band's foot instead.
-    const focused = () =>
-      page.evaluate(() => {
-        const a = document.activeElement as HTMLElement;
-        const band = document.querySelector("dialog[open] .viewer-bar")!.getBoundingClientRect();
-        return {
-          tag: a.tagName,
-          name: a.getAttribute("aria-label") ?? a.tagName,
-          top: a.getBoundingClientRect().top,
-          bandFoot: band.bottom,
-        };
-      });
+    await settle(viewer);
+    expect(await viewer.evaluate((d) => d.scrollTop)).toBeGreaterThan(0);
     const seen = new Set<string>();
     for (const key of ["Shift+Tab", "Tab", "Tab", "Tab", "Tab"]) {
       await page.keyboard.press(key);
-      const f = await focused();
+      await settle(viewer);
+      const f = await focused(page);
       expect(f.tag, key).not.toBe("DIALOG");
       // Past the last control Chromium hands focus to its own UI (BODY).
       if (f.name === "BODY") continue;
@@ -184,5 +215,19 @@ test.describe("on a short screen with a caption, 320×200", () => {
         expect(f.top, `${key}: ${f.name} is under the band`).toBeGreaterThanOrEqual(f.bandFoot - 1);
     }
     expect([...seen].sort()).toEqual(["Close", "Next photo", "Previous photo"]);
+  });
+
+  test("/nairobi: Shift+Tab straight after an arrow-key scroll still lands clear of the band", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openWithCaption(page);
+    // No wait between the keys: the scroll is still running at Shift+Tab.
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Shift+Tab");
+    await settle(viewer);
+    const f = await focused(page);
+    expect(f.name).toBe("Previous photo");
+    expect(f.top, "Previous is under the band").toBeGreaterThanOrEqual(f.bandFoot - 1);
   });
 });
