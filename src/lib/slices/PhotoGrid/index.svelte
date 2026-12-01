@@ -120,8 +120,10 @@
 
   <!-- The viewer opens wider than Modal's default 32rem: "Open larger" has to
        be larger than the tile, and a single-photo banner is 1216px wide.
-       The photo's cap is Modal's 90vh panel less its padding, the caption and
-       the arrows (11rem), so Previous/Next stay inside the panel unscrolled. -->
+       The photo's cap is the panel's height (Modal: 90vh; dvh here, which is
+       never larger) less 11rem: padding 4, gap 0.75, one caption line 1.25,
+       mt-4 1 and the arrows 2.75 make 9.75rem, and the rest allows a second
+       caption line. Previous/Next then stay inside the panel unscrolled. -->
   <Modal bind:open label="Photo viewer" dialogClass="max-w-[min(96vw,100rem)]">
     {#if photo}
       <figure class="flex flex-col items-center gap-3">

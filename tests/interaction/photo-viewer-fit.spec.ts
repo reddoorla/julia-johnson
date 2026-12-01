@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
-import prismicConfig from "../../prismic.config.json" with { type: "json" };
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
 
 // The photo viewer's Previous/Next must sit inside Modal's panel without the
 // visitor scrolling it. Review round 2 measured them starting at y=800 on a
-// 1440×900 screen, below a panel that ends at 90vh: the photo was capped at
+// 1440×900 screen, below a panel at most 90vh tall: the photo was capped at
 // 80vh, and the panel's padding, caption and arrows did not fit in the rest.
 // Geometry, so this is scaffold tier: jsdom performs no layout.
-const isPlaceholderRepo = prismicConfig.repositoryName === "your-prismic-repo-name";
 
 for (const size of [
   { width: 1440, height: 900 },
@@ -19,7 +18,7 @@ for (const size of [
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
       await page.setViewportSize(size);
       await page.goto(path);
-      await expect(page.locator("html[data-hydrated]")).toBeAttached({ timeout: 20000 });
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
       const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
       const viewer = page.getByRole("dialog", { name: "Photo viewer" });
       await expect(async () => {
@@ -28,9 +27,11 @@ for (const size of [
       }).toPass({ timeout: 20000 });
       const img = viewer.locator("figure img");
       await expect(img).toBeVisible();
-      await img.evaluate((el: HTMLImageElement) =>
-        el.complete ? null : new Promise((r) => el.addEventListener("load", r, { once: true })),
-      );
+      // A broken image is also `complete`, and collapses so that anything
+      // fits: require real pixels, so a pass means the cap was exercised.
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+        .toBe(true);
       const fit = await viewer.evaluate((dialog) => {
         const next = dialog.querySelector('[aria-label="Next photo"]')!.getBoundingClientRect();
         // The scrolling panel is the nearest overflow-y:auto ancestor of the arrows.
