@@ -16,12 +16,20 @@
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
-  contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-16"
+  contentClass="max-w-7xl px-5 py-8 md:px-8"
 >
   {#if src}
     <!-- text-charcoal: the video's focus ring (currentColor) lands on this bone
          frame, so it is charcoal here. -->
-    <div class="bg-bone p-3 text-charcoal md:p-6">
+    <!-- From md up the home page is one screen: the frame's width is set from
+         the screen's height, so nav + reel + footer fit without a scroll.
+         30rem is the nav (6rem), this band's padding (4rem), the frame
+         (3rem) and the footer (16.2rem), rounded up; the 3rem added back is
+         the frame's own padding. Below 32rem wide it stops shrinking, so a
+         very short laptop scrolls rather than shows a postage stamp. -->
+    <div
+      class="mx-auto bg-bone p-3 text-charcoal md:max-w-[max(32rem,calc((100dvh-30rem)*16/9+3rem))] md:p-6"
+    >
       <NativeVideo
         {src}
         {title}
