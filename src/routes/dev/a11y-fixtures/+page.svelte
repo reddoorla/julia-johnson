@@ -401,7 +401,7 @@
 
     <section aria-labelledby="native-video-heading" class="space-y-4">
       <h2 id="native-video-heading" class="text-xl font-semibold">Native video</h2>
-      <NativeVideo src="https://example.com/fixture.mp4" title="Fixture native video" />
+      <NativeVideo src="/fixture.mp4" title="Fixture native video" />
     </section>
 
     <!-- Prismic slices — each renders its own <section> + heading; axe
