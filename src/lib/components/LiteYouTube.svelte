@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import Play from "@lucide/svelte/icons/play";
 
   // A YouTube video that costs nothing until it is asked for: a poster button
@@ -19,12 +20,16 @@
   } = $props();
 
   let playing = $state(false);
+  // The poster button unmounts once the player takes over; focus moves to the
+  // iframe so a keyboard visitor is not dropped on the page's <body>.
+  let iframeEl: HTMLIFrameElement | undefined = $state();
   const thumb = $derived(poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
 </script>
 
 <div class="relative aspect-video w-full overflow-hidden bg-black">
   {#if playing}
     <iframe
+      bind:this={iframeEl}
       class="absolute inset-0 h-full w-full"
       src="https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0"
       {title}
@@ -36,7 +41,11 @@
       type="button"
       class="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-offset-[-4px]"
       aria-label="Play video: {title}"
-      onclick={() => (playing = true)}
+      onclick={async () => {
+        playing = true;
+        await tick();
+        iframeEl?.focus();
+      }}
     >
       <img
         src={thumb}
