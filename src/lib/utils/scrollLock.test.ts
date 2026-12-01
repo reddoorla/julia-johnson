@@ -17,16 +17,31 @@ describe("lockScroll", () => {
     expect(document.body.style.overflow).toBe("scroll");
   });
 
-  it("pays a classic scrollbar's width back once: padding on the body, the reserved gutter released", () => {
+  it("pays a classic scrollbar's width back as padding when the gutter is not reserved", () => {
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
       window.innerWidth - 15,
     );
-    document.documentElement.style.scrollbarGutter = "stable";
     const undo = lockScroll();
     expect(document.body.style.paddingRight).toBe("15px");
-    expect(document.documentElement.style.scrollbarGutter).toBe("auto");
     undo();
     expect(document.body.style.paddingRight).toBe("");
+  });
+
+  it("changes nothing but overflow where the root reserves a stable gutter: the page behind never moves", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      window.innerWidth - 15,
+    );
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) =>
+      el === document.documentElement
+        ? ({ scrollbarGutter: "stable" } as CSSStyleDeclaration)
+        : real(el, pseudo),
+    );
+    document.documentElement.style.scrollbarGutter = "stable";
+    const undo = lockScroll();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.body.style.paddingRight).toBe("");
     expect(document.documentElement.style.scrollbarGutter).toBe("stable");
+    undo();
   });
 });

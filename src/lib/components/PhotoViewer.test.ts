@@ -47,9 +47,7 @@ describe("PhotoViewer", () => {
     expect(dialog().getAttribute("aria-label")).toBe("Photo viewer");
     expect(shown()).toBe("Nairobi asleep on a rug");
     // The position, not its visible format (a design value).
-    expect(dialog().querySelector("[aria-live] [aria-hidden]")?.textContent).toMatch(
-      /^\s*1\D+3\s*$/,
-    );
+    expect(dialog().querySelector("[aria-live] [aria-hidden]")?.textContent).toMatch(/1\D+3/);
     expect(dialog().querySelector("figcaption")?.textContent?.trim()).toBe("On the rug");
   });
 

@@ -13,11 +13,12 @@
  *
  * Classic-scrollbar environments lose the scrollbar's width when the document
  * stops scrolling; it is paid back as padding so the page behind doesn't jump
- * sideways as the overlay opens. app.css sets `scrollbar-gutter: stable` on
- * <html>, which keeps the gutter reserved even then: the padding was paid
- * twice, and a full-screen overlay stopped 15px short of the right edge
- * (review round 4 of #10). So the gutter is released while locked
- * (`scrollbar-gutter: auto`) and the padding alone stands in for it.
+ * sideways as the overlay opens. Where the root has `scrollbar-gutter:
+ * stable` (app.css), the gutter stays reserved anyway, so nothing is paid:
+ * padding there paid it twice and reflowed the page (round 4 of #10), and
+ * releasing the gutter instead widened the viewport, so the fixed nav
+ * stepped 15px right as the viewer faded in (round 5). The cost is that a
+ * top-layer overlay stops at the gutter on classic-scrollbar desktops.
  *
  * Call it from an `$effect` keyed on the overlay's `open` and return its
  * result, so Svelte undoes it on EVERY close path and on unmount. A lock that
@@ -31,13 +32,11 @@ export function lockScroll(): () => void {
   const root = document.documentElement;
   const previousOverflow = body.style.overflow;
   const previousPaddingRight = body.style.paddingRight;
-  const previousGutter = root.style.scrollbarGutter;
-  const gutter = window.innerWidth - root.clientWidth;
-  root.style.scrollbarGutter = "auto";
+  const reserved = getComputedStyle(root).scrollbarGutter?.includes("stable");
+  const gutter = reserved ? 0 : window.innerWidth - root.clientWidth;
   body.style.overflow = "hidden";
   if (gutter > 0) body.style.paddingRight = `${gutter}px`;
   return () => {
-    root.style.scrollbarGutter = previousGutter;
     body.style.overflow = previousOverflow;
     body.style.paddingRight = previousPaddingRight;
   };

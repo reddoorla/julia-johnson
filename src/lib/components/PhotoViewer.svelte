@@ -68,9 +68,8 @@
    *  Without scrolling: in round 2's layout focusing Next scrolled a short
    *  screen's dialog 120px, so a landscape phone opened with the ✕ and the
    *  photo's top off screen. Since round 3 Next lies over the photo there,
-   *  so no test can turn this guard red (M10); it stays because a caption
-   *  still makes a short screen's dialog scroll. The dialog is put back at
-   *  its top too, in case showModal()'s own focus scrolled. */
+   *  so no test can turn this guard red (M10), with or without a caption
+   *  (round 5): it is kept as cheap insurance against a layout change. */
   async function focusInitial() {
     await tick();
     const el = dialogEl;
@@ -157,6 +156,7 @@
   {onpointerup}
   aria-label={label}
   aria-describedby={statusId}
+  tabindex="-1"
   data-dismiss
   class="photo-viewer z-[100] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-charcoal p-0 text-bone backdrop:bg-transparent"
 >
@@ -251,8 +251,8 @@
      dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
      where the 60% bone rim alone would not show). Below md they sit in the
      row under the photo, either side of any caption, so they cover none of
-     it; from md they sit over its sides, and so on any short screen. Hover fills with
-     rust: a fill, never text (app.css). */
+     it; from md, and on any short screen, they sit over its sides. Hover
+     fills with rust: a fill, never text (app.css). */
   .viewer-arrow {
     position: absolute;
     display: flex;
@@ -287,6 +287,11 @@
      spacer to scroll into, and the arrows are moved up once (the md utility
      already sets `translate`, so a `transform` here moved them twice). */
   @media (max-height: 30rem) {
+    /* Keyboard scrolling must not park a focused arrow under the band
+       (round 5: Previous under the counter, Next under the ✕). */
+    .photo-viewer {
+      scroll-padding-top: 3.75rem;
+    }
     .viewer-body,
     .viewer-figure {
       display: block;

@@ -121,8 +121,68 @@ for (const viewport of [
       expect(await viewer.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(1);
       // A tap on the band over the photo's top is a tap on the photo: it
       // closed the viewer in round 4.
+      expect(photo.y, "the photo reaches under the band").toBeLessThanOrEqual(30);
       await page.touchscreen.tap(photo.x + photo.width / 2, 30);
       await expect(viewer).toBeVisible();
     });
   });
 }
+
+// No photo on the site has a caption yet, so one is written into /nairobi's
+// page data. With a caption a short screen's dialog scrolls: round 5 found the
+// <dialog> itself became a Tab stop with an invisible ring, and Tab parked
+// Previous and Next under the pinned band, Next's ring reading as the ✕'s.
+test.describe("on a short screen with a caption, 320×200", () => {
+  test.use({ viewport: { width: 320, height: 200 }, bypassCSP: true });
+  test("/nairobi: Tab never stops on the dialog, and a focused arrow is never under the band", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const caption = "Nairobi on the trail above the dry wash, an hour before sunset, ears up.";
+    await page.route("**/nairobi", async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replaceAll(
+        "caption:null",
+        `caption:${JSON.stringify(caption)}`,
+      );
+      await route.fulfill({ response: res, body });
+    });
+    await page.goto("/nairobi");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
+    const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+    await expect(async () => {
+      await opener.click();
+      await expect(viewer).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 20000 });
+    await expect(viewer.getByText(caption)).toBeAttached();
+    await expect(viewer.getByRole("button", { name: "Next photo" })).toBeFocused();
+    for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
+    await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBeGreaterThan(0);
+    // The band lets the pointer through, so elementFromPoint cannot see it
+    // over an arrow: compare the arrow's top with the band's foot instead.
+    const focused = () =>
+      page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        const band = document.querySelector("dialog[open] .viewer-bar")!.getBoundingClientRect();
+        return {
+          tag: a.tagName,
+          name: a.getAttribute("aria-label") ?? a.tagName,
+          top: a.getBoundingClientRect().top,
+          bandFoot: band.bottom,
+        };
+      });
+    const seen = new Set<string>();
+    for (const key of ["Shift+Tab", "Tab", "Tab", "Tab", "Tab"]) {
+      await page.keyboard.press(key);
+      const f = await focused();
+      expect(f.tag, key).not.toBe("DIALOG");
+      // Past the last control Chromium hands focus to its own UI (BODY).
+      if (f.name === "BODY") continue;
+      seen.add(f.name);
+      if (f.name !== "Close")
+        expect(f.top, `${key}: ${f.name} is under the band`).toBeGreaterThanOrEqual(f.bandFoot - 1);
+    }
+    expect([...seen].sort()).toEqual(["Close", "Next photo", "Previous photo"]);
+  });
+});
