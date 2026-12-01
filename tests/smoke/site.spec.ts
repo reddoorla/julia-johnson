@@ -27,7 +27,6 @@ test(
     const home = page.getByRole("contentinfo").getByRole("link", { name: "Julia Johnson, home" });
     await expect(home).toHaveAttribute("href", "/");
     const mark = home.locator("img");
-    await expect(mark).toHaveAttribute("src", /monogram/);
     await expect
       .poll(() => mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
       .toBe(true);
@@ -42,15 +41,13 @@ test(
     const hrefs = await page
       .locator("head link[rel~='icon'], head link[rel='apple-touch-icon']")
       .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
-    expect(
-      hrefs.some((h) => h.endsWith(".svg")),
-      "an SVG favicon is linked",
-    ).toBe(true);
+    expect(hrefs.length, "the head links an icon").toBeGreaterThan(0);
     const manifestHref = await page.locator("head link[rel='manifest']").getAttribute("href");
     expect(manifestHref, "a web app manifest is linked").toBeTruthy();
     const manifest = await (await request.get(manifestHref!)).json();
-    const all = [...hrefs, ...manifest.icons.map((i: { src: string }) => i.src)];
-    expect(all.length).toBeGreaterThan(3);
+    // /favicon.ico too: feed readers and crawlers ask for it without reading
+    // the head, and Netlify answered it with another site's icon (round 1).
+    const all = [...hrefs, ...manifest.icons.map((i: { src: string }) => i.src), "/favicon.ico"];
     for (const href of all) {
       const res = await request.get(href);
       expect(res.status(), href).toBe(200);

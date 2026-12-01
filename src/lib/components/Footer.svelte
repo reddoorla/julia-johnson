@@ -98,15 +98,16 @@
     {:else}
       <div class="flex items-center justify-between gap-6">
         <!-- The JJ monogram signs the footer; the full wordmark stays in the nav.
-             The standard weight is drawn for 40 to 120px tall (brand sheet). -->
+             The standard weight is drawn for 40 to 120px tall (brand sheet). Its ink
+             is white in the file, so a light forced-colors theme, which paints this
+             ground white, gets it inverted (see the style block). -->
         <a href="/" class="block shrink-0" aria-label="Julia Johnson, home">
           <img
             src="/brand/monogram-standard-on-dark.svg"
             alt=""
             width="365"
             height="464"
-            class="h-14 w-auto sm:h-16"
-            data-testid="footer-monogram"
+            class="jj-mark h-14 w-auto sm:h-16"
           />
         </a>
         {#if known.length > 0}
@@ -167,3 +168,15 @@
     </div>
   </div>
 </footer>
+
+<style>
+  /* Windows contrast themes repaint the footer's ground with the theme's Canvas
+     but leave an <img> as it is, so the white mark drew white on white in a
+     light theme (review round 1, 2026-12-01). Chromium reports the theme's
+     lightness as prefers-color-scheme. */
+  @media (forced-colors: active) and (prefers-color-scheme: light) {
+    .jj-mark {
+      filter: invert(1);
+    }
+  }
+</style>
