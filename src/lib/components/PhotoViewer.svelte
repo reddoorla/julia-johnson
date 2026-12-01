@@ -14,7 +14,7 @@
 </script>
 
 <script lang="ts">
-  // Composed from reddoor-website's parts, which has no lightbox of its own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
+  // Composed from parts of reddoor-website, which has no lightbox of its own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
   // at 0.96, Julia's bone nav and bright tiles ghosted through behind the
   // photo), 0.97 scale-in and corner close; Slideshow's round chevrons and
   // swipe; VideoCard's two-tone focus ring, so a ring shows over a white photo
@@ -135,6 +135,7 @@
   // stays on Next while paging, so without it a screen reader hears "2 / 30"
   // and never what the photo shows. It also describes the dialog, so the
   // first photo is read on open.
+  const spoken = $derived(photo ? `${index + 1} of ${photos.length}, ${photo.alt}` : "");
   const uid = $props.id();
   const statusId = `${uid}-status`;
 </script>
@@ -155,19 +156,22 @@
   aria-label={label}
   aria-describedby={statusId}
   data-dismiss
-  class="photo-viewer z-[100] m-0 h-dvh max-h-none w-full max-w-none border-0 bg-charcoal p-0 text-bone backdrop:bg-transparent"
+  class="photo-viewer z-[100] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-charcoal p-0 text-bone backdrop:bg-transparent"
 >
   <!-- Rendered only while open: an <img> inside a closed <dialog> still
        downloads, and at srcset's 2880w that was a large file on every load. -->
   {#if open && photo}
     <div class="viewer-body grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div
-        class="flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8"
+        class="viewer-bar flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8"
         data-dismiss
       >
+        <!-- One spoken string, built in script, so no markup whitespace
+             lands in it ("3 / 30 , …" in round 3); the visible digits are
+             hidden from the accessibility tree so they are not read twice. -->
         <p id={statusId} class="text-xs tracking-widest" aria-live="polite" aria-atomic="true">
-          <span class="uppercase">{index + 1} / {photos.length}</span><span class="sr-only">
-            , {photo.alt}
+          <span aria-hidden="true">{index + 1} / {photos.length}</span><span class="sr-only">
+            {spoken}
           </span>
         </p>
         <button
@@ -238,8 +242,9 @@
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% charcoal disc so the glyph reads over a white photo as well as the
      dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
-     where the 60% bone rim alone would not show). Below md they sit under the photo, either side of the
-     caption, so they cover none of it; from md, beside it. Hover fills with
+     where the 60% bone rim alone would not show). Below md they sit under
+     the photo, either side of the caption, so they cover none of it; from
+     md, and on any short screen, beside it. Hover fills with
      rust: a fill, never text (app.css). */
   .viewer-arrow {
     position: absolute;
@@ -264,17 +269,30 @@
     color: var(--color-charcoal);
   }
   /* A short screen (a landscape phone, or 400% zoom: 1280×800 is 320×200)
-     cannot share its height between the bar, the photo and a caption: the
-     photo shrank to 35×52px. There the photo takes the full height and the
-     viewer scrolls to the caption instead (WCAG 1.4.10 allows the one axis). */
+     cannot stack a bar, the photo, the arrows and a caption: the photo
+     shrank to 35×52px (round 1), then a full-height photo pushed Next and
+     the photo's foot below the fold (rounds 2 and 3). There the photo takes
+     the whole screen, the bar lies over its top on a 70% charcoal band, and
+     the arrows over its sides, so on open every control and the whole photo
+     are in view; only a caption, if there is one, scrolls below. */
   @media (max-height: 30rem) {
     .viewer-body,
     .viewer-figure {
+      display: block;
       height: auto;
-      grid-template-rows: auto auto;
+    }
+    .viewer-bar {
+      position: absolute;
+      inset: 0 0 auto;
+      z-index: 1;
+      background: color-mix(in srgb, var(--color-charcoal) 70%, transparent);
     }
     .viewer-stage {
       height: 100dvh;
+    }
+    .viewer-arrow {
+      top: 50%;
+      transform: translateY(-50%);
     }
   }
   /* VideoCard's two-tone ring: bone outline inside a charcoal halo, visible

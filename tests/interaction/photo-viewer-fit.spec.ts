@@ -13,7 +13,7 @@ for (const size of [
   { width: 1280, height: 800 },
 ]) {
   for (const path of ["/producing/amazon-mgm-studios", "/nairobi"]) {
-    test(`${path} at ${size.width}×${size.height}: the viewer's arrows fit in its panel`, async ({
+    test(`${path} at ${size.width}×${size.height}: the viewer's arrows are in view unscrolled`, async ({
       page,
     }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
@@ -35,7 +35,7 @@ for (const size of [
         .toBe(true);
       const fit = await viewer.evaluate((dialog) => {
         const next = dialog.querySelector('[aria-label="Next photo"]')!.getBoundingClientRect();
-        // The scrolling panel is the nearest overflow-y:auto ancestor of the arrows.
+        // The nearest overflow-y:auto ancestor of the arrows: the <dialog> itself.
         let panel = dialog.querySelector('[aria-label="Next photo"]')!.parentElement!;
         while (panel !== dialog && getComputedStyle(panel).overflowY !== "auto")
           panel = panel.parentElement!;
@@ -96,5 +96,15 @@ test.describe("on a landscape phone", () => {
     const close = await viewer.getByRole("button", { name: "Close" }).boundingBox();
     expect(close!.y).toBeGreaterThanOrEqual(0);
     expect(await viewer.evaluate((d) => d.scrollTop)).toBe(0);
+    // ...and the focused Next and the photo's foot are on that first screen
+    // too (round 3: Next opened at y 443-487, the photo's foot at 435).
+    const next = await viewer.getByRole("button", { name: "Next photo" }).boundingBox();
+    expect(next!.y + next!.height).toBeLessThanOrEqual(375);
+    const img = viewer.locator("figure img");
+    await expect
+      .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+      .toBe(true);
+    const photo = await img.boundingBox();
+    expect(photo!.y + photo!.height).toBeLessThanOrEqual(375 + 1);
   });
 });

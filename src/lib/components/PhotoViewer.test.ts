@@ -55,10 +55,10 @@ describe("PhotoViewer", () => {
     await tick();
     const status = document.getElementById(dialog().getAttribute("aria-describedby")!)!;
     expect(status.getAttribute("aria-live")).toBe("polite");
-    expect(status.textContent).toContain("1 / 3");
+    expect(status.textContent).toContain("1 of 3, Nairobi asleep on a rug");
     expect(status.textContent).toContain("Nairobi asleep on a rug");
     await fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(status.textContent).toContain("2 / 3");
+    expect(status.textContent).toContain("2 of 3, Nairobi at the beach");
     expect(status.textContent).toContain("Nairobi at the beach");
   });
 
