@@ -267,6 +267,15 @@ main > section.hero-band:first-child {
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    /* A focused element scrolled into view must clear the fixed nav (WCAG 2.4.11):
+       ~70px tall below lg, ~92px from lg, and <main> starts under it. */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+    }
   }
 
   body {
