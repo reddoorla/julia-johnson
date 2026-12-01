@@ -126,72 +126,68 @@ test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => 
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   for (const path of ["/", "/about", "/nairobi", "/producing/amazon-mgm-studios"]) {
-    test(
-      `${path}: every focus ring contrasts with its ground`,
-      { tag: "@smoke" },
-      async ({ page }) => {
-        test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto(path);
-        await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-        const faint: string[] = [];
-        for (let i = 0; i < 60; i++) {
-          await page.keyboard.press("Tab");
-          const r = await page.evaluate(() => {
-            const el = document.activeElement as HTMLElement | null;
-            if (!el || el === document.body) return null;
-            // Any computed colour (rgb, oklab, color(srgb ...)) to 0-255 RGBA, by
-            // letting the browser paint it.
-            const cx = document.createElement("canvas").getContext("2d")!;
-            const rgb = (c: string) => {
-              cx.clearRect(0, 0, 1, 1);
-              cx.fillStyle = c;
-              cx.fillRect(0, 0, 1, 1);
-              const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
-              return [r, g, b, a / 255];
-            };
-            const lum = ([r, g, b]: number[]) =>
-              [r, g, b]
-                .map((v) => v / 255)
-                .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-                .reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
-            // Tabbing on from a <video> moves focus into the browser's own
-            // shadow-DOM controls, which draw their own ring; the host then no
-            // longer matches :focus, and there is nothing of ours to measure.
-            if (el.tagName === "VIDEO" && !el.matches(":focus")) return { name: "", ratio: 99 };
-            const cs = getComputedStyle(el);
-            if (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) {
-              return { name: el.outerHTML.slice(0, 80), ratio: 0 };
+    test(`${path}: every focus ring contrasts with its ground`, async ({ page }) => {
+      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      const faint: string[] = [];
+      for (let i = 0; i < 60; i++) {
+        await page.keyboard.press("Tab");
+        const r = await page.evaluate(() => {
+          const el = document.activeElement as HTMLElement | null;
+          if (!el || el === document.body) return null;
+          // Any computed colour (rgb, oklab, color(srgb ...)) to 0-255 RGBA, by
+          // letting the browser paint it.
+          const cx = document.createElement("canvas").getContext("2d")!;
+          const rgb = (c: string) => {
+            cx.clearRect(0, 0, 1, 1);
+            cx.fillStyle = c;
+            cx.fillRect(0, 0, 1, 1);
+            const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
+            return [r, g, b, a / 255];
+          };
+          const lum = ([r, g, b]: number[]) =>
+            [r, g, b]
+              .map((v) => v / 255)
+              .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+              .reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
+          // Tabbing on from a <video> moves focus into the browser's own
+          // shadow-DOM controls, which draw their own ring; the host then no
+          // longer matches :focus, and there is nothing of ours to measure.
+          if (el.tagName === "VIDEO" && !el.matches(":focus")) return { name: "", ratio: 99 };
+          const cs = getComputedStyle(el);
+          if (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) {
+            return { name: el.outerHTML.slice(0, 80), ratio: 0 };
+          }
+          // The ground is what is painted where the ring lands: 3px outside the
+          // element's left edge, so a fixed or overlaid control (the skip link
+          // over the nav) is measured against what is really behind it.
+          const box = el.getBoundingClientRect();
+          const x = Math.max(0, box.left - 3);
+          const y = Math.min(innerHeight - 1, Math.max(0, box.top + box.height / 2));
+          // The topmost element painted at that point, ancestors included.
+          const under =
+            document.elementsFromPoint(x, y).find((n) => n !== el && !el.contains(n)) ??
+            el.parentElement;
+          let p: Element | null = under ?? null;
+          let ground = "rgb(255, 255, 255)";
+          while (p) {
+            const bg = getComputedStyle(p).backgroundColor;
+            if (rgb(bg)[3] > 0.5) {
+              ground = bg;
+              break;
             }
-            // The ground is what is painted where the ring lands: 3px outside the
-            // element's left edge, so a fixed or overlaid control (the skip link
-            // over the nav) is measured against what is really behind it.
-            const box = el.getBoundingClientRect();
-            const x = Math.max(0, box.left - 3);
-            const y = Math.min(innerHeight - 1, Math.max(0, box.top + box.height / 2));
-            // The topmost element painted at that point, ancestors included.
-            const under =
-              document.elementsFromPoint(x, y).find((n) => n !== el && !el.contains(n)) ??
-              el.parentElement;
-            let p: Element | null = under ?? null;
-            let ground = "rgb(255, 255, 255)";
-            while (p) {
-              const bg = getComputedStyle(p).backgroundColor;
-              if (rgb(bg)[3] > 0.5) {
-                ground = bg;
-                break;
-              }
-              p = p.parentElement;
-            }
-            const [a, b] = [lum(rgb(cs.outlineColor)), lum(rgb(ground))];
-            const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-            return { name: el.outerHTML.slice(0, 80), ratio };
-          });
-          if (!r) break;
-          if (r.ratio < 3) faint.push(`${r.ratio.toFixed(2)} ${r.name}`);
-        }
-        expect(faint).toEqual([]);
-      },
-    );
+            p = p.parentElement;
+          }
+          const [a, b] = [lum(rgb(cs.outlineColor)), lum(rgb(ground))];
+          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+          return { name: el.outerHTML.slice(0, 80), ratio };
+        });
+        if (!r) break;
+        if (r.ratio < 3) faint.push(`${r.ratio.toFixed(2)} ${r.name}`);
+      }
+      expect(faint).toEqual([]);
+    });
   }
 });
