@@ -843,3 +843,13 @@ Round 2's major finding was the photo viewer's arrows. Capped at 80vh, a landsca
 Round 3, on `deaecc6`, was clean: only minors and nits, folded in. The new viewer spec now requires `naturalWidth > 0`, because a broken image is also `complete` and collapses so that anything fits. It also reuses the smoke helpers, and the 11rem comment states its sum. The accessibility lens raised one critical about content, not the diff: none of the 24 native videos has a captions file, so no visitor gets captions yet. Fixing that needs content and a decision, not code, so it is #4. R2 and R9 passed on all 12 routes of the preview at `deaecc6`, after the instrument passed its own 88 tests.
 
 Usage (session 5, to this point): $6.91, 207/64,620 tokens, 12,919,885/512,752 cache, rate limit allowed_warning.
+
+## 2026-12-01 — The home page is one screen from md up (#5)
+
+The operator asked for the home page on one screen. On a phone it already was. On desktop it was 1188px tall in a 900px window: the nav took 92px, the reel 833px and the footer 259px. The reel's bone frame now takes its width from the window's height. The height budget is the nav, the band's padding, the frame and the footer: 28.5rem at md and 30rem from lg, where the nav grows from 4.5rem to 6rem. The band's desktop padding dropped to py-8. It uses `svh`, so a tablet's sliding toolbar doesn't resize it.
+
+**Belief corrected in review round 1:** "fits at 1366×768" was true of the screen and false of the browser window on it. A 1366×768 laptop leaves about 657px of window. The first version had a 32rem floor and overflowed there by 71px, 39px at 1280×689 and 8px at 1280×720. The floor is now 20rem, so only windows under about 600px tall scroll. The spec now tests window heights (1366×657, 1280×720, 1024×700) as well as screen sizes.
+
+**The cost:** on a short laptop the reel is small, because the 259px footer takes the most room. A more compact footer is the lever, and it lands with the design pass. That pass also takes the green out of the footer.
+
+**Still open:** a reel placed on a case study would size itself the same way, because the rule lives in the slice. Today only home uses it. Filed as an issue.
