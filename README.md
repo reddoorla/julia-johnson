@@ -1,6 +1,6 @@
-# <Site name>
+# Julia Johnson
 
-The website for **<Client>**, built and maintained by [Reddoor Creative](https://reddoorla.com).
+The website for **Julia Johnson**, built and maintained by [Reddoor Creative](https://reddoorla.com).
 
 - **Stack:** SvelteKit + Svelte 5, Tailwind CSS 4, Prismic (Type Builder + the `prismic` CLI), Netlify.
 - **Content:** edited in Prismic; every publish redeploys the site.

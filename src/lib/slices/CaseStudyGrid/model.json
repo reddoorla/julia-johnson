@@ -1,0 +1,57 @@
+{
+  "id": "case_study_grid",
+  "type": "SharedSlice",
+  "name": "CaseStudyGrid",
+  "description": "An intro band and a grid of case studies (the Producing page)",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "An intro band and a grid of case studies (the Producing page)",
+      "imageUrl": "",
+      "primary": {
+        "eyebrow": {
+          "type": "Text",
+          "config": {
+            "label": "Eyebrow",
+            "placeholder": "e.g. Selected Case Studies & Franchises"
+          }
+        },
+        "intro": {
+          "type": "StructuredText",
+          "config": {
+            "label": "Intro",
+            "allowTargetBlank": true,
+            "multi": "paragraph,strong,em,hyperlink"
+          }
+        },
+        "case_studies": {
+          "type": "Group",
+          "config": {
+            "label": "Case studies",
+            "repeat": true,
+            "fields": {
+              "case_study": {
+                "type": "Link",
+                "config": {
+                  "label": "Case study",
+                  "allowTargetBlank": true,
+                  "select": "document",
+                  "customtypes": [
+                    {
+                      "id": "case_study",
+                      "fields": ["title", "thumbnail"]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -67,6 +67,31 @@ export const HYDRATED = "html[data-hydrated]";
  *  roalson-interests), and the old server-rendered marker never paid for it. */
 export const HYDRATION_TIMEOUT = 20_000;
 
+/** Julia's pages beyond home: her three nav pages and the seven case studies,
+ *  in the Producing grid's order. Each is a Prismic document, so they join
+ *  the list only once a real repository is wired. */
+export const CASE_STUDY_UIDS = [
+  "adidab",
+  "mass-reveal-stream",
+  "nba-2k-mart",
+  "borderlands",
+  "ho2k",
+  "amazon-mgm-studios",
+  "wwe-2k",
+];
+const SITE_ROUTES: SmokeRoute[] = [
+  { path: "/about", name: "about", hydrationMarker: HYDRATED },
+  { path: "/producing", name: "producing", hydrationMarker: HYDRATED },
+  { path: "/nairobi", name: "nairobi", hydrationMarker: HYDRATED },
+  ...CASE_STUDY_UIDS.map((uid) => ({
+    path: `/producing/${uid}`,
+    name: `case study ${uid}`,
+    hydrationMarker: HYDRATED,
+  })),
+];
+
+export { isPlaceholderRepo };
+
 export const smokeRoutes: SmokeRoute[] = [
   isPlaceholderRepo
     ? // Bare starter: home intentionally 404s until Prismic is wired (see the
@@ -80,4 +105,5 @@ export const smokeRoutes: SmokeRoute[] = [
       }
     : { path: "/", name: "home", hydrationMarker: HYDRATED },
   { path: "/privacy", name: "privacy policy", hydrationMarker: HYDRATED },
+  ...(isPlaceholderRepo ? [] : SITE_ROUTES),
 ];

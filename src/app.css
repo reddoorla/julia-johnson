@@ -1,5 +1,30 @@
 /* Tailwind CSS v4 configuration */
 @import "tailwindcss";
+/* The Squarespace capture is source material, not markup: keep its JSON out
+   of class detection. */
+@source not "../capture";
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+}
 
 @theme {
   --screen-sm: 560px;
@@ -11,15 +36,25 @@
   --color-current: currentColor;
   --color-black: black;
   --color-white: white;
-  --color-background: white;
+  /* The template's roles, on Julia's palette. `background` is the bone the
+     header sits on, and the role tokens are TEXT on it (theme-contrast.test.ts
+     measures every pair). The page itself is charcoal: the layout sets
+     bg-charcoal text-bone on <main>, and the slices use the brand tokens. */
+  --color-background: #f5f1ea;
+  --color-light: #e9e3d8;
+  --color-primary: #1e1d1b;
+  --color-dark: #1e1d1b;
+  --color-secondary: #5a554d;
+  --color-accent: #2f5837;
 
-  /* Neutral placeholder palette — replace per project (docs/STARTER.md). Every
-     value is distinct on purpose so a forgotten token is visible, not silent. */
-  --color-light: #e5e7eb;
-  --color-primary: #111827;
-  --color-dark: #1f2937;
-  --color-secondary: #6b7280;
-  --color-accent: #2563eb;
+  /* Julia's palette, from the Squarespace theme (capture/README.md). */
+  --color-charcoal: #1e1d1b;
+  --color-bone: #f5f1ea;
+  --color-bone-muted: #c9c2b6;
+  --color-forest: #2f5837;
+  /* Rust is a FILL and icon colour (chevrons, arrows, rules), never text:
+     on forest it measures below AA. */
+  --color-rust: #d4722f;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.
@@ -47,8 +82,8 @@
      static/fonts (preload the body face in app.html) or load a kit, then
      point these at the loaded family names. Until then the system stack
      applies. `font-heading` / `font-body` utilities come from these tokens. */
-  --font-heading: ui-sans-serif, system-ui, sans-serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Easings are `--ease-*`, the one namespace v4 builds `ease-*` from. This
      was `--transition-fast-slow`, a v3 name: `ease-fast-slow` compiled to
@@ -232,6 +267,15 @@ main > section.hero-band:first-child {
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
+    /* A focused element scrolled into view must clear the fixed nav (WCAG 2.4.11):
+       ~70px tall below lg, ~92px from lg, and <main> starts under it. */
+    scroll-padding-top: 5rem;
+  }
+
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-top: 6.5rem;
+    }
   }
 
   body {
@@ -240,7 +284,10 @@ main > section.hero-band:first-child {
     overflow-x: clip;
     overflow-y: auto;
     margin: 0;
-    background-color: var(--color-background);
+    /* The page is charcoal with bone text; `background` stays the bone the
+       header and the template's light-ground roles sit on. */
+    background-color: var(--color-charcoal);
+    color: var(--color-bone);
   }
 
   /* Opt-in: add `class="hide-scrollbars"` to <html> in app.html to hide scrollbars
@@ -333,8 +380,19 @@ main > section.hero-band:first-child {
      pseudo-class and every authored `focus-visible:ring-*` utility still wins
      twice over: higher specificity AND a later cascade layer than `base`. Form
      controls are deliberately absent — Field.svelte styles its own. */
-  :where(a, button, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
-    outline: 2px solid var(--color-primary);
+  /* The ring takes the element's own text colour: the site paints three
+     grounds (bone nav, charcoal page, forest footer), and text is already
+     chosen to contrast with each. A fixed role colour (it was charcoal) is
+     invisible on two of them. <video> is here because its controls take focus
+     and the UA draws no ring on it. */
+  :where(a, button, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  /* A video's focus lands on its shadow-DOM controls, so :focus-visible does
+     not match the host element; :focus does. */
+  :where(video):focus {
+    outline: 2px solid currentColor;
     outline-offset: 2px;
   }
 

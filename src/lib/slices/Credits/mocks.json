@@ -1,0 +1,63 @@
+[
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "heading": {
+        "__TYPE__": "FieldContent",
+        "value": "Sample",
+        "type": "Text"
+      },
+      "credits": {
+        "__TYPE__": "GroupContentType",
+        "value": [
+          {
+            "__TYPE__": "GroupItemContent",
+            "key": "credits-credits-0",
+            "value": [
+              [
+                "role",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "Sample",
+                  "type": "Text"
+                }
+              ],
+              [
+                "name",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "Sample",
+                  "type": "Text"
+                }
+              ]
+            ]
+          },
+          {
+            "__TYPE__": "GroupItemContent",
+            "key": "credits-credits-1",
+            "value": [
+              [
+                "role",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "Sample",
+                  "type": "Text"
+                }
+              ],
+              [
+                "name",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "Sample",
+                  "type": "Text"
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "items": []
+  }
+]

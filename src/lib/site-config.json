@@ -1,5 +1,23 @@
 {
-  "nav": { "items": [] },
-  "footer": { "socials": [] },
-  "privacy": { "legalName": "", "contactEmail": "", "effectiveDate": "" }
+  "nav": {
+    "logo": { "url": "/brand/julia-johnson-wordmark-charcoal.png", "maxWidth": "220px" },
+    "items": [
+      { "label": "About", "href": "/about" },
+      { "label": "Producing", "href": "/producing" },
+      { "label": "Nairobi", "href": "/nairobi" },
+      { "label": "Email", "href": "mailto:juliacjohnson18@gmail.com" }
+    ]
+  },
+  "footer": {
+    "owner": "Julia Johnson",
+    "socials": [
+      { "network": "instagram", "href": "https://www.instagram.com/juliacjo18/" },
+      { "network": "linkedin", "href": "https://www.linkedin.com/in/julia-j-04693073/" }
+    ]
+  },
+  "privacy": {
+    "legalName": "Julia Johnson",
+    "contactEmail": "juliacjohnson18@gmail.com",
+    "effectiveDate": ""
+  }
 }

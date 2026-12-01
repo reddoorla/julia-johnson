@@ -1,0 +1,1174 @@
+{
+ "captured": "2026-12-01, www.juliajohnson.biz (password-protected; password not stored)",
+ "pages": [
+  {
+   "path": "/",
+   "title": "JULIA JOHNSON",
+   "text": [],
+   "images": [],
+   "screens": {
+    "390": "screens/home-390.jpg",
+    "1280": "screens/home-1280.jpg"
+   },
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f11083ed-c0c8-487e-86bd-4b2da5515aba/",
+     "seconds": 69,
+     "variants": "1920:1080,640:360"
+    }
+   ]
+  },
+  {
+   "path": "/about",
+   "title": "About — JULIA JOHNSON",
+   "text": [
+    {
+     "tag": "H1",
+     "text": "Creative Producer.",
+     "font": "\"Instrument Serif\"",
+     "size": "64px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H1",
+     "text": "Experiential Producer.",
+     "font": "\"Instrument Serif\"",
+     "size": "64px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H1",
+     "text": "Visionary & Doer.",
+     "font": "\"Instrument Serif\"",
+     "size": "64px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H4",
+     "text": "EXPERIENCE",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H4",
+     "text": "THINGS I LOVE",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H4",
+     "text": "MUSINGS",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H4",
+     "text": "EDUCATION",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(245, 241, 234)"
+    }
+   ],
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/26674a14-25a7-4639-9dde-44c04213871c/IMG_4689.jpg",
+     "alt": "",
+     "dimensions": "2500x1666"
+    }
+   ],
+   "screens": {
+    "390": "screens/about-390.jpg",
+    "1280": "screens/about-1280.jpg"
+   },
+   "accordions": [
+    {
+     "title": "EXPERIENCE",
+     "paragraphs": [
+      "2K Games",
+      "Amazon MGM Studios",
+      "PUL League Manager & Operations",
+      "Copacino + Fujikado",
+      "Freelance Documentary Producer",
+      "The Late Late Show with James Corden"
+     ]
+    },
+    {
+     "title": "THINGS I LOVE",
+     "bullets": [
+      "Nairobi",
+      "Sleeping under the stars",
+      "5 PM omakase",
+      "Mismatched socks",
+      "Watermelon juice on ice",
+      "Reading in my hammock",
+      "Climbing mountains",
+      "Running in the rain",
+      "Weighty outerwear",
+      "Left side, strong side",
+      "Freedom chasing"
+     ]
+    },
+    {
+     "title": "MUSINGS",
+     "bullets": [
+      "Life is Schrödinger’s cat paradox"
+     ]
+    },
+    {
+     "title": "EDUCATION",
+     "paragraphs": [
+      "University of Southern California"
+     ],
+     "bullets": [
+      "Film & TV Production, School of Cinematic Arts",
+      "Business Law, Marshall School of Business"
+     ]
+    }
+   ]
+  },
+  {
+   "path": "/producing",
+   "title": "Producing — JULIA JOHNSON",
+   "text": [
+    {
+     "tag": "H4",
+     "text": "Upstream creative production strategy, downstream physical production execution - all to make rad things with good people.",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "All Day I Dream About Ball - Live Action Campaign",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "NBA 2K Global Mass Reveal - Livestream & Campaign Beat",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "NBA 2K Mart - Experiential Activations",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "Borderlands 4 - Live Action Campaign & Photography Campaign",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "NBA House of 2K - Commercial & Experiential",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "Amazon MGM Studios - Television Series",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    },
+    {
+     "tag": "H3",
+     "text": "WWE 2K - Campaign Video Production",
+     "font": "\"Instrument Serif\"",
+     "size": "34.432px",
+     "color": "rgb(245, 241, 234)"
+    }
+   ],
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b689f9de-3b62-4fd6-b045-eec6dbaf9e25/NBA27-TRAILER-THUMBNAIL-ALL_DAY-OFFICIAL_FILM-1920x1080+%281%29.jpg",
+     "alt": "All Day I Dream About Ball - Live Action Campaign",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e1497de2-71e0-4998-9b39-8ede3985a3ad/NBA2k27_Aug+18+2026_07-28-34_Robert_Paul_0069.jpg",
+     "alt": "NBA 2K Global Mass Reveal - Livestream & Campaign Beat",
+     "dimensions": "3840x2561"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2cfce172-30cd-408f-afb7-b17983ec0640/Yard+-+NBA+Summer+House+-+NBA+2K27+-+WEMBY+wemby4130.jpg",
+     "alt": "NBA 2K Mart - Experiential Activations",
+     "dimensions": "7813x4395"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/ba6b089a-c59f-4d46-9a3b-19db2e7d8098/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-04.jpg",
+     "alt": "Borderlands 4 - Live Action Campaign & Photography Campaign",
+     "dimensions": "2455x1380"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2302a31a-5b0c-4177-bfdd-004dd3542507/NBA2K26-HOUSE_OF_2K-YOUTUBE_HORIZONTAL_THUMBNAIL-1920x1080.jpg",
+     "alt": "NBA House of 2K - Commercial & Experiential",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f8b6ccba-7a0c-4555-9c0a-a45548a67f55/maxresdefault.jpg",
+     "alt": "Amazon MGM Studios - Television Series",
+     "dimensions": "1280x720"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/28ac4d46-31d1-41ac-a466-a3f4f119195e/DSC09415.png",
+     "alt": "WWE 2K - Campaign Video Production",
+     "dimensions": "2500x1406"
+    }
+   ],
+   "screens": {
+    "390": "screens/producing-390.jpg",
+    "1280": "screens/producing-1280.jpg"
+   },
+   "eyebrow": "Selected Case Studies & Franchises",
+   "case_study_order": [
+    "adidab",
+    "mass-reveal-stream",
+    "nba-2k-mart",
+    "borderlands",
+    "ho2k",
+    "amazon-mgm-studios",
+    "wwe-2k"
+   ]
+  },
+  {
+   "path": "/nairobi",
+   "title": "Nairobi — JULIA JOHNSON",
+   "text": [
+    {
+     "tag": "H4",
+     "text": "books coming soon",
+     "font": "\"Instrument Serif\"",
+     "size": "25.216px",
+     "color": "rgb(47, 88, 55)"
+    }
+   ],
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f0f7d125-c643-4be1-b844-ea280933d9ea/nairobi-logomark-brown.png",
+     "alt": "",
+     "dimensions": "1024x424"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cce3287b-cba6-47f6-9d65-83d1235f81de/R0003338.jpg",
+     "alt": "R0003338.jpg",
+     "dimensions": "3531x5296"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/86b117fa-b1ea-4629-b853-8eeab352f100/1-R0003202+%281%29.jpg",
+     "alt": "1-R0003202 (1).jpg",
+     "dimensions": "3047x4570"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1793333657502-BMZ7BS628W4XUWE9MDJV/4-R0003107.jpg",
+     "alt": "4-R0003107.jpg",
+     "dimensions": "2500x3750"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/557f2fba-0d26-477b-b34f-1426d02a1a5d/DSC_9129.jpg",
+     "alt": "DSC_9129.jpg",
+     "dimensions": "3882x5834"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/74cc380a-b464-46f3-a5da-b0bef6dff247/_DSC0940.jpg",
+     "alt": "_DSC0940.jpg",
+     "dimensions": "1832x2750"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/4ba2d68c-b6dc-4bc8-8531-7089b65e9064/DSC_5741.jpg",
+     "alt": "DSC_5741.jpg",
+     "dimensions": "4024x6048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/d6189c7d-1c56-4950-826b-7a1815af2332/IMG_6593.jpg",
+     "alt": "IMG_6593.jpg",
+     "dimensions": "2075x3128"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b6d94632-982c-4309-b3bb-96379a4b3c09/000011130009+%281%29.jpg",
+     "alt": "000011130009 (1).jpg",
+     "dimensions": "6774x4492"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1793333128392-7GFDO27KL4SCAAZ50SE8/000011130032%2B%25281%2529.jpg",
+     "alt": "000011130032+%281%29.jpg",
+     "dimensions": "1658x2500"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/c247c3e1-4ef4-4c5d-9ff2-575553131c3c/DSC_5800.jpg",
+     "alt": "DSC_5800.jpg",
+     "dimensions": "3062x4602"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1793333147202-K18YGMT6VBF3VXJMZF3X/000011130001%2B%25281%2529.jpg",
+     "alt": "000011130001+%281%29.jpg",
+     "dimensions": "1658x2500"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1dd8dac9-243e-459e-b3d9-a157bd771c3e/DSC_0875.jpg",
+     "alt": "DSC_0875.jpg",
+     "dimensions": "3422x5143"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2f04e94f-e480-49dd-8936-c903ac02697a/dc24ecbb-6287-4ec2-abf1-9f48ff24ca02.jpg",
+     "alt": "dc24ecbb-6287-4ec2-abf1-9f48ff24ca02.jpg",
+     "dimensions": "1060x1600"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/8ddfc8ab-ba34-49c6-abef-134b7ba7e440/7-R0000332.jpg",
+     "alt": "7-R0000332.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/3101be76-162b-46a9-a6e6-5902b68efa67/13-R0000415.jpg",
+     "alt": "13-R0000415.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/27cfa294-8425-4c00-a96c-26d74eb3f0d1/10-R0000367.jpg",
+     "alt": "10-R0000367.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f5d9e5dc-1179-43f3-afcf-c48e509dd170/DSC_8980-4.jpg",
+     "alt": "DSC_8980-4.jpg",
+     "dimensions": "2677x4024"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/d03a9810-8ae5-437c-bf43-469c75304309/10-R0002947.jpg",
+     "alt": "10-R0002947.jpg",
+     "dimensions": "4000x6000"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/ef1a82b1-a1ec-467c-938e-424ce8840325/DSC_3608.jpg",
+     "alt": "DSC_3608.jpg",
+     "dimensions": "2683x4033"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/abab39d2-f312-4112-9aee-091019667516/DSC_3001.jpg",
+     "alt": "DSC_3001.jpg",
+     "dimensions": "4024x6048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/c3b25234-db21-4c87-b239-b2f746d7b623/12-R0000412.jpg",
+     "alt": "12-R0000412.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/aab47f8e-924c-402b-b736-07e1c6bfeaaf/15-R0001848.jpg",
+     "alt": "15-R0001848.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/094ffabf-3f04-449f-8bf2-0e378f172f6a/54-R0002991+%281%29.jpg",
+     "alt": "54-R0002991 (1).jpg",
+     "dimensions": "4000x6000"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/6dc6ee64-6db1-4719-b810-12ba0fcb58e5/11-R0000404.jpg",
+     "alt": "11-R0000404.jpg",
+     "dimensions": "1365x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/919ad22b-8650-4fbe-8f10-85c7751350ea/83-R0003085+%281%29.jpg",
+     "alt": "83-R0003085 (1).jpg",
+     "dimensions": "3736x2491"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cb99c4b1-11b2-4397-860d-1e97aa9b5e6d/14-R0002912+%281%29.jpg",
+     "alt": "14-R0002912 (1).jpg",
+     "dimensions": "3097x4645"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5a3d5ee9-515e-4acf-8d9b-47f07bf9b630/3-R0002881.jpg",
+     "alt": "3-R0002881.jpg",
+     "dimensions": "3392x5088"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/27549dd9-2247-443a-92e7-63942e1a7612/DSC_9637.jpg",
+     "alt": "DSC_9637.jpg",
+     "dimensions": "2196x3300"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1487eb8e-ff37-44d5-b204-a5f611541538/3-R0003188.jpg",
+     "alt": "3-R0003188.jpg",
+     "dimensions": "3152x4728"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f5f05da3-a32e-4e20-8547-61de382192b6/DSC_9735.jpg",
+     "alt": "DSC_9735.jpg",
+     "dimensions": "4024x6048"
+    }
+   ],
+   "screens": {
+    "390": "screens/nairobi-390.jpg",
+    "1280": "screens/nairobi-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/adidab",
+   "title": "All Day I Dream About Ball - Live Action Campaign — JULIA JOHNSON",
+   "text_flat": "Basketball is in us every second of the day. Ball over everything.\nThe Hooper world is a world that is basketball-obsessed – and 2K is the outlet. The shameless sanctuary. \n\n2K is the place where the culture never clocks out — where someone is always running, always talking, always working on their game and always ready to load in. \n\nIt speaks to the Hooper who lives the sport — who scrolls through highlights at midnight, debates on social and needs a proving ground that matches that energy. \n\nALL DAY I DREAM ABOUT BALL\n[video]\n[video]\n[video]\n[video]\n[video]\n\nProduction Company: Softspot World\n\nDirector: Tomas Whitmore\n\n2K Creative Director: Chris Rutkowski\n\nCreative Agency Partner: Goodby, Silverstein, & Partners\n\nPhotography: Grant Massaroni & Mitch Ritter\n\nNext\nNBA 2K Global Mass Reveal - Livestream & Campaign Beat",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/23cc6ec2-92fc-4334-a504-498026f5904c/ADIDAB_DigitalEdits_V1_157.jpg",
+     "alt": "ADIDAB_DigitalEdits_V1_157.jpg",
+     "dimensions": "7753x5171"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/81396790-bc17-45f8-8c97-5edcd550f6f6/ADIDAB_RawFilm111.jpg",
+     "alt": "ADIDAB_RawFilm111.jpg",
+     "dimensions": "2376x3584"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a523b96a-e169-44a7-9ad1-19a468120d55/2K_BTS_FILM_MITCH.RITTER25.jpg",
+     "alt": "2K_BTS_FILM_MITCH.RITTER25.jpg",
+     "dimensions": "2376x2970"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/6371c4c8-d8c5-473f-9742-14edbcd36220/ADIDAB_DigitalEdits_V1_119.jpg",
+     "alt": "ADIDAB_DigitalEdits_V1_119.jpg",
+     "dimensions": "8192x5464"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/4e0d5028-506d-4300-87c7-899064a34f52/ADIDAB_RawFilm16.jpg",
+     "alt": "ADIDAB_RawFilm16.jpg",
+     "dimensions": "3584x2376"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e15efcdf-eadb-4176-9dc4-61f56c12eb14/2K_BTS_FILM_MITCH.RITTER88.jpg",
+     "alt": "2K_BTS_FILM_MITCH.RITTER88.jpg",
+     "dimensions": "3456x2759"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a1fb737e-2485-46f7-979b-ca6d51e4d1c5/ADIDAB_RawFilm_.jpg",
+     "alt": "ADIDAB_RawFilm_.jpg",
+     "dimensions": "3456x2759"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/613a066c-04fc-4683-b588-b2c0b82c5b91/ADIDAB_RawFilm61.jpg",
+     "alt": "ADIDAB_RawFilm61.jpg",
+     "dimensions": "3584x2376"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/88de66cd-5e1d-4e57-b52f-b9f44d50741f/ADIDAB_RawFilm36.jpg",
+     "alt": "ADIDAB_RawFilm36.jpg",
+     "dimensions": "3584x2376"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0e3d3ac2-0655-4376-a46f-fcbc5bbb01c0/ADIDAB_RawFilm11.jpg",
+     "alt": "ADIDAB_RawFilm11.jpg",
+     "dimensions": "2376x3584"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/db62693e-6dc5-40b5-824f-28ad246fdcf3/ADIDAB_RawFilm94.jpg",
+     "alt": "ADIDAB_RawFilm94.jpg",
+     "dimensions": "3211x2129"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/bd6d48a4-7f0f-4540-8111-78bd79aef195/2K_BTS_FILM_MITCH.RITTER24.jpg",
+     "alt": "2K_BTS_FILM_MITCH.RITTER24.jpg",
+     "dimensions": "2357x2946"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cb368db7-ae9b-4072-b387-03d37ba555c0/NBA27-TRAILER-THUMBNAIL-I_GOT_NEXT-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/c8b03bf2-1c24-4e71-a56e-5776cda3f86c/NBA27-TRAILER-THUMBNAIL-SOUNDS_OF_THE_GAME-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f8058c49-6a57-4238-a9ed-4419d023794e/NBA27-TRAILER-THUMBNAIL-PUT_IT_ON_ICE-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/7731111b-c6cd-4c53-b5bb-d3337d9c22ab/NBA27-TRAILER-THUMBNAIL-HALI_TATTOO-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/8736159b-98f3-4ff1-9ab1-5f224cfcfe36/NBA27-TRAILER-THUMBNAIL-MyPLAYER_ORIENTATION-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/ee78596e-1162-46a9-ba2d-f161e9ef7791/NBA27-TRAILER-THUMBNAIL-2KHQ_COOPER-2-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/15802165-b811-4169-94e3-32ca389f9021/NBA27-TRAILER-THUMBNAIL-LIGHT_IT_UP-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5a42bcd9-5dcb-486c-a8a4-51d9d0dcdf88/NBA27-TRAILER-THUMBNAIL-OFFICE_MVP-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0551135b-6aaa-4bfb-a759-3ffb0db6b9e9/NBA27-TRAILER-THUMBNAIL-HOOPS_FORECAST-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/6d565179-8b61-4476-a269-c6871d9aac48/NBA27-TRAILER-THUMBNAIL-PRESEASON_INTERVIEW-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0c424af8-e4bd-428e-bed4-8825d485d5f5/NBA27-TRAILER-THUMBNAIL-WEMBY_BADGES-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a1026bf4-3f78-4b4d-900e-d0ab459541d5/NBA27-TRAILER-THUMBNAIL-CROSSWALK_CROSSOVER-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2ad47590-3b3d-4e30-9c79-315a57de8710/NBA27-TRAILER-THUMBNAIL-TIME_TO_BALL-OPTION2-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/904e13d5-b842-4b98-9ba7-a119e13c5d4d/NBA27-TRAILER-THUMBNAIL-PUT_IN_THE_WORK-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/620bb5b2-661a-4488-b30c-8b49ee33343e/NBA27-TRAILER-THUMBNAIL-ROSES_ROSES-OPTION1-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/12fe0363-b325-4bab-a511-2bd9a59e99a2/NBA27-TRAILER-THUMBNAIL-CAITLIN-SEEING_GREEN-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/4d4d4c94-0ad4-4a8d-b5b4-8ab29b64ac51/NBA27-TRAILER-THUMBNAIL-MyCAREER-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/8e853be0-124e-467c-842f-18445772bbea/NBA27-TRAILER-THUMBNAIL-AZILLION-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1e6f0372-129a-4f41-977a-777d0151bc30/NBA27-TRAILER-THUMBNAIL-HOOPS_FOR_BREAKFAST-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0ed07602-e520-43df-94e6-fce4a42fe84f/NBA27-TRAILER-THUMBNAIL-CAITLIN-HEARING_GREEN-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e8c6682e-1d76-44ae-9195-4d7e0d5e04e0/NBA27-TRAILER-THUMBNAIL-HOOP_DREAMS-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/61eb67f5-c432-4c3f-90df-cb6baa7b82c0/NBA27-TRAILER-THUMBNAIL-POSTERIZED-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/9e65ed25-fa9f-43b0-844b-f01f4656abda/NBA27-TRAILER-THUMBNAIL-DATE_NIGHT-1920x1080.jpg",
+     "alt": "",
+     "dimensions": "100x56"
+    }
+   ],
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/322e540d-90f9-4281-8f45-835ed637ef58/",
+     "seconds": 30,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/3e0751c2-5468-4130-b2d5-b226feca77b4/",
+     "seconds": 24,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/72bc6862-fe4b-494a-b802-42231fdbbc35/",
+     "seconds": 30,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/d4bacaad-b7d3-40bc-9f1e-fef6d6413dc4/",
+     "seconds": 15,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/8336f1a1-941e-48bf-aa7c-e155065f07b2/",
+     "seconds": 15,
+     "variants": "1920:1080,640:360"
+    }
+   ],
+   "youtube": [
+    "https://www.youtube.com/embed/8zEfr-CXJt8?feature=oembed",
+    "https://www.youtube.com/embed/PJQ6rJZWbEw?feature=oembed",
+    "https://www.youtube.com/embed/SOZ1N_sZ1jk?feature=oembed",
+    "https://www.youtube.com/embed/wc83jjG9ens?feature=oembed",
+    "https://www.youtube.com/embed/zKfHUrf1aw8?feature=oembed",
+    "https://www.youtube.com/embed/YxuGEElle8E?feature=oembed",
+    "https://www.youtube.com/embed/DQvylNXJqtU?feature=oembed",
+    "https://www.youtube.com/embed/0xvJFZKnZI0?feature=oembed",
+    "https://www.youtube.com/embed/UKAhpt8W7ZQ?feature=oembed",
+    "https://www.youtube.com/embed/s8NJ7jpv610?feature=oembed",
+    "https://www.youtube.com/embed/A-tDvCTR-KI?feature=oembed",
+    "https://www.youtube.com/embed/dLdzpSfM7is?feature=oembed",
+    "https://www.youtube.com/embed/mjKGD2ZZVRY?feature=oembed",
+    "https://www.youtube.com/embed/wJOFhGQKv5Q?feature=oembed",
+    "https://www.youtube.com/embed/cJJ-5oxIUYw?feature=oembed",
+    "https://www.youtube.com/embed/z3sJkxCfLvo?feature=oembed",
+    "https://www.youtube.com/embed/ymUAUcEarE4?feature=oembed",
+    "https://www.youtube.com/embed/fLqpBzqLEus?feature=oembed",
+    "https://www.youtube.com/embed/UjXtvLyM6Hw?feature=oembed",
+    "https://www.youtube.com/embed/yVACWeWitpw?feature=oembed",
+    "https://www.youtube.com/embed/DuQ6kXOf7jQ?feature=oembed",
+    "https://www.youtube.com/embed/UqtSSSICeBk?feature=oembed",
+    "https://www.youtube.com/embed/sPMzxUOQLNo?feature=oembed"
+   ],
+   "screens": {
+    "390": "screens/producing-adidab-390.jpg",
+    "1280": "screens/producing-adidab-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/mass-reveal-stream",
+   "title": "NBA 2K Global Mass Reveal - Livestream & Campaign Beat — JULIA JOHNSON",
+   "text_flat": "NBA 2K GLOBAL REVEAL STREAM\nLIVE from the Intuit Dome in Los Angeles\nNBA 2K27 hosts a global livestream & onsight event that captured the attention of hoopers everywhere to take them through a deep dive of all that’s to come for this year’s game across key modes. \n\nGlobal Game Reveal Livestream\n\nProduction Company: Bluecoast MFS\n\nDirected By: Jason Frizado\n\n2K Creative Director: Benjamin Blascoe & Teddy Wright\n\nCreative Agency Partner: Goodby, Silverstein, & Partners\n\nPrevious\nAll Day I Dream About Ball - Live Action Campaign\nNext\nNBA 2K Mart - Experiential Activations",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/6d5394b4-2929-4d9b-9b1a-db0fc8b1b9be/NBA2k27_Aug+18+2026_08-18-12_Robert_Paul_0149.jpg",
+     "alt": "",
+     "dimensions": "3840x2561"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/336ee137-6aaf-4c7f-9abc-b01e13743832/NBA2k27_Aug+18+2026_07-20-30_Robert_Paul_0023.jpg",
+     "alt": "",
+     "dimensions": "100x67"
+    }
+   ],
+   "native_videos": [],
+   "youtube": [
+    "https://www.youtube.com/embed/Bdaa-NKsMpU?feature=oembed"
+   ],
+   "screens": {
+    "390": "screens/producing-mass-reveal-stream-390.jpg",
+    "1280": "screens/producing-mass-reveal-stream-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/nba-2k-mart",
+   "title": "NBA 2K Mart - Experiential Activations — JULIA JOHNSON",
+   "text_flat": "2K Mart \n[video]\n\nNBA Summer House Paris \n\n& Grand Theft Auto Launch, Miami\n\nmore 2K Marts to come\n\n[video]\n\n2K Mart - NBA Summer House, Paris\n\nProduction Agency: Yard\n\n2K Mart - Miami, GTA Release Night\n\nProduction Company: Bluecoast MFS\n\nPrevious\nNBA 2K Global Mass Reveal - Livestream & Campaign Beat\nNext\nBorderlands 4 - Live Action Campaign & Photography Campaign",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/88b31033-8979-49b4-80bb-f25d9e3976e2/Yard+-+NBA+Summer+House+-+NBA+2K27+-+4_5+-26.jpg",
+     "alt": "Yard - NBA Summer House - NBA 2K27 - 4_5 -26.jpg",
+     "dimensions": "1638x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0ae8114c-4547-43c2-81fe-71b0b74b97e2/Yard+-+NBA+Summer+House+-+NBA+2K27+-+4_5+-45.jpg",
+     "alt": "Yard - NBA Summer House - NBA 2K27 - 4_5 -45.jpg",
+     "dimensions": "1638x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f20843f2-b1bd-43c8-be60-0fc265e75508/Yard+-+NBA+Summer+House+-+NBA+2K27+-+4_5+-52.jpg",
+     "alt": "Yard - NBA Summer House - NBA 2K27 - 4_5 -52.jpg",
+     "dimensions": "1638x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e8267046-3923-4312-ad80-af484887ece3/Yard+-+NBA+Summer+House+-+NBA+2K27+-+WEMBY+wemby4183.jpg",
+     "alt": "Yard - NBA Summer House - NBA 2K27 - WEMBY wemby4183.jpg",
+     "dimensions": "4633x5792"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/d4e5c97d-9fd3-41ab-9869-e73ead73a35f/Yard+-+NBA+Summer+House+-+NBA+2K27+-+WEMBY+DSC04207.jpg",
+     "alt": "Yard - NBA Summer House - NBA 2K27 - WEMBY DSC04207.jpg",
+     "dimensions": "5404x6755"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/30abf294-a40b-4300-83d0-83d53e4e9d2d/RS__31072026Randy+Mouanga0044.jpg",
+     "alt": "RS__31072026Randy Mouanga0044.jpg",
+     "dimensions": "1638x2048"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1795407368134-STWE51ZFY26I6NQ4AN17/Thistle%2B2K%2B_02941.png",
+     "alt": "Thistle+2K+_02941.png",
+     "dimensions": "2083x1667"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1795407295601-C3QGSZOBQHWBJ3JWRTGD/Thistle%2B2K%2B_02169.jpg",
+     "alt": "Thistle+2K+_02169.jpg",
+     "dimensions": "2083x1667"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1795407320275-W0U1FMBHQFS52RMJ0ZA6/Thistle%2B2K%2B_02182.jpg",
+     "alt": "Thistle+2K+_02182.jpg",
+     "dimensions": "2083x1667"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1795407332872-75IXDR4HTIW8VE07TAFO/Thistle%2B2K%2B_02193.jpg",
+     "alt": "Thistle+2K+_02193.jpg",
+     "dimensions": "2083x1667"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1795407447347-1QHC8Z9KL7NHB0KWNI3G/Thistle%252B2K%252B_02316.png",
+     "alt": "Thistle%2B2K%2B_02316.png",
+     "dimensions": "2500x2000"
+    }
+   ],
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/ea80d77e-462f-404b-9b33-754fffb4464b/",
+     "seconds": 38,
+     "variants": "1080:1920,360:640"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/4e1b519a-5575-4e21-905d-f754e61e4dbe/",
+     "seconds": 62,
+     "variants": "1080:1920,360:640"
+    }
+   ],
+   "youtube": [],
+   "screens": {
+    "390": "screens/producing-nba-2k-mart-390.jpg",
+    "1280": "screens/producing-nba-2k-mart-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/borderlands",
+   "title": "Borderlands 4 - Live Action Campaign & Photography Campaign — JULIA JOHNSON",
+   "text_flat": "Quit Earth Campaign\n[video]\n[video]\nRippers take over NYC.\nTo the streets for NYFW.\n[video]\n[video]\n[video]\n\nQuit Earth Commercial\n\nProduction Company: SKUNK & 24/7 x Radioaktive\n\nDirected by: Aaron Moorhead & Justin Benson\n\n2K Creative Director: Adrien De Tray\n\nContent: Tyler Macey\n\nNYFW Photography\n\nProduction Company: 3 Star\n\nPhotographer: Zamar Velez\n\n2K Creative Director: Sami Thessman\n\nContent: Tyler Macey\n\nPrevious\nNBA 2K Mart - Experiential Activations\nNext\nNBA House of 2K - Commercial & Experiential",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/4608d2b3-ec8d-4025-8ad2-a0b5424e2041/1.png",
+     "alt": "",
+     "dimensions": "3420x1928"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a236623d-399f-4a56-af06-b379d88a45fd/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-19.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-19.jpg",
+     "dimensions": "4169x2785"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e6edb24a-868e-467a-95fb-e49f831ef416/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-18.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-18.jpg",
+     "dimensions": "4187x2797"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/948750de-80ca-49a1-9b75-476fb8c46f43/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-23.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-23.jpg",
+     "dimensions": "4105x2742"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/fb360b20-d04d-4485-ae36-8cbd2f60aeed/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-34.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-34.jpg",
+     "dimensions": "4239x2831"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b0a5b21a-abb9-4ed7-a99d-7e6b74999600/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-20.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-20.jpg",
+     "dimensions": "3549x2370"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/25700106-8d4e-4d56-9903-65c96c65936e/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-39.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-39.jpg",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/13beb4a8-6133-48ed-a91f-7a6e9d224030/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-40.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-40.jpg",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/16cb3e42-bf77-455b-b4db-a11d7d9c5b84/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-08.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-08.jpg",
+     "dimensions": "4115x2749"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/da1b040a-3a2d-4e64-b097-0ca6abf1362c/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-33.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-33.jpg",
+     "dimensions": "2817x4217"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/402fa6c9-ab50-4517-86f1-b65c9c02d832/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-11.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-11.jpg",
+     "dimensions": "2821x4224"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cae8bc99-c9bf-4fc2-9fca-2fc7f4074063/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-07.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-07.jpg",
+     "dimensions": "2795x4185"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/d8959b26-c274-4246-aaeb-95e1339918de/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-06.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-06.jpg",
+     "dimensions": "2796x4186"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2b5381c3-fd52-4197-93b0-3fe3c06c87df/BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-04.jpg",
+     "alt": "BL4-BASE-QUIT_EARTH_SET_STILLS-NO_RATING-FINAL-04.jpg",
+     "dimensions": "2455x3682"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/7658b563-dd19-4f2e-86bc-da05893dad10/BL4_NYFW_Hanging-4x5_v2+copy.jpg",
+     "alt": "BL4_NYFW_Hanging-4x5_v2 copy.jpg",
+     "dimensions": "1080x1350"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/663220b6-4fe5-45bb-a913-e46f959b04c6/Carousel+1_+4x5_image-1.jpg",
+     "alt": "Carousel 1_ 4x5_image-1.jpg",
+     "dimensions": "1080x1350"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/962847e9-f48c-4dc7-9c19-b6f986a2bd0e/Image-2.jpg",
+     "alt": "Image-2.jpg",
+     "dimensions": "1080x1350"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/1f20de01-65fd-43ea-a3c5-0e79f873272c/BL4_NYFW_rooftop-4x5_v2+copy.jpg",
+     "alt": "BL4_NYFW_rooftop-4x5_v2 copy.jpg",
+     "dimensions": "1080x1350"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/71209d2b-0583-4e6b-aa13-5a667292dd6d/Image+3+%281%29.jpg",
+     "alt": "Image 3 (1).jpg",
+     "dimensions": "1080x1350"
+    }
+   ],
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0e5ca116-564d-4840-aaeb-e5337674cd54/",
+     "seconds": 101,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f684d006-3594-4af1-97df-0bca984bd614/",
+     "seconds": 98,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a9435aff-eb2b-4735-911e-817e33a89688/",
+     "seconds": 9,
+     "variants": "1080:1350,360:450"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/476f4991-b2c6-4afa-981c-fca97f612d74/",
+     "seconds": 13,
+     "variants": "1080:1920,360:640"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/fd8025cc-eb78-4bed-a00d-9f052384ce06/",
+     "seconds": 7,
+     "variants": "1080:1350,360:450"
+    }
+   ],
+   "youtube": [],
+   "screens": {
+    "390": "screens/producing-borderlands-390.jpg",
+    "1280": "screens/producing-borderlands-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/ho2k",
+   "title": "NBA House of 2K - Commercial & Experiential — JULIA JOHNSON",
+   "text_flat": "It’s a place to come together, remember the past, talk about what players \nare the current greatest, and theorize about who is the next on deck \nto run the game. An iconic moment can be made anywhere in this house (the league, the City, or the REC), so it stands as an ever-evolving shrine to our \nlove of basketball.  \n\n\nOur shop, and our campaign itself, will pay tribute to the hard work, skill, swagger, and wins required to become a legend on and off the court. \nBecause only in 2K can you relive moments and also create your own.\n\n[video]\nMore than just a memorabilia shop, the House of 2K is a celebration of the most iconic moments and players to have ever graced the game. \nBroadcast commercial spots, Event content, & Talent led BTS\n[video]\n[video]\n[video]\n\nCommercial Production Company: PRETTYBIRD\n\nDirector: Calmatic\n\n2K Creative Director: Chris Rutkowski\n\nLaunch Event Production Company: Octagon\n\nAll-Star Weekend Event Production Company: Bluecoast MFS\n\nBTS Content: Tyler Macey & Brendon Choup\n\nPrevious\nBorderlands 4 - Live Action Campaign & Photography Campaign\nNext\nAmazon MGM Studios - Television Series",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/686e0521-0abd-460d-8bd4-4b5544ed64af/NBA26-COSM_ALL_STAR_WEEKEND-07.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-07.jpg",
+     "dimensions": "1619x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5bf00446-56e4-4038-911a-a811916f5ea5/NBA26-COSM_ALL_STAR_WEEKEND-19.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-19.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5c813b65-f6f4-4c2a-adc9-066c6f9bef7d/NBA26-COSM_ALL_STAR_WEEKEND-15.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-15.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e8e8ec3a-e2e7-4fd8-a5b6-ef98679502f6/NBA26-COSM_ALL_STAR_WEEKEND-08.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-08.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/03233078-a532-450e-ae96-8ebc9e256c14/NBA26-COSM_ALL_STAR_WEEKEND-265.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-265.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/99557601-c826-4398-916f-c18990efefca/NBA26-COSM_ALL_STAR_WEEKEND-249.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-249.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2e7e84cb-3238-4852-b324-26baa8239441/NBA26-PLYRS_HOUSE_ALL_STAR_WEEKEND-87.jpg",
+     "alt": "NBA26-PLYRS_HOUSE_ALL_STAR_WEEKEND-87.jpg",
+     "dimensions": "1080x1619"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/3a883994-9384-4e52-920f-2ddef1113882/Rob+Liggins+NBA+2K26+Contax+G1+35mm+Kodak+Portra+160--20.JPG",
+     "alt": "Rob Liggins NBA 2K26 Contax G1 35mm Kodak Portra 160--20.JPG",
+     "dimensions": "2468x3637"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/c85fa799-b308-4db4-b99b-a92b7211ec5f/NBA26-COSM_ALL_STAR_WEEKEND-168.jpg",
+     "alt": "NBA26-COSM_ALL_STAR_WEEKEND-168.jpg",
+     "dimensions": "1080x1619"
+    }
+   ],
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5258e914-efce-44a7-bcc4-b4d5dc9a960e/",
+     "seconds": 75,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/bcc18487-ca72-4bc1-8115-a6487f2fc526/",
+     "seconds": 41,
+     "variants": "1080:1920,360:640"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/fc34ad2e-ee72-496d-a9da-20cc01569060/",
+     "seconds": 67,
+     "variants": "1080:1920,360:640"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/71ad232f-d705-4d53-ac03-d90bbf8f4ddf/",
+     "seconds": 41,
+     "variants": "1080:1920,360:640"
+    }
+   ],
+   "youtube": [],
+   "screens": {
+    "390": "screens/producing-ho2k-390.jpg",
+    "1280": "screens/producing-ho2k-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/amazon-mgm-studios",
+   "title": "Amazon MGM Studios - Television Series — JULIA JOHNSON",
+   "text_flat": "Creative Producer\nReacher S1 Launch Livestream\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 1\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 2\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 3\nReacher S1 Launch Livestream\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 1\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 2\nLord of the Rings: The Rings of Power - SDCC Cast Livestream 3\nItem 1 of 8\ntelevision seriestelevision seriestelevision seriestelevision series\ntelevision series\nPrevious\nNBA House of 2K - Commercial & Experiential\nNext\nWWE 2K - Campaign Video Production",
+   "images": [
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f67e7f22-6e59-4b0b-811f-195c35e65854/Amazon_MGM_Studios_%282024%29.png",
+     "alt": "",
+     "dimensions": "1580x680"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cdae646e-4e2f-49e2-9e65-c5ca4f5cdeb7/Screenshot+2026-10-29+at+11.40.00.png",
+     "alt": "",
+     "dimensions": "1864x1398"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0a165945-d58a-4c9e-877a-01b152b5e95c/Screenshot+2026-10-29+at+11.43.50.png",
+     "alt": "",
+     "dimensions": "1384x1038"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/72bae9a1-e81b-4fbd-a0cc-39497278fc18/Screenshot+2026-10-29+at+11.45.04.png",
+     "alt": "",
+     "dimensions": "1379x1034"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b8de3628-f353-4668-b4b3-7a81a3bbba96/Screenshot+2026-10-29+at+11.42.34.png",
+     "alt": "",
+     "dimensions": "1383x1037"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cdae646e-4e2f-49e2-9e65-c5ca4f5cdeb7/Screenshot+2026-10-29+at+11.40.00.png",
+     "alt": "",
+     "dimensions": "1864x1398"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0a165945-d58a-4c9e-877a-01b152b5e95c/Screenshot+2026-10-29+at+11.43.50.png",
+     "alt": "",
+     "dimensions": "1384x1038"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/72bae9a1-e81b-4fbd-a0cc-39497278fc18/Screenshot+2026-10-29+at+11.45.04.png",
+     "alt": "",
+     "dimensions": "1379x1034"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b8de3628-f353-4668-b4b3-7a81a3bbba96/Screenshot+2026-10-29+at+11.42.34.png",
+     "alt": "",
+     "dimensions": "1383x1037"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f58b79c0-80f6-4803-8103-66eb5749a437/1a5b45adc19d43122dee2807018f669b3002d936569104228d0fb44b30efc615.png",
+     "alt": "1a5b45adc19d43122dee2807018f669b3002d936569104228d0fb44b30efc615.png",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/3a020b3c-45e7-4a00-9816-d53b8a3155a4/0c8fa316e5735859bd2a3e48e25c743f4e5b61fd431dbd40a28a0f71a6647ebe.jpg",
+     "alt": "0c8fa316e5735859bd2a3e48e25c743f4e5b61fd431dbd40a28a0f71a6647ebe.jpg",
+     "dimensions": "2560x1920"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5b68ba7d-aeab-407b-bf7b-758a41d15503/e874326bb3e6444af4e50a9d4bb0433f830049be897e5c680bf1850e31a04eec.png",
+     "alt": "e874326bb3e6444af4e50a9d4bb0433f830049be897e5c680bf1850e31a04eec.png",
+     "dimensions": "3840x2160"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/91d2bd0d-22a7-4c78-8e22-6a56ceeea0f3/3281b2add11131af89d9c27decd39cdcb75ff694eb436e4d65554f7ddfd7820e.jpg",
+     "alt": "3281b2add11131af89d9c27decd39cdcb75ff694eb436e4d65554f7ddfd7820e.jpg",
+     "dimensions": "1600x1200"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/172124b4-504d-4261-942a-7a3b092681af/TOM_CLANCYS_JACK_RYAN_SEASON_4.jpg",
+     "alt": "TOM_CLANCYS_JACK_RYAN_SEASON_4.jpg",
+     "dimensions": "1200x818"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a90c13be-78b9-409f-ab01-31cf69b0d708/8fc1713695206a26416e5809a898b60f97a6d41cf0666c6cdfa323942bdfc7d5.png",
+     "alt": "8fc1713695206a26416e5809a898b60f97a6d41cf0666c6cdfa323942bdfc7d5.png",
+     "dimensions": "3840x2160"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/7966d0fe-5fa2-488f-a086-aa0933f574a9/images+%281%29.jpeg",
+     "alt": "images (1).jpeg",
+     "dimensions": "596x335"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/8d7d01df-935d-476d-9fc6-19946cd5a821/San_Diego_Comic-Con_SDCC.png",
+     "alt": "San_Diego_Comic-Con_SDCC.png",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2080da82-7b38-4884-91e1-c06cdd78c182/4wcwa3r5nirh1.jpeg",
+     "alt": "4wcwa3r5nirh1.jpeg",
+     "dimensions": "1600x900"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f28b33a4-4117-420a-b851-ad788da1bfe0/ccxp-2_low.jpg",
+     "alt": "ccxp-2_low.jpg",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/775b195b-f8d8-4c83-b78a-1026059c9c7f/fb52855ac4b07946a41ada487d3b152869e577bd180863b0a5109ca34ae26512.jpg",
+     "alt": "fb52855ac4b07946a41ada487d3b152869e577bd180863b0a5109ca34ae26512.jpg",
+     "dimensions": "1920x1080"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/b66be86d-380d-4e2f-891e-b013f4ea1da7/the-boys-season-3.jpg",
+     "alt": "the-boys-season-3.jpg",
+     "dimensions": "1258x700"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/511e6349-6f1d-4352-b8c6-ec7f4044fb7f/0393aff2ef3474c5a32f418bcbe6d67a04975157242451aeb0622b94be07f243.jpg",
+     "alt": "0393aff2ef3474c5a32f418bcbe6d67a04975157242451aeb0622b94be07f243.jpg",
+     "dimensions": "2560x1920"
+    },
+    {
+     "src": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/22d43eb9-0a8d-401c-abb2-3a40c475f701/91b37fc122d1e55ceecdd6161f838c51f87274c8760e3b558f8f074ec2e9e477.png",
+     "alt": "91b37fc122d1e55ceecdd6161f838c51f87274c8760e3b558f8f074ec2e9e477.png",
+     "dimensions": "1920x1080"
+    }
+   ],
+   "native_videos": [],
+   "youtube": [],
+   "screens": {
+    "390": "screens/producing-amazon-mgm-studios-390.jpg",
+    "1280": "screens/producing-amazon-mgm-studios-1280.jpg"
+   }
+  },
+  {
+   "path": "/producing/wwe-2k",
+   "title": "WWE 2K - Campaign Video Production — JULIA JOHNSON",
+   "text_flat": "WWE 2K Franchise\n\nBroadcast commercial spots, live-action & gameplay, Event content, & Talent led BTS\n\n[video]\n[video]\n[video]\n[video]\n[video]\n[video]\n[video]\n[video]\nPrevious\nAmazon MGM Studios - Television Series",
+   "images": [],
+   "native_videos": [
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e51a603f-2611-4dee-b3b5-44e1145f59b7/",
+     "seconds": 90,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5336ef01-8f2e-4b1f-b2e6-a467de501d66/",
+     "seconds": 123,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/9a9fcba5-ccc3-44e5-a023-bad4acc1cda1/",
+     "seconds": 60,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/2d040db3-eb20-481e-92b6-b2c2c98332b6/",
+     "seconds": 92,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/7d4c329b-fc22-4e11-9081-ae52294d0883/",
+     "seconds": 86,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/e5d82f81-c99b-48fa-9f7b-689e58732bf8/",
+     "seconds": 61,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/0ebaee9e-2b64-4922-9f2d-724b70d75638/",
+     "seconds": 91,
+     "variants": "1920:1080,640:360"
+    },
+    {
+     "hls_base": "https://video.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/ea2af1a8-2a65-47d6-b167-25a68f4dc417/",
+     "seconds": 70,
+     "variants": "1080:1920,360:640"
+    }
+   ],
+   "youtube": [],
+   "screens": {
+    "390": "screens/producing-wwe-2k-390.jpg",
+    "1280": "screens/producing-wwe-2k-1280.jpg"
+   }
+  }
+ ],
+ "chrome": {
+  "nav": [
+   "About",
+   "Producing",
+   "Nairobi",
+   "Email (mailto:juliacjohnson18@gmail.com)"
+  ],
+  "socials": {
+   "instagram": "https://www.instagram.com/juliacjo18/",
+   "linkedin": "https://www.linkedin.com/in/julia-j-04693073/"
+  },
+  "logos": {
+   "charcoal": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/a39ae0f6-0d57-4731-97f3-55fa356c6672/julia-johnson-logo-charcoal.png",
+   "bone": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/5cf563e5-13a8-4802-8116-ea796fdb43c3/julia-johnson-logo-bone.png",
+   "nairobi_logomark": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/f0f7d125-c643-4be1-b844-ea280933d9ea/nairobi-logomark-brown.png"
+  },
+  "home_video_poster": "https://images.squarespace-cdn.com/content/v1/6ab0937cd5be5b470d3e54a7/cdf35d13-5754-421c-8635-72a669c16635/Screenshot+2026-11-24+at+11.57.00.png"
+ }
+}
