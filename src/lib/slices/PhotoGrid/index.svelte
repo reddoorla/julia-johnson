@@ -137,7 +137,7 @@
         <div class="mt-4 flex justify-center gap-4">
           <button
             type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone"
+            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone focus-visible:outline-charcoal"
             aria-label="Previous photo"
             onclick={() => step(-1)}
           >
@@ -145,7 +145,7 @@
           </button>
           <button
             type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone"
+            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone focus-visible:outline-charcoal"
             aria-label="Next photo"
             onclick={() => step(1)}
           >
