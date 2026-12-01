@@ -19,7 +19,18 @@
     "4": "grid-cols-2 md:grid-cols-4",
     "6": "grid-cols-2 md:grid-cols-4 xl:grid-cols-6",
   } as const;
-  const columns = $derived(columnClasses[slice.primary.columns ?? "3"] ?? columnClasses["3"]);
+  // "original" keeps each photo's own shape, so a grid row would be as tall as
+  // its tallest photo and leave gaps under the landscape ones (ADIDAB's mix of
+  // portraits and landscapes did). Those grids pack as CSS columns instead.
+  const masonryClasses = {
+    "2": "columns-2",
+    "3": "columns-2 md:columns-3",
+    "4": "columns-2 md:columns-4",
+    "6": "columns-2 md:columns-4 xl:columns-6",
+  } as const;
+  const choice = $derived(slice.primary.columns ?? "3");
+  const columns = $derived(columnClasses[choice] ?? columnClasses["3"]);
+  const masonry = $derived(masonryClasses[choice] ?? masonryClasses["3"]);
   const aspectClasses = {
     original: "",
     portrait: "aspect-[4/5]",
@@ -27,7 +38,23 @@
     square: "aspect-square",
   } as const;
   const aspect = $derived(aspectClasses[slice.primary.aspect ?? "original"] ?? "");
-  const sizes = $derived(slice.primary.columns === "2" ? "50vw" : "(min-width: 768px) 25vw, 50vw");
+  // One photo is a banner: it spans the content width whatever the columns say.
+  const single = $derived(photos.length === 1);
+  const listClass = $derived(
+    single
+      ? "grid grid-cols-1"
+      : aspect
+        ? `grid gap-2 md:gap-4 ${columns}`
+        : `gap-2 md:gap-4 ${masonry}`,
+  );
+  const itemClass = $derived(!single && !aspect ? "mb-2 break-inside-avoid md:mb-4" : "");
+  const sizes = $derived(
+    single
+      ? "(min-width: 1280px) 1216px, 100vw"
+      : slice.primary.columns === "2"
+        ? "50vw"
+        : "(min-width: 768px) 25vw, 50vw",
+  );
 
   // The lightbox (defect 5: on Squarespace nothing opened a photo larger).
   // Modal.svelte is a native <dialog>: focus containment, Escape and focus
@@ -67,9 +94,9 @@
     {#if slice.primary.heading}
       <h2 class="mb-6 font-heading text-3xl md:text-4xl">{slice.primary.heading}</h2>
     {/if}
-    <ul class="grid gap-2 md:gap-4 {columns}">
+    <ul class={listClass}>
       {#each photos as item, i (i)}
-        <li>
+        <li class={itemClass}>
           <button
             type="button"
             class="block w-full cursor-zoom-in overflow-hidden bg-black/20 {aspect}"
@@ -80,7 +107,7 @@
             <PrismicImage
               field={item.image}
               alt=""
-              widths={[320, 480, 800, 1200]}
+              widths={[320, 480, 800, 1200, 1600, 2400]}
               {sizes}
               loading="lazy"
               class="h-full w-full {aspect ? 'object-cover' : 'h-auto'}"
@@ -99,7 +126,7 @@
           alt={altFor(current)}
           class="max-h-[80vh] w-auto max-w-full object-contain"
         />
-        <figcaption class="text-sm text-bone">
+        <figcaption class="text-sm text-secondary">
           {#if photo.caption}{photo.caption} ·
           {/if}<span aria-live="polite">{current + 1} / {photos.length}</span>
         </figcaption>
@@ -108,7 +135,7 @@
         <div class="mt-4 flex justify-center gap-4">
           <button
             type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-bone text-charcoal"
+            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone"
             aria-label="Previous photo"
             onclick={() => step(-1)}
           >
@@ -116,7 +143,7 @@
           </button>
           <button
             type="button"
-            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-bone text-charcoal"
+            class="flex size-11 cursor-pointer items-center justify-center rounded-full bg-charcoal text-bone"
             aria-label="Next photo"
             onclick={() => step(1)}
           >

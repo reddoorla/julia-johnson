@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { axe } from "../interaction/axe";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, smokeRoutes } from "./routes";
 
 // Julia Johnson's site: what a visitor would call a bug if it went missing.
@@ -87,3 +88,19 @@ for (const route of smokeRoutes.filter((r) => (r.expectStatus ?? 200) === 200)) 
     expect(scrolled).toBe(0);
   });
 }
+
+// The photo viewer is a dialog the page-level axe audit never opens, so it is
+// audited open here: its counter and controls must read on the panel's ground.
+test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.goto("/nairobi");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  await page
+    .getByRole("button", { name: /^Open larger:/ })
+    .first()
+    .click();
+  const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+  await expect(viewer.getByText(/^1 \/ \d+$/)).toBeVisible();
+  const { violations } = await axe(page).include("dialog[open]").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+});
