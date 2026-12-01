@@ -853,3 +853,21 @@ The operator asked for the home page on one screen. On a phone it already was. O
 **The cost:** on a short laptop the reel is small, because the 259px footer takes the most room. A more compact footer is the lever, and it lands with the design pass. That pass also takes the green out of the footer.
 
 **Still open:** a reel placed on a case study would size itself the same way, because the rule lives in the slice. Today only home uses it. Filed as an issue.
+
+## 2026-12-01 — The JJ monogram is the favicon and signs the footer (#7)
+
+The operator asked for "a JJ mark not Ju, for the favicon and footer". The previous session drew the monogram for Julia's brand sheet (workspace `brand/2026-12-01-julia-johnson-brand-sheet/`), approved by the operator at about 12:30pm PT. It is the two J's of her own wordmark, traced from the 1501px original, with the second set half a J's width to the right so the top serifs join. This PR ships the sheet's files as they are (`cmp`-identical), plus two made here: `favicon.png` as a 64px JJ tile, because `mirror-noindex.edge.test.ts` names that path, and in round 1 a 16/32/48 `favicon.ico`. The footer's forest ground stays until the UX pass makes it black.
+
+**Mutations, all red then restored:** the footer `<img>` pointed at a missing file failed the monogram smoke test, and the production prerender refused it too; deleting `favicon.svg` failed the icons test on a 404; moving `favicon.ico` away failed it the same way; `filter: none` in the forced-colors rule failed the new spec in the light theme, with a contrast of 1 inside the mark's box.
+
+**Defects review found:**
+
+- **A light Windows contrast theme hid the mark (round 1, major).** Forced colours repaint the footer ground white but leave an `<img>` as it is drawn, so the white mark went white on white. The old bone wordmark on staging was already a faint 1.1:1 there, so this predates the PR, but the PR took it from faint to gone. The fix is a `forced-colors` + `prefers-color-scheme: light` rule that inverts the mark. The spec, the Edge blog and Firefox 121 all derive the colour scheme from the contrast theme's background. The mark now measures 21:1 in both themes.
+- **Netlify answered `/favicon.ico` with another site's diamond icon** (round 1). It served a 200 with `x-sveltekit-page: true`, the same bytes as on production. Clients that never read the head, such as feed readers and direct visits to `/sitemap.xml`, got that icon.
+- **The manifest was served as `application/octet-stream`**; `netlify.toml` now sets `application/manifest+json`.
+
+**Corrected on contact:** the brief's "lift reddoor-website's `LandscapeModal`" rests on a misreading. That component is a black "please flip to portrait" overlay, not a photo viewer. reddoor-website has no lightbox at all. A Sonnet survey for the next PR found the parts to compose one from: `InquiryModal`'s shell, `trapFocus`, Slideshow's chevrons and swipe, and `VideoCard`'s poster-to-player. The survey is copied into the workspace brief for that PR.
+
+**Test changes:** the smoke tests no longer pin the mark's file name, the SVG format or an icon count (conventions, round 1). The correctness lens noted in round 2 that a test which only checks some image loads would also pass the old wordmark brought back. The tests keep the visitor-observable checks: the link's name and target, that the image decodes, and that every icon is served.
+
+**Review:** round 1 was dirty (1 major, 3 minors); round 2 was minors only, so clean. Filed: #8 (the forced-colors spec runs only on demand) and #9 (the nav wordmark nearly vanishes in a dark contrast theme, outside this diff).

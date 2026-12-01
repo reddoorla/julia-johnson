@@ -46,7 +46,8 @@ test(
     expect(manifestHref, "a web app manifest is linked").toBeTruthy();
     const manifest = await (await request.get(manifestHref!)).json();
     // /favicon.ico too: feed readers and crawlers ask for it without reading
-    // the head, and Netlify answered it with another site's icon (round 1).
+    // the head. This proves the site ships one; it cannot tell a JJ icon from
+    // any other, so it would not have caught Netlify's stray icon (round 1).
     const all = [...hrefs, ...manifest.icons.map((i: { src: string }) => i.src), "/favicon.ico"];
     for (const href of all) {
       const res = await request.get(href);
