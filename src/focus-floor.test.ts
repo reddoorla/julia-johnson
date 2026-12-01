@@ -94,7 +94,19 @@ describe("the keyboard-focus floor", () => {
       ringDecl,
       "the floor's outline colour is neither currentColor nor a theme token",
     ).toBeDefined();
-    if (/^currentcolor$/i.test(ringDecl!)) return;
+    if (/^currentcolor$/i.test(ringDecl!)) {
+      // A currentColor ring is the element's text colour, so it must clear 3:1
+      // on each ground the site paints: bone nav, charcoal page, forest footer.
+      const PAIRS: [string, string][] = [
+        ["primary", "background"],
+        ["bone", "charcoal"],
+        ["bone", "forest"],
+      ];
+      for (const [text, ground] of PAIRS) {
+        expect(contrast(text, ground), `${text} ring on ${ground}`).toBeGreaterThanOrEqual(3);
+      }
+      return;
+    }
     const ring = /--color-([a-z0-9-]+)/.exec(ringDecl!)![1];
     for (const ground of ["background", "white"]) {
       expect(contrast(ring, ground), `${ring} ring on ${ground}`).toBeGreaterThanOrEqual(3);
