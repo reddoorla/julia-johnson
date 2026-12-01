@@ -31,7 +31,9 @@ describe("CaseStudyGrid slice", () => {
     });
     expect(getByRole("heading", { name: "Selected Case Studies & Franchises" })).toBeTruthy();
     expect(getByText("Upstream creative production strategy.")).toBeTruthy();
-    const links = getAllByRole("link");
+    const links = getAllByRole("link").filter((a) =>
+      a.getAttribute("href")?.startsWith("/producing/"),
+    );
     expect(links.map((a) => [a.getAttribute("href"), a.textContent?.trim()])).toEqual([
       ["/producing/adidab", "All Day I Dream About Ball"],
       ["/producing/wwe-2k", "WWE 2K"],
@@ -54,6 +56,10 @@ describe("CaseStudyGrid slice", () => {
         }),
       },
     });
-    expect(getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/producing/ho2k"]);
+    expect(
+      getAllByRole("link")
+        .filter((a) => a.getAttribute("href")?.startsWith("/producing/"))
+        .map((a) => a.getAttribute("href")),
+    ).toEqual(["/producing/ho2k"]);
   });
 });

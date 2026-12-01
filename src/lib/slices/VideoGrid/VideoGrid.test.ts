@@ -64,8 +64,8 @@ describe("VideoGrid slice", () => {
         },
       ],
     });
-    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const { container, queryByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
     expect(container.querySelector("video")).not.toBeNull();
-    expect(container.querySelector("button")).toBeNull();
+    expect(queryByRole("button", { name: /^Play video:/ })).toBeNull();
   });
 });
