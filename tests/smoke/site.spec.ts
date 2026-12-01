@@ -125,7 +125,13 @@ test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => 
 // the ring computed bone where most visitors got charcoal-on-charcoal.
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
-  for (const path of ["/", "/about", "/nairobi", "/producing/amazon-mgm-studios"]) {
+  for (const path of [
+    "/",
+    "/about",
+    "/nairobi",
+    "/producing/amazon-mgm-studios",
+    "/producing/adidab",
+  ]) {
     test(`${path}: every focus ring contrasts with its ground`, async ({ page }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
       await page.setViewportSize({ width: 390, height: 844 });
@@ -159,6 +165,11 @@ test.describe("focus rings, as most visitors see them", () => {
           const cs = getComputedStyle(el);
           if (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) {
             return { name: el.outerHTML.slice(0, 80), ratio: 0 };
+          }
+          // A ring pulled inside the element lands on its own content (a
+          // YouTube thumbnail, review round 2), which no ground measures.
+          if (parseFloat(cs.outlineOffset) < 0) {
+            return { name: `inset ring: ${el.outerHTML.slice(0, 80)}`, ratio: 0 };
           }
           // The ground is what is painted where the ring lands: 3px outside the
           // element's left edge, so a fixed or overlaid control (the skip link

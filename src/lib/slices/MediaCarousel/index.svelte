@@ -27,7 +27,11 @@
         {@const s = slides[index]}
         <figure class="flex flex-col gap-3">
           {#if isFilled.link(s.link)}
-            <PrismicLink field={s.link} class="block" aria-label={s.caption || undefined}>
+            <PrismicLink
+              field={s.link}
+              class="block"
+              aria-label={s.caption || s.image.alt || `Slide ${index + 1}`}
+            >
               <PrismicImage
                 field={s.image}
                 widths={[480, 800, 1200]}

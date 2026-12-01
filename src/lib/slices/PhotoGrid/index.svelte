@@ -119,14 +119,16 @@
   </ContentBand>
 
   <!-- The viewer opens wider than Modal's default 32rem: "Open larger" has to
-       be larger than the tile, and a single-photo banner is 1216px wide. -->
+       be larger than the tile, and a single-photo banner is 1216px wide.
+       The photo's cap is Modal's 90vh panel less its padding, the caption and
+       the arrows (11rem), so Previous/Next stay inside the panel unscrolled. -->
   <Modal bind:open label="Photo viewer" dialogClass="max-w-[min(96vw,100rem)]">
     {#if photo}
       <figure class="flex flex-col items-center gap-3">
         <img
           src={imgix(photo.image.url, { w: 2000 })}
           alt={altFor(current)}
-          class="max-h-[80vh] w-auto max-w-full object-contain"
+          class="max-h-[calc(90dvh-11rem)] w-auto max-w-full object-contain"
         />
         <figcaption class="text-sm text-secondary">
           {#if photo.caption}{photo.caption} ·

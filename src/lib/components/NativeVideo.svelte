@@ -4,6 +4,9 @@
 
   // A native video that never autoplays and never preloads: the visitor
   // presses play. `playsinline` keeps iOS from jumping to fullscreen.
+  // `crossorigin="anonymous"`: the captions .vtt lives on Prismic's CDN, and a
+  // browser loads a cross-origin <track> only for a CORS-mode media element.
+  // The CDN answers `access-control-allow-origin: *`, so the video plays too.
   let {
     src,
     title,
@@ -31,6 +34,7 @@
   controls
   preload="none"
   playsinline
+  crossorigin="anonymous"
   aria-label={title}
 >
   {#if captions}

@@ -34,6 +34,33 @@ describe("MediaCarousel slice", () => {
     expect(getAllByText("Reacher S1 Launch Livestream").length).toBeGreaterThan(0);
   });
 
+  // A linked slide whose image has no alt and which has no caption used to be
+  // an unnamed link (review round 2). Its name falls back caption → alt → slot.
+  it("names every linked slide, even with no caption and no alt", () => {
+    const { getByRole } = render(MediaCarousel, {
+      props: {
+        ...ctx,
+        slice: slice("media_carousel", {
+          label: "Livestreams",
+          slides: [
+            {
+              image: img("", 1600, 900, "a.jpg"),
+              caption: "",
+              link: { link_type: "Web", url: "https://example.com/a" },
+            },
+            {
+              image: img("SDCC stage", 1600, 900, "b.jpg"),
+              caption: "",
+              link: { link_type: "Web", url: "https://example.com/b" },
+            },
+          ],
+        }),
+      },
+    });
+    expect(getByRole("link", { name: "Slide 1" })).toBeTruthy();
+    expect(getByRole("link", { name: "SDCC stage" })).toBeTruthy();
+  });
+
   it("renders nothing without an image", () => {
     const { container } = render(MediaCarousel, {
       props: {

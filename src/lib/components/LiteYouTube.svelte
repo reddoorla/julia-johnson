@@ -26,7 +26,7 @@
   const thumb = $derived(poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
 </script>
 
-<div class="relative aspect-video w-full overflow-hidden bg-black">
+<div class="relative aspect-video w-full bg-black">
   {#if playing}
     <iframe
       bind:this={iframeEl}
@@ -39,7 +39,7 @@
   {:else}
     <button
       type="button"
-      class="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-offset-[-4px]"
+      class="group absolute inset-0 h-full w-full cursor-pointer"
       aria-label="Play video: {title}"
       onclick={async () => {
         playing = true;
