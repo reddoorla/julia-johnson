@@ -34,7 +34,7 @@
   {:else}
     <button
       type="button"
-      class="group absolute inset-0 h-full w-full cursor-pointer"
+      class="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-offset-[-4px]"
       aria-label="Play video: {title}"
       onclick={() => (playing = true)}
     >
