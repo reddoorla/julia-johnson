@@ -3,10 +3,10 @@ import { swipe, SWIPE_MIN_PX } from "./swipe";
 
 // jsdom has no PointerEvent constructor; a MouseEvent carrying the pointer
 // fields is what the action reads.
-function pointer(node: HTMLElement, type: string, x: number, y = 0, extra: object = {}) {
+function pointer(target: EventTarget, type: string, x: number, y = 0, extra: object = {}) {
   const e = new MouseEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true });
   Object.assign(e, { pointerId: 1, isPrimary: true, pointerType: "touch", ...extra });
-  node.dispatchEvent(e);
+  target.dispatchEvent(e);
 }
 
 describe("swipe action", () => {
@@ -38,6 +38,44 @@ describe("swipe action", () => {
     pointer(node, "pointerdown", 100, 0);
     pointer(node, "pointerup", 160, 200);
     expect(cb).not.toHaveBeenCalled();
+  });
+
+  it("settles a drag released off the node, so the next release cannot reuse its start", () => {
+    const { cb } = mount();
+    const outside = document.createElement("div");
+    document.body.append(outside);
+    pointer(node, "pointerdown", 400);
+    pointer(outside, "pointerup", 390, 300); // mostly vertical: not a swipe
+    pointer(outside, "pointerdown", 100); // a press that did not start on the node
+    pointer(node, "pointerup", 300);
+    expect(cb).not.toHaveBeenCalled();
+    pointer(node, "pointerdown", 300);
+    pointer(outside, "pointerup", 100);
+    expect(cb.mock.calls).toEqual([["left"]]);
+    outside.remove();
+  });
+
+  it("steps aside while the page is pinch-zoomed", () => {
+    const vv = new EventTarget() as EventTarget & { scale: number };
+    vv.scale = 2;
+    const original = Object.getOwnPropertyDescriptor(window, "visualViewport");
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: vv });
+    try {
+      const { cb } = mount();
+      expect(node.style.touchAction).toBe("");
+      pointer(node, "pointerdown", 300);
+      pointer(node, "pointerup", 100);
+      expect(cb).not.toHaveBeenCalled();
+      vv.scale = 1;
+      vv.dispatchEvent(new Event("resize"));
+      expect(node.style.touchAction).toBe("pan-y pinch-zoom");
+      pointer(node, "pointerdown", 300);
+      pointer(node, "pointerup", 100);
+      expect(cb.mock.calls).toEqual([["left"]]);
+    } finally {
+      if (original) Object.defineProperty(window, "visualViewport", original);
+      else delete (window as { visualViewport?: unknown }).visualViewport;
+    }
   });
 
   it("forgets a gesture the browser cancelled", () => {

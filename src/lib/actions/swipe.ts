@@ -10,54 +10,73 @@
  * movement to us; without it the browser claims the gesture and sends
  * `pointercancel` instead of `pointerup`.
  *
- * The click a mouse swipe ends with is swallowed, so a drag across a viewer's
- * backdrop pages the photo instead of also closing the viewer.
+ * - The gesture starts on the node but is settled at window level, so a drag
+ *   released outside the node (over a header, off the window) still ends.
+ *   Settling it on the node alone left the start behind, and the next release
+ *   on the node measured from it: a phantom swipe (review round 1). Pointer
+ *   capture is not used, because it retargets the click to the node.
+ * - The click a swipe ends in is swallowed at window level, wherever it lands,
+ *   so a drag across a viewer's backdrop pages the photo instead of closing it.
+ * - While the page is pinch-zoomed (visualViewport.scale > 1) the action steps
+ *   aside: touch-action goes back to the browser so one finger pans the
+ *   enlarged photo, and no swipe fires.
  */
 export type SwipeDirection = "left" | "right";
 
 export const SWIPE_MIN_PX = 40;
+const SWIPE_TOUCH_ACTION = "pan-y pinch-zoom";
 
 export function swipe(node: HTMLElement, onswipe: (dir: SwipeDirection) => void) {
   let handler = onswipe;
   let start: { id: number; x: number; y: number } | null = null;
   const previousTouchAction = node.style.touchAction;
-  node.style.touchAction = "pan-y pinch-zoom";
+  const vv = typeof window !== "undefined" ? window.visualViewport : null;
+  const zoomed = () => (vv?.scale ?? 1) > 1.01;
+  const syncTouchAction = () => {
+    node.style.touchAction = zoomed() ? previousTouchAction : SWIPE_TOUCH_ACTION;
+  };
+  syncTouchAction();
+  vv?.addEventListener("resize", syncTouchAction);
 
+  function settle() {
+    start = null;
+    window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", settle);
+  }
   function down(e: PointerEvent) {
-    if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0) || zoomed()) return;
+    settle();
     start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", settle);
   }
   function up(e: PointerEvent) {
     if (!start || e.pointerId !== start.id) return;
     const dx = e.clientX - start.x;
     const dy = e.clientY - start.y;
-    start = null;
+    settle();
     if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) <= 1.5 * Math.abs(dy)) return;
-    // Swallow the click this gesture ends in (mouse drags fire one), then
-    // stop listening whether or not it came.
+    // Swallow the click this gesture ends in (mouse drags fire one, on the
+    // nearest common ancestor of press and release), then stop listening
+    // whether or not it came.
     const swallow = (c: MouseEvent) => {
       c.stopPropagation();
       c.preventDefault();
     };
-    node.addEventListener("click", swallow, { capture: true, once: true });
-    setTimeout(() => node.removeEventListener("click", swallow, { capture: true }), 0);
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
     handler(dx < 0 ? "left" : "right");
-  }
-  function cancel() {
-    start = null;
   }
 
   node.addEventListener("pointerdown", down);
-  node.addEventListener("pointerup", up);
-  node.addEventListener("pointercancel", cancel);
   return {
     update(next: (dir: SwipeDirection) => void) {
       handler = next;
     },
     destroy() {
+      settle();
       node.removeEventListener("pointerdown", down);
-      node.removeEventListener("pointerup", up);
-      node.removeEventListener("pointercancel", cancel);
+      vv?.removeEventListener("resize", syncTouchAction);
       node.style.touchAction = previousTouchAction;
     },
   };

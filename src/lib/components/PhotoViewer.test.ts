@@ -50,6 +50,31 @@ describe("PhotoViewer", () => {
     expect(dialog().querySelector("figcaption")?.textContent?.trim()).toBe("On the rug");
   });
 
+  it("announces each photo's description with its number, and describes the dialog with it", async () => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    const status = document.getElementById(dialog().getAttribute("aria-describedby")!)!;
+    expect(status.getAttribute("aria-live")).toBe("polite");
+    expect(status.textContent).toContain("1 / 3");
+    expect(status.textContent).toContain("Nairobi asleep on a rug");
+    await fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(status.textContent).toContain("2 / 3");
+    expect(status.textContent).toContain("Nairobi at the beach");
+  });
+
+  it("leaves modified arrow keys (Alt+Left is Back) to the browser", async () => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    await fireEvent.keyDown(window, { key: "ArrowLeft", altKey: true });
+    expect(shown()).toBe("Nairobi asleep on a rug");
+  });
+
+  it("renders no photo while closed, so nothing downloads unseen", async () => {
+    render(PhotoViewer, { props: { photos, open: false } });
+    await tick();
+    expect(dialog().querySelector("img")).toBeNull();
+  });
+
   it("opens with focus on Next, not on the ✕", async () => {
     render(PhotoViewer, { props: { photos, open: true } });
     await tick();
@@ -75,10 +100,17 @@ describe("PhotoViewer", () => {
   it("closes from the ✕ and from the dark around the photo, but not from the photo", async () => {
     render(PhotoViewer, { props: { photos, open: true } });
     await tick();
-    await fireEvent.click(dialog().querySelector("figure img")!);
+    const img = dialog().querySelector("figure img")!;
+    const stage = img.parentElement!; // the dark beside the photo
+    await fireEvent.pointerDown(img);
+    await fireEvent.click(img);
     expect(isOpen()).toBe(true);
-    // The dark beside the photo: the stage the photo sits on.
-    await fireEvent.click(dialog().querySelector("figure img")!.parentElement!);
+    // Pressed on the photo, released on the dark: a slip, not a dismissal.
+    await fireEvent.pointerDown(img);
+    await fireEvent.click(stage);
+    expect(isOpen()).toBe(true);
+    await fireEvent.pointerDown(stage);
+    await fireEvent.click(stage);
     expect(isOpen()).toBe(false);
 
     cleanup();

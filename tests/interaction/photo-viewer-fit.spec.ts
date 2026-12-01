@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
 
-// The photo viewer's Previous/Next must sit inside Modal's panel without the
-// visitor scrolling it. Review round 2 measured them starting at y=800 on a
-// 1440×900 screen, below a panel at most 90vh tall: the photo was capped at
-// 80vh, and the panel's padding, caption and arrows did not fit in the rest.
+// The photo viewer's Previous/Next must be in view without the visitor
+// scrolling. Review round 2 of #3 measured them at y=800 on a 1440×900 screen,
+// below the old white Modal panel (at most 90vh). The viewer is now a
+// full-screen <dialog> (PhotoViewer.svelte, #10); with no scrolling panel
+// inside it, the loop below finds the dialog itself and measures its overflow.
 // Geometry, so this is scaffold tier: jsdom performs no layout.
 
 for (const size of [
@@ -52,3 +53,26 @@ for (const size of [
     });
   }
 }
+
+// 400% zoom on a 1280×800 screen is a 320×200 viewport. Sharing 200px between
+// the bar, the photo and a caption left the photo 35×52px (review round 1 of
+// #10); on a short screen the photo takes the full height and the viewer
+// scrolls to the rest.
+test("/nairobi at 320×200 (400% zoom): the photo keeps the screen's height", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 320, height: 200 });
+  await page.goto("/nairobi");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
+  const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+  await expect(async () => {
+    await opener.click();
+    await expect(viewer).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20000 });
+  const img = viewer.locator("figure img");
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
+  const h = await img.evaluate((el) => el.getBoundingClientRect().height);
+  expect(h).toBeGreaterThanOrEqual(200 * 0.9);
+});

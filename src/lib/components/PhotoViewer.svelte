@@ -49,7 +49,7 @@
   // trapFocus does not (it leaves the background reachable to a screen reader).
   // z-[100] changes nothing on screen: a modal <dialog> paints in the top
   // layer whatever its z-index. It is there for axe, whose stacking model has
-  // no top layer: at z auto it put the fixed nav (z-5) over the dialog, could
+  // no top layer: at z auto it put the fixed nav (z-50) over the dialog, could
   // not find the counter's ground, and reported it "incomplete", so the
   // smoke's contrast check passed without measuring anything.
   $effect(() => {
@@ -96,7 +96,7 @@
   };
 
   function onkeydown(e: KeyboardEvent) {
-    if (!open || !many) return;
+    if (!open || !many || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       step(1);
@@ -107,10 +107,26 @@
   }
 
   // The empty dark around the photo closes it, as InquiryModal's backdrop
-  // does; the ✕ stays for touch, where nothing says "tap outside".
-  function onclick(e: MouseEvent) {
-    if (e.target instanceof HTMLElement && e.target.hasAttribute("data-dismiss")) open = false;
+  // does; the ✕ stays for touch, where nothing says "tap outside". Both the
+  // press and the release must land on the dark: a click goes to the nearest
+  // element holding both, so a sloppy drag off the photo's edge would
+  // otherwise arrive on the stage and close the viewer (review round 1).
+  const dismissable = (t: EventTarget | null) =>
+    t instanceof HTMLElement && t.hasAttribute("data-dismiss");
+  let pressedOnDark = false;
+  function onpointerdown(e: PointerEvent) {
+    pressedOnDark = dismissable(e.target);
   }
+  function onclick(e: MouseEvent) {
+    if (pressedOnDark && dismissable(e.target)) open = false;
+  }
+
+  // The live region speaks the photo's description with its number: focus
+  // stays on Next while paging, so without it a screen reader hears "2 / 30"
+  // and never what the photo shows. It also describes the dialog, so the
+  // first photo is read on open.
+  const uid = $props.id();
+  const statusId = `${uid}-status`;
 </script>
 
 <svelte:window {onkeydown} />
@@ -119,15 +135,24 @@
   bind:this={dialogEl}
   onclose={() => (open = false)}
   {onclick}
+  {onpointerdown}
   aria-label={label}
+  aria-describedby={statusId}
   data-dismiss
   class="photo-viewer z-[100] m-0 h-dvh max-h-none w-full max-w-none border-0 bg-charcoal p-0 text-bone backdrop:bg-transparent"
 >
-  {#if photo}
-    <div class="grid h-full grid-rows-[auto_minmax(0,1fr)]">
+  <!-- Rendered only while open: an <img> inside a closed <dialog> still
+       downloads, and at srcset's 2880w that was a large file on every load. -->
+  {#if open && photo}
+    <div class="viewer-body grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div class="flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8">
-        <p class="text-xs tracking-[0.16em] uppercase" aria-live="polite">
-          {index + 1} / {photos.length}
+        <p
+          id={statusId}
+          class="text-xs tracking-widest uppercase"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <span>{index + 1} / {photos.length}</span><span class="sr-only">: {photo.alt}</span>
         </p>
         <button
           type="button"
@@ -139,11 +164,14 @@
         </button>
       </div>
       <figure
-        class="grid min-h-0 grid-rows-[minmax(0,1fr)_auto]"
+        class="viewer-figure grid min-h-0 grid-rows-[minmax(0,1fr)_auto]"
         data-dismiss
         use:swipe={(dir) => step(dir === "left" ? 1 : -1)}
       >
-        <div class="relative flex min-h-0 items-center justify-center px-2 md:px-20" data-dismiss>
+        <div
+          class="viewer-stage relative flex min-h-0 items-center justify-center px-2 md:px-20"
+          data-dismiss
+        >
           {#key index}
             <img
               src={photo.src}
@@ -157,7 +185,7 @@
           {#if many}
             <button
               type="button"
-              class="viewer-arrow absolute top-1/2 left-2 -translate-y-1/2 md:left-5"
+              class="viewer-arrow top-[calc(100%+0.5rem)] left-3 md:top-1/2 md:left-5 md:-translate-y-1/2"
               aria-label="Previous photo"
               onclick={() => step(-1)}
             >
@@ -166,7 +194,7 @@
             <!-- svelte-ignore a11y_autofocus -->
             <button
               type="button"
-              class="viewer-arrow absolute top-1/2 right-2 -translate-y-1/2 md:right-5"
+              class="viewer-arrow top-[calc(100%+0.5rem)] right-3 md:top-1/2 md:right-5 md:-translate-y-1/2"
               aria-label="Next photo"
               autofocus
               onclick={() => step(1)}
@@ -177,13 +205,13 @@
         </div>
         {#if photo.caption}
           <figcaption
-            class="min-h-11 px-5 pt-3 pb-4 text-center text-sm text-bone-muted md:px-8"
+            class="min-h-[3.75rem] px-16 pt-3 pb-4 text-center text-sm text-bone-muted md:min-h-11 md:px-8"
             data-dismiss
           >
             {photo.caption}
           </figcaption>
         {:else}
-          <div class="min-h-11" data-dismiss></div>
+          <div class="min-h-[3.75rem] md:min-h-11" data-dismiss></div>
         {/if}
       </figure>
     </div>
@@ -193,8 +221,12 @@
 <style>
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% charcoal disc so the glyph reads over a white photo as well as the
-     dark ground. Hover fills with rust: a fill, never text (app.css). */
+     dark ground (the disc measures 4.47:1 on white, where the 60% bone rim
+     alone would not). Below md they sit under the photo, either side of the
+     caption, so they cover none of it; from md, beside it. Hover fills with
+     rust: a fill, never text (app.css). */
   .viewer-arrow {
+    position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -214,6 +246,20 @@
     background: var(--color-rust);
     border-color: var(--color-rust);
     color: var(--color-charcoal);
+  }
+  /* A short screen (a landscape phone, or 400% zoom: 1280×800 is 320×200)
+     cannot share its height between the bar, the photo and a caption: the
+     photo shrank to 35×52px. There the photo takes the full height and the
+     viewer scrolls to the caption instead (WCAG 1.4.10 allows the one axis). */
+  @media (max-height: 30rem) {
+    .viewer-body,
+    .viewer-figure {
+      height: auto;
+      grid-template-rows: auto auto;
+    }
+    .viewer-stage {
+      height: 100dvh;
+    }
   }
   /* VideoCard's two-tone ring: bone outline inside a charcoal halo, visible
      on any photo the control sits over. */
