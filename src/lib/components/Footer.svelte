@@ -20,9 +20,9 @@
     owner?: string;
   }
 
-  // Placeholder styling — restyle per project. `columns` (a per-route
-  // override) wins when a route supplies it; otherwise the site-config
-  // socials + rights line render (the fleet default chrome).
+  // Julia's footer: forest ground, bone wordmark, socials, the rights line and
+  // the Reddoor credit. `columns` (a per-route override) still wins when a
+  // route supplies it.
   let { columns, socials = [], text, owner }: Props = $props();
 
   const isImage = (i: FooterItem): i is FooterImage => "image" in i;
@@ -73,65 +73,94 @@
   />
 {/snippet}
 
-<footer class="mt-auto w-full px-8 py-12">
-  {#if columns?.length}
-    <div class="flex flex-col sm:flex-row justify-between gap-8">
-      {#each columns as col, colIndex (colIndex)}
-        <div class="flex flex-col gap-2">
-          {#each col.items as item, itemIndex (itemIndex)}
-            {#if isImage(item)}
-              {#if item.href}
-                <a {...linkAttrs(item.href)}>{@render logo(item.image)}</a>
+<footer class="mt-auto w-full bg-forest text-bone">
+  <div class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 md:py-14">
+    {#if columns?.length}
+      <div class="flex flex-col sm:flex-row justify-between gap-8">
+        {#each columns as col, colIndex (colIndex)}
+          <div class="flex flex-col gap-2">
+            {#each col.items as item, itemIndex (itemIndex)}
+              {#if isImage(item)}
+                {#if item.href}
+                  <a {...linkAttrs(item.href)}>{@render logo(item.image)}</a>
+                {:else}
+                  {@render logo(item.image)}
+                {/if}
+              {:else if item.href}
+                <a {...linkAttrs(item.href)}>{item.text}</a>
               {:else}
-                {@render logo(item.image)}
+                <p>{item.text}</p>
               {/if}
-            {:else if item.href}
-              <a {...linkAttrs(item.href)}>{item.text}</a>
-            {:else}
-              <p>{item.text}</p>
-            {/if}
-          {/each}
-        </div>
-      {/each}
-    </div>
-  {:else}
-    <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 sm:flex-row">
-      {#if known.length > 0}
-        <ul class="flex items-center gap-4">
-          <!-- Keyed by index: a network can repeat across footer blocks, and a
-               duplicate key throws each_key_duplicate at hydration. -->
-          {#each known as social, i (i)}
-            <li>
-              {#if social.href}
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.meta.label}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center hover:opacity-70"
-                >
-                  <BrandIcon platform={social.meta.platform} class="h-5 w-5" />
-                </a>
-              {:else}
-                <!-- No recovered url — render the glyph, but not as a dead link. -->
-                <span
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center"
-                  aria-label={social.meta.label}
-                  role="img"
-                >
-                  <BrandIcon platform={social.meta.platform} class="h-5 w-5" />
-                </span>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      <p class="text-sm text-secondary">
+            {/each}
+          </div>
+        {/each}
+      </div>
+    {:else}
+      <div class="flex items-center justify-between gap-6">
+        <a href="/" class="block w-40 shrink-0 sm:w-48" aria-label="Julia Johnson, home">
+          <img
+            src="/brand/julia-johnson-wordmark-bone.png"
+            alt=""
+            width="640"
+            height="219"
+            class="h-auto w-full"
+          />
+        </a>
+        {#if known.length > 0}
+          <ul class="-mr-3 flex items-center gap-1">
+            <!-- Keyed by index: a network can repeat across footer blocks, and a
+                 duplicate key throws each_key_duplicate at hydration. -->
+            {#each known as social, i (i)}
+              <li>
+                {#if social.href}
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.meta.label}
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-bone-muted"
+                  >
+                    <BrandIcon platform={social.meta.platform} class="h-6 w-6" />
+                  </a>
+                {:else}
+                  <!-- No recovered url — render the glyph, but not as a dead link. -->
+                  <span
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center"
+                    aria-label={social.meta.label}
+                    role="img"
+                  >
+                    <BrandIcon platform={social.meta.platform} class="h-6 w-6" />
+                  </span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/if}
+    <div
+      class="mt-8 flex flex-col gap-3 border-t border-bone/25 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>
         {text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}
       </p>
+      <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <a href={PRIVACY_PATH} class="underline underline-offset-4 hover:text-bone-muted">
+          Privacy Policy
+        </a>
+        <!-- Reddoor Personal sites are not white-labelled: the credit is part of
+             the tier (decisions/2026-12-01-1640, workspace). tests/smoke
+             asserts it. -->
+        <a
+          href="https://reddoorla.com"
+          target="_blank"
+          rel="noopener"
+          class="underline underline-offset-4 hover:text-bone-muted"
+          data-testid="site-credit"
+        >
+          Site by Reddoor
+        </a>
+      </p>
     </div>
-  {/if}
-  <p class="mt-6 text-center text-sm">
-    <a href={PRIVACY_PATH} class="underline hover:opacity-70">Privacy Policy</a>
-  </p>
+  </div>
 </footer>
