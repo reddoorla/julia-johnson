@@ -32,7 +32,7 @@
 <SliceZone slices={data.page.data.slices} {components} />
 
 {#if data.prev || data.next}
-  <nav aria-label="More case studies" class="border-t border-bone/30">
+  <nav aria-label="More case studies" class="border-t border-white/30">
     <ul class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-8 md:px-8 md:py-12">
       <li>
         {#if data.prev}
@@ -42,8 +42,8 @@
             class="group flex flex-col gap-2"
             data-testid="case-prev"
           >
-            <span class="flex items-center gap-2 text-xs tracking-widest text-bone-muted uppercase">
-              <ArrowLeft size={14} class="stroke-rust" aria-hidden="true" /> Previous
+            <span class="flex items-center gap-2 text-xs tracking-widest text-ink-muted uppercase">
+              <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Previous
             </span>
             <span class="font-heading text-xl leading-tight group-hover:underline md:text-2xl">
               {data.prev.title}
@@ -59,8 +59,8 @@
             class="group flex flex-col items-end gap-2"
             data-testid="case-next"
           >
-            <span class="flex items-center gap-2 text-xs tracking-widest text-bone-muted uppercase">
-              Next <ArrowRight size={14} class="stroke-rust" aria-hidden="true" />
+            <span class="flex items-center gap-2 text-xs tracking-widest text-ink-muted uppercase">
+              Next <ArrowRight size={14} class="stroke-coat" aria-hidden="true" />
             </span>
             <span class="font-heading text-xl leading-tight group-hover:underline md:text-2xl">
               {data.next.title}

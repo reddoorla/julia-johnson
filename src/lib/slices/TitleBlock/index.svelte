@@ -7,12 +7,14 @@
   let { slice }: SliceComponentProps<Content.TitleBlockSlice> = $props();
 
   // Each ground carries its own text colour, so every pairing is one the
-  // theme-contrast test measures (bone on charcoal, bone on forest, charcoal
-  // on bone).
+  // theme-contrast test measures (white on black, white on surface, black on
+  // white). The model's options keep their Squarespace-era names, because a
+  // select value is content: "charcoal" is her black, "bone" her white, and
+  // "forest" (green, retired by the brand sheet) renders as the surface band.
   const grounds = {
-    charcoal: "bg-charcoal text-bone",
-    forest: "bg-forest text-bone",
-    bone: "bg-bone text-charcoal",
+    charcoal: "bg-black text-white",
+    forest: "bg-surface text-white",
+    bone: "bg-white text-black",
   } as const;
   const ground = $derived(grounds[slice.primary.background ?? "charcoal"] ?? grounds.charcoal);
 </script>

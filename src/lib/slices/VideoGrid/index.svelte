@@ -136,7 +136,7 @@
     {#if rest.length}
       <details class="group mt-3 md:mt-4">
         <summary
-          class="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 border border-bone/60 px-5 text-sm tracking-widest uppercase hover:bg-bone hover:text-charcoal [&::-webkit-details-marker]:hidden"
+          class="mx-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 border border-white/60 px-5 text-sm tracking-widest uppercase hover:bg-white hover:text-black [&::-webkit-details-marker]:hidden"
         >
           <span class="group-open:hidden">Show {rest.length} more videos</span>
           <span class="hidden group-open:inline">Show fewer videos</span>

@@ -58,7 +58,7 @@
         class="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
       />
       <span
-        class="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-bone text-charcoal shadow-lg"
+        class="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-lg"
         aria-hidden="true"
       >
         <Play size={24} fill="currentColor" />

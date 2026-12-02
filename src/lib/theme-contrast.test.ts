@@ -28,14 +28,14 @@ import { describe, it, expect } from "vitest";
 const AA_NORMAL_TEXT = 4.5;
 
 /** Tokens the template renders as text on a LIGHT ground. */
-const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "charcoal", "forest"] as const;
+const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "accent"] as const;
 /** The light grounds those land on. */
-const LIGHT_GROUNDS = ["background", "white", "bone"] as const;
+const LIGHT_GROUNDS = ["background", "white"] as const;
 
 /** Tokens the template renders as text on a DARK ground. */
-const DARK_GROUND_TEXT = ["white", "bone", "bone-muted"] as const;
+const DARK_GROUND_TEXT = ["white", "ink-muted", "sandstone"] as const;
 /** The dark grounds those land on. */
-const DARK_GROUNDS = ["primary", "dark", "black", "charcoal", "forest"] as const;
+const DARK_GROUNDS = ["primary", "dark", "black", "surface"] as const;
 
 /**
  * `bg-light` is deliberately NOT in LIGHT_GROUNDS. It is a ground the template
@@ -217,4 +217,43 @@ describe("theme contrast", () => {
     expect(found.size).toBeGreaterThan(0);
     expect(KNOWN_UNCOMPOSED_GROUND).toBe("light");
   });
+});
+
+/**
+ * Her colours are white, black and the Nairobi photos' (the operator,
+ * 2026-12-01: "I would kill the green in the footer, white black and nairobi
+ * are her colors"). The brand sheet left the photos' olive grass out on
+ * purpose, so no colour token of the site's own may be a green. This reads
+ * hue from every hex token in @theme (Tailwind's own neutrals are oklch with
+ * no chroma and are skipped), so a green that comes back under any name fails.
+ */
+describe("the palette has no green", () => {
+  const hue = ([r, g, b]: Rgb) => {
+    const [R, G, B] = [r / 255, g / 255, b / 255];
+    const max = Math.max(R, G, B);
+    const min = Math.min(R, G, B);
+    const d = max - min;
+    if (d === 0) return { h: 0, s: 0 };
+    let h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
+    h *= 60;
+    if (h < 0) h += 360;
+    const l = (max + min) / 2;
+    return { h, s: d / (1 - Math.abs(2 * l - 1)) };
+  };
+  const hexTokens = Object.entries(colors).filter(([, v]) => /^#[0-9a-f]{3,8}$/i.test(v));
+  it("reads the hex tokens", () => {
+    expect(hexTokens.length).toBeGreaterThan(5);
+  });
+  it.each(hexTokens.map(([token, value]) => ({ token, value })))(
+    "--color-$token ($value) is not green",
+    ({ token, value }) => {
+      const { h, s } = hue(toRgb(value, token));
+      // Green runs roughly 75 to 165 degrees; a near-grey (saturation under
+      // 0.12) has no hue to speak of.
+      expect(
+        s >= 0.12 && h >= 75 && h <= 165,
+        `hue ${h.toFixed(0)}, saturation ${s.toFixed(2)}`,
+      ).toBe(false);
+    },
+  );
 });

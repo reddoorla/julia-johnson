@@ -34,27 +34,41 @@
 
   --color-transparent: transparent;
   --color-current: currentColor;
-  --color-black: black;
-  --color-white: white;
-  /* The template's roles, on Julia's palette. `background` is the bone the
-     header sits on, and the role tokens are TEXT on it (theme-contrast.test.ts
-     measures every pair). The page itself is charcoal: the layout sets
-     bg-charcoal text-bone on <main>, and the slices use the brand tokens. */
-  --color-background: #f5f1ea;
-  --color-light: #e9e3d8;
-  --color-primary: #1e1d1b;
-  --color-dark: #1e1d1b;
-  --color-secondary: #5a554d;
-  --color-accent: #2f5837;
+  /* Her two fixed colours, from the approved brand sheet (workspace
+     brand/2026-12-01-julia-johnson-brand-sheet/): black is the Nairobi photos'
+     shadow cluster, not #000, and replaces charcoal; white replaces bone.
+     Redefining Tailwind's own black and white keeps every bg-black video
+     letterbox and overlay on her black too. */
+  --color-black: #1f1e1a;
+  --color-white: #ffffff;
+  /* The template's roles, on her palette. `background` is the white the nav
+     sits on, and the role tokens are TEXT on it (theme-contrast.test.ts
+     measures every pair). The page itself is black: body sets it, and the
+     slices use the brand tokens. */
+  --color-background: #ffffff;
+  --color-light: #f3f3f4;
+  --color-primary: #1f1e1a;
+  --color-dark: #1f1e1a;
+  /* Dust, the sheet's Day ink-muted: 5.53:1 on white. */
+  --color-secondary: #756658;
+  /* Saddle, the sheet's Day accent: 6.29:1 on white. Was forest. */
+  --color-accent: #8c5133;
 
-  /* Julia's palette, from the Squarespace theme (capture/README.md). */
-  --color-charcoal: #1e1d1b;
-  --color-bone: #f5f1ea;
-  --color-bone-muted: #c9c2b6;
-  --color-forest: #2f5837;
-  /* Rust is a FILL and icon colour (chevrons, arrows, rules), never text:
-     on forest it measures below AA. */
-  --color-rust: #d4722f;
+  /* The sheet's Night roles. No green: the operator retired forest
+     ("white black and nairobi are her colors", 2026-12-01). */
+  /* A raised area one step off black: the Producing title band, a panel. */
+  --color-surface: #292823;
+  /* Hairline dividers: decoration only, under 3:1. */
+  --color-line: #3d3b35;
+  /* Stone: captions, credits, secondary text on black (5.46:1) and on
+     surface (4.83:1). Replaces bone-muted. */
+  --color-ink-muted: #9d9282;
+  /* Coat, Nairobi's own colour: a FILL and icon colour (chevrons, arrows,
+     rules), never text on white (3.38:1). Replaces rust. */
+  --color-coat: #c47a45;
+  /* Sandstone, the Night accent: links and the current nav item on black
+     (7.85:1). Never text on white (2.13:1). */
+  --color-sandstone: #e2a577;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.
@@ -306,10 +320,10 @@ main > section.hero-band:first-child {
     overflow-x: clip;
     overflow-y: auto;
     margin: 0;
-    /* The page is charcoal with bone text; `background` stays the bone the
-       header and the template's light-ground roles sit on. */
-    background-color: var(--color-charcoal);
-    color: var(--color-bone);
+    /* The page is black with white text; `background` stays the white the
+       nav and the template's light-ground roles sit on. */
+    background-color: var(--color-black);
+    color: var(--color-white);
   }
 
   /* Opt-in: add `class="hide-scrollbars"` to <html> in app.html to hide scrollbars
@@ -402,10 +416,10 @@ main > section.hero-band:first-child {
      pseudo-class and every authored `focus-visible:ring-*` utility still wins
      twice over: higher specificity AND a later cascade layer than `base`. Form
      controls are deliberately absent — Field.svelte styles its own. */
-  /* The ring takes the element's own text colour: the site paints three
-     grounds (bone nav, charcoal page, forest footer), and text is already
+  /* The ring takes the element's own text colour: the site paints two
+     grounds (white nav, black page and footer), and text is already
      chosen to contrast with each. A fixed role colour (it was charcoal) is
-     invisible on two of them. <video> is here because its controls take focus
+     invisible on one of them. <video> is here because its controls take focus
      and the UA draws no ring on it. */
   :where(a, button, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid currentColor;

@@ -18,10 +18,10 @@
       itemCount={slides.length}
       label={slice.primary.label || "Gallery"}
       cardsPerView={2}
-      arrowClass="min-h-11 min-w-11 text-bone! hover:bg-bone/10 [&_svg]:stroke-rust"
-      pauseClass="min-h-11 min-w-11 text-bone! hover:bg-bone/10"
-      dotClass="bg-bone/40"
-      activeDotClass="bg-rust"
+      arrowClass="min-h-11 min-w-11 text-white! hover:bg-white/10 [&_svg]:stroke-coat"
+      pauseClass="min-h-11 min-w-11 text-white! hover:bg-white/10"
+      dotClass="bg-white/40"
+      activeDotClass="bg-coat"
     >
       {#snippet children({ index }: { index: number })}
         {@const s = slides[index]}

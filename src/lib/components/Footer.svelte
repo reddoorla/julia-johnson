@@ -20,8 +20,8 @@
     owner?: string;
   }
 
-  // Julia's footer: forest ground, the JJ monogram, socials, the rights line and
-  // the Reddoor credit. `columns` (a per-route override) still wins when a
+  // Julia's footer: black ground, the JJ monogram, socials, the rights line and
+  // the Reddoor credit, in one compact row from md. `columns` (a per-route override) still wins when a
   // route supplies it.
   let { columns, socials = [], text, owner }: Props = $props();
 
@@ -73,8 +73,33 @@
   />
 {/snippet}
 
-<footer class="mt-auto w-full bg-forest text-bone">
-  <div class="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 md:py-14">
+{#snippet legal()}
+  <!-- The rights line and the two links. One row with the mark and socials
+       from md; below md it wraps under them. -->
+  <p>{text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}</p>
+  <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <a href={PRIVACY_PATH} class="py-0.5 underline underline-offset-4 hover:text-ink-muted">
+      Privacy Policy
+    </a>
+    <!-- Reddoor Personal sites are not white-labelled: the credit is part of
+         the tier (decisions/2026-12-01-1640, workspace). tests/smoke
+         asserts it. -->
+    <a
+      href="https://reddoorla.com"
+      target="_blank"
+      rel="noopener"
+      class="py-0.5 underline underline-offset-4 hover:text-ink-muted"
+      data-testid="site-credit"
+    >
+      Site by Reddoor
+    </a>
+  </p>
+{/snippet}
+
+<!-- Her black, like the page: the green is retired (brand sheet). A hairline
+     in the sheet's line colour, decoration only, marks where the page ends. -->
+<footer class="mt-auto w-full border-t border-line bg-black text-white">
+  <div class="mx-auto w-full max-w-7xl px-5 py-5 sm:px-8">
     {#if columns?.length}
       <div class="flex flex-col sm:flex-row justify-between gap-8">
         {#each columns as col, colIndex (colIndex)}
@@ -95,8 +120,15 @@
           </div>
         {/each}
       </div>
+      <div
+        class="mt-6 flex flex-col gap-3 border-t border-line pt-5 text-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        {@render legal()}
+      </div>
     {:else}
-      <div class="flex items-center justify-between gap-6">
+      <!-- Compact: one row from md (mark, rights and links, socials), so a
+           short laptop gives the height back to the home reel. -->
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
         <!-- The JJ monogram signs the footer; the full wordmark stays in the nav.
              The standard weight is drawn for 40 to 120px tall (brand sheet). Its ink
              is white in the file, so a light forced-colors theme, which paints this
@@ -107,11 +139,16 @@
             alt=""
             width="365"
             height="464"
-            class="jj-mark h-14 w-auto sm:h-16"
+            class="jj-mark h-10 w-auto"
           />
         </a>
+        <div
+          class="order-last flex basis-full flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between md:order-none md:flex-1 md:basis-auto md:justify-start md:gap-x-8"
+        >
+          {@render legal()}
+        </div>
         {#if known.length > 0}
-          <ul class="-mr-3 flex items-center gap-1">
+          <ul class="-mr-3 ml-auto flex items-center gap-1">
             <!-- Keyed by index: a network can repeat across footer blocks, and a
                  duplicate key throws each_key_duplicate at hydration. -->
             {#each known as social, i (i)}
@@ -122,7 +159,7 @@
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.meta.label}
-                    class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-bone-muted"
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-ink-muted"
                   >
                     <BrandIcon platform={social.meta.platform} class="h-6 w-6" />
                   </a>
@@ -142,30 +179,6 @@
         {/if}
       </div>
     {/if}
-    <div
-      class="mt-8 flex flex-col gap-3 border-t border-bone/25 pt-6 text-sm sm:flex-row sm:items-center sm:justify-between"
-    >
-      <p>
-        {text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}
-      </p>
-      <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <a href={PRIVACY_PATH} class="py-0.5 underline underline-offset-4 hover:text-bone-muted">
-          Privacy Policy
-        </a>
-        <!-- Reddoor Personal sites are not white-labelled: the credit is part of
-             the tier (decisions/2026-12-01-1640, workspace). tests/smoke
-             asserts it. -->
-        <a
-          href="https://reddoorla.com"
-          target="_blank"
-          rel="noopener"
-          class="py-0.5 underline underline-offset-4 hover:text-bone-muted"
-          data-testid="site-credit"
-        >
-          Site by Reddoor
-        </a>
-      </p>
-    </div>
   </div>
 </footer>
 

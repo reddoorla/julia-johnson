@@ -46,7 +46,7 @@
 
   <header class="space-y-2">
     <h1 class="text-3xl font-bold">Privacy Policy</h1>
-    <p class="text-bone-muted">Effective {effective}</p>
+    <p class="text-ink-muted">Effective {effective}</p>
   </header>
 
   <p>

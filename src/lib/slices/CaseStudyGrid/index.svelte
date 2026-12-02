@@ -32,9 +32,10 @@
 
 <section data-slice-type={slice.slice_type} data-slice-variation={slice.variation} class="w-full">
   {#if slice.primary.eyebrow || isFilled.richText(slice.primary.intro)}
-    <!-- Tight forest band: on Squarespace one line of intro sat in about 200px
-         of empty green (defect 3). -->
-    <div class="bg-forest text-bone">
+    <!-- Tight title band: on Squarespace one line of intro sat in about 200px
+         of empty green (defect 3). The green is retired (brand sheet); the band
+         is the sheet's surface, one step off the black page. -->
+    <div class="bg-surface text-white">
       <div class="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
         {#if slice.primary.eyebrow}
           <h2 class="font-heading text-3xl leading-tight md:text-5xl">{slice.primary.eyebrow}</h2>

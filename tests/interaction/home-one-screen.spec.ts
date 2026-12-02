@@ -14,7 +14,7 @@ for (const size of [
   { width: 1366, height: 657 },
   { width: 1280, height: 720 },
   { width: 1024, height: 700 },
-  // An md width where the md budget (28.5rem), not the window's width,
+  // An md width where the md budget (17.5rem), not the window's width,
   // sets the reel: review round 2 found no case covering it.
   { width: 1000, height: 640 },
   { width: 768, height: 1024 },

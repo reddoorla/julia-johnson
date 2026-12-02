@@ -16,7 +16,7 @@
 <script lang="ts">
   // Composed from parts of reddoor-website, which has no lightbox of its
   // own: InquiryModal's deep backdrop (made opaque: at its 0.88, and even
-  // at 0.96, Julia's bone nav and bright tiles ghosted through behind the
+  // at 0.96, Julia's white nav and bright tiles ghosted through behind the
   // photo), 0.97 scale-in and corner close; Slideshow's round chevrons and
   // swipe; VideoCard's two-tone focus ring, so a ring shows over a white photo
   // or a black one. It stays a native <dialog>, as Modal.svelte is:
@@ -160,7 +160,7 @@
   aria-describedby={statusId}
   tabindex="-1"
   data-dismiss
-  class="photo-viewer z-[100] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-charcoal p-0 text-bone backdrop:bg-transparent"
+  class="photo-viewer z-[100] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-black p-0 text-white backdrop:bg-transparent"
 >
   <!-- Rendered only while open: an <img> inside a closed <dialog> still
        downloads, and at srcset's 2880w that was a large file on every load. -->
@@ -185,7 +185,7 @@
         </p>
         <button
           type="button"
-          class="flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-bone/15"
+          class="flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15"
           aria-label="Close"
           onclick={() => (open = false)}
         >
@@ -234,7 +234,7 @@
         </div>
         {#if photo.caption}
           <figcaption
-            class="min-h-[3.75rem] px-16 pt-3 pb-4 text-center text-sm text-bone-muted md:min-h-11 md:px-8"
+            class="min-h-[3.75rem] px-16 pt-3 pb-4 text-center text-sm text-ink-muted md:min-h-11 md:px-8"
             data-dismiss
           >
             {photo.caption}
@@ -249,12 +249,12 @@
 
 <style>
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
-     60% charcoal disc so the glyph reads over a white photo as well as the
+     60% black disc so the glyph reads over a white photo as well as the
      dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
-     where the 60% bone rim alone would not show). Below md they sit in the
+     where the 60% white rim alone would not show). Below md they sit in the
      row under the photo, either side of any caption, so they cover none of
      it; from md, and on any short screen, they sit over its sides. Hover
-     fills with rust: a fill, never text (app.css). */
+     fills with coat: a fill, never text (app.css). */
   .viewer-arrow {
     position: absolute;
     display: flex;
@@ -263,9 +263,9 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--color-bone) 60%, transparent);
-    background: color-mix(in srgb, var(--color-charcoal) 60%, transparent);
-    color: var(--color-bone);
+    border: 1px solid color-mix(in srgb, var(--color-white) 60%, transparent);
+    background: color-mix(in srgb, var(--color-black) 60%, transparent);
+    color: var(--color-white);
     cursor: pointer;
     transition:
       background-color 200ms,
@@ -273,15 +273,15 @@
       border-color 200ms;
   }
   .viewer-arrow:hover {
-    background: var(--color-rust);
-    border-color: var(--color-rust);
-    color: var(--color-charcoal);
+    background: var(--color-coat);
+    border-color: var(--color-coat);
+    color: var(--color-black);
   }
   /* A short screen (a landscape phone, or 400% zoom: 1280×800 is 320×200)
      cannot stack a bar, the photo, the arrows and a caption: the photo
      shrank to 35×52px (round 1), then a full-height photo pushed Next and
      the photo's foot below the fold (rounds 2 and 3). There the photo takes
-     the whole screen, the bar lies over its top on a 70% charcoal band, and
+     the whole screen, the bar lies over its top on a 70% black band, and
      the arrows over its sides, so on open every control and the whole photo
      are in view; only a caption, if there is one, scrolls below.
      Round 4: the band is pinned and lets a tap or a swipe through to the
@@ -304,7 +304,7 @@
       inset: 0 0 auto;
       z-index: 1;
       pointer-events: none;
-      background: color-mix(in srgb, var(--color-charcoal) 70%, transparent);
+      background: color-mix(in srgb, var(--color-black) 70%, transparent);
     }
     .viewer-bar > :global(*) {
       pointer-events: auto;
@@ -314,7 +314,7 @@
     .viewer-count {
       padding: 0.125rem 0.5rem;
       border-radius: 9999px;
-      background: var(--color-charcoal);
+      background: var(--color-black);
     }
     .viewer-spacer {
       display: none;
@@ -327,12 +327,12 @@
       translate: 0 -50%;
     }
   }
-  /* VideoCard's two-tone ring: bone outline inside a charcoal halo, visible
+  /* VideoCard's two-tone ring: white outline inside a black halo, visible
      on any photo the control sits over. */
   .photo-viewer :global(:focus-visible) {
-    outline: 2px solid var(--color-bone);
+    outline: 2px solid var(--color-white);
     outline-offset: 2px;
-    box-shadow: 0 0 0 6px var(--color-charcoal);
+    box-shadow: 0 0 0 6px var(--color-black);
   }
   /* InquiryModal's entrance: a fade and a 0.97 scale-in. CSS rather than a
      Svelte transition, so a reduced-motion setting changed mid-visit is
