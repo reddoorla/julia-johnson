@@ -184,7 +184,7 @@ test("/about passes axe with every section open", { tag: "@smoke" }, async ({ pa
 });
 
 // R12 / WCAG 2.4.7: the keyboard ring must show on every ground the site
-// paints (white nav, black page and footer). The ring is drawn outside
+// paints (white nav, black page and footer, the surface band). The ring is drawn outside
 // the element, so it is measured against the first painted ancestor's ground.
 // Run WITHOUT reduced motion: the shared harness forces "reduce", and under it
 // the ring computed bone where most visitors got charcoal-on-charcoal (the

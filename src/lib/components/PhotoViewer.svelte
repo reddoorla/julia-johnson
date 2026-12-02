@@ -250,7 +250,7 @@
 <style>
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% black disc so the glyph reads over a white photo as well as the
-     dark ground (over white the disc is 4.45:1 and the glyph on it 3.95:1,
+     dark ground (over white the disc is 4.41:1 and the glyph on it 4.41:1,
      where the 60% white rim alone would not show). Below md they sit in the
      row under the photo, either side of any caption, so they cover none of
      it; from md, and on any short screen, they sit over its sides. Hover

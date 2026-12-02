@@ -133,7 +133,11 @@
              The standard weight is drawn for 40 to 120px tall (brand sheet). Its ink
              is white in the file, so a light forced-colors theme, which paints this
              ground white, gets it inverted (see the style block). -->
-        <a href="/" class="block shrink-0" aria-label="Julia Johnson, home">
+        <a
+          href="/"
+          class="inline-flex min-h-11 min-w-11 shrink-0 items-center"
+          aria-label="Julia Johnson, home"
+        >
           <img
             src="/brand/monogram-standard-on-dark.svg"
             alt=""
