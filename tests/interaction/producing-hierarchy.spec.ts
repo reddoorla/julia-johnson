@@ -85,9 +85,8 @@ test("/ at 390×844: the reel sits in the middle of the space between nav and fo
   await ready(page, "/");
   await expect(page.locator("main video")).toBeVisible();
   const m = await page.evaluate(() => {
-    const frame =
-      document.querySelector("main video")!.closest("div.bg-white") ??
-      document.querySelector("main video")!;
+    // The video sits centred in its frame, so its centre is the frame's.
+    const frame = document.querySelector("main video")!;
     const r = frame.getBoundingClientRect();
     const main = document.querySelector("main")!;
     const top = px(getComputedStyle(main).paddingTop) + main.getBoundingClientRect().top + scrollY;

@@ -48,8 +48,11 @@
 <nav aria-label="More case studies" class="border-t border-white/30">
   {#if data.prev || data.next}
     <ul class="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 sm:gap-4 px-5 py-8 md:px-8 md:py-12">
-      <li>
-        {#if data.prev}
+      <!-- Each item only with its link: an empty one took a row (and a gap)
+           once they stack, and read as a blank list item. Next keeps the
+           right-hand column from sm when there is no Previous. -->
+      {#if data.prev}
+        <li>
           <a
             href={data.prev.href}
             rel="prev"
@@ -66,10 +69,10 @@
               />
             </span>
           </a>
-        {/if}
-      </li>
-      <li class="sm:text-right">
-        {#if data.next}
+        </li>
+      {/if}
+      {#if data.next}
+        <li class="sm:col-start-2 sm:text-right">
           <a
             href={data.next.href}
             rel="next"
@@ -86,8 +89,8 @@
               />
             </span>
           </a>
-        {/if}
-      </li>
+        </li>
+      {/if}
     </ul>
   {/if}
   <p
