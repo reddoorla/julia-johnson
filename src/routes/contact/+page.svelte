@@ -67,7 +67,7 @@
           class="mb-6 border-l-4 border-coat pl-4 text-body"
           data-testid="form-unavailable"
         >
-          This form isn't taking messages yet.{#if data.contactEmail}{" "}Please email
+          This form isn't taking messages yet. {#if data.contactEmail}Please email
             <a href={`mailto:${data.contactEmail}`} class="underline">{data.contactEmail}</a>
             instead.{/if}
         </p>
