@@ -125,20 +125,25 @@
                itself). Inside the form so its hidden token input posts with it.
                Verification is central. -->
           <TurnstileWidget />
+        </fieldset>
 
+        <!-- Outside the dimmed fieldset: the notice's link stays at full
+             contrast, and the button is disabled on its own while the form
+             cannot send. The sending state keeps label and ground at full
+             strength and says so (aria-busy, a wait cursor). -->
+        <div class="mt-4 space-y-4">
           <PrivacyNotice />
-
-          <!-- The sending state keeps label and ground at full strength and
-               says so (aria-busy, a wait cursor) rather than dimming. -->
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || !data.ingestConfigured}
             aria-busy={submitting}
-            class="bump bg-black px-5 py-3 font-body text-ui text-white aria-busy:cursor-wait"
+            class="bump bg-black px-5 py-3 font-body text-ui text-white aria-busy:cursor-wait {data.ingestConfigured
+              ? ''
+              : 'opacity-50'}"
           >
             {submitting ? "Sending…" : "Send message"}
           </button>
-        </fieldset>
+        </div>
       </form>
     {/if}
   </div>
