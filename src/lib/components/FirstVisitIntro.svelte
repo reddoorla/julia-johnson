@@ -54,8 +54,6 @@
   let reduced = $state(false);
 
   const root = () => document.documentElement;
-  /** Everything the app renders (app.html's wrapper around the body). */
-  const app = () => document.querySelector<HTMLElement>("body > div");
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   /** The lightbox's fade-in has ended, it has closed, or, failing both, a little
    *  after the fade should have ended. */
@@ -80,10 +78,6 @@
     // a cover it has already lifted (the app took too long) stays lifted.
     if (root().getAttribute(INTRO_ATTR) !== INTRO_STATE.marked) return;
     root().setAttribute(INTRO_ATTR, INTRO_STATE.mark);
-    // Under the mark the page is hidden but was live: Tab reached the skip
-    // link (drawn over the cover) and the nav's links, unseen, and a screen
-    // reader read the page it could not see (round 1). Inert until the reel.
-    app()?.setAttribute("inert", "");
     try {
       localStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
@@ -96,9 +90,6 @@
     void (async () => {
       await wait(Math.max(300, MARK_MS - performance.now()));
       if (cancelled) return;
-      // The modal makes the page inert from here; a dialog inside an inert
-      // subtree would be inert too.
-      app()?.removeAttribute("inert");
       open = true;
       await tick();
       dialogEl?.showModal();
@@ -114,7 +105,6 @@
     })();
     return () => {
       cancelled = true;
-      app()?.removeAttribute("inert");
       root().removeAttribute(INTRO_ATTR);
     };
   });
@@ -255,6 +245,23 @@
 
   :global(html[data-intro]) .intro-cover {
     display: flex;
+  }
+
+  /* While the cover is up, from the first paint, the page under it is hidden
+     from Tab and from screen readers. Round 1 found it live (Tab reached the
+     skip link, drawn over the cover, and the nav's hidden links; a screen
+     reader read the hidden page); an inert set on mount then left it live
+     until the bundle ran, up to the 6s failsafe (round 2). Visibility holds
+     from the first paint. The cover and the lightbox turn it back on for
+     themselves, and the modal dialog takes over from there. */
+  :global(html[data-intro=""] body > div),
+  :global(html[data-intro="mark"] body > div) {
+    visibility: hidden;
+  }
+
+  .intro-cover,
+  .intro-lightbox {
+    visibility: visible;
   }
 
   /* Once the lightbox is in, the cover goes, so closing the lightbox fades

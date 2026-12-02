@@ -6,8 +6,8 @@
  * A click goes to the nearest element holding both the press and the release,
  * so checking the click's target alone lets a slip off a photo's, a video's or
  * a button's edge, either way, arrive on a `data-dismiss` wrapper and close
- * the overlay (PhotoViewer, review rounds 1 and 2 of #10; FirstVisitIntro,
- * round 1 of #51, where a copy of this rule had lost the release check).
+ * the overlay (PhotoViewer, review rounds 1 and 2 of reddoorla/julia-johnson#10; FirstVisitIntro,
+ * round 1 of reddoorla/julia-johnson#51, where a copy of this rule had lost the release check).
  */
 export function darkDismiss(dismiss: () => void) {
   const onDark = (t: EventTarget | null) => t instanceof Element && t.hasAttribute("data-dismiss");

@@ -4,8 +4,8 @@ import { isPlaceholderRepo, HYDRATION_TIMEOUT } from "../smoke/routes";
 // The first-visit intro, as built (scaffold tier: frames, geometry, timing).
 // The gate (tests/smoke/first-visit-intro.spec.ts) holds what a visitor would
 // call a bug; this holds how it was drawn: the site never shows between the
-// mark and the reel, the page behind cannot scroll, the reel stops the moment
-// a close begins, and the reel and its button fit the screen.
+// mark and the reel, the page under the mark is out of reach, the reel stops
+// the moment a close begins, and the reel and its button fit the screen.
 
 /** Per frame, from before the first paint: is the cover up, and how opaque is
  *  the lightbox. */
@@ -92,7 +92,9 @@ test("with reduced motion the mark is still from its first frame", async ({ page
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
 });
 
-test("under the mark the page is inert: Tab reaches nothing behind the cover", async ({ page }) => {
+test("under the mark the page is out of reach: Tab reaches nothing behind the cover", async ({
+  page,
+}) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-intro", "mark");
@@ -171,4 +173,28 @@ test("two quick Escapes during the fade-in close it and leave no intro state beh
   // Past the fade-in's fallback timer, nothing has set the state back.
   await page.waitForTimeout(1000);
   await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+});
+
+test("before the app has loaded, the page under the cover is out of reach too", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  // Hold the app's entry back: the head script has put the cover up, and
+  // nothing has run onMount yet.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route(
+    /\/(_app\/immutable\/entry|\.svelte-kit\/generated\/client)\//,
+    async (route) => {
+      await held;
+      await route.continue();
+    },
+  );
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
+  release();
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
 });
