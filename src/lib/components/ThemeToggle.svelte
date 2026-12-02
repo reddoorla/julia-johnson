@@ -25,7 +25,15 @@
   // The bar's switch sits between two small glyphs, so it packs tighter.
   const spacing = $derived(variant === "icon" ? "gap-1.5 px-2" : "gap-3");
 
-  const toggle = () => setTheme(themeState.day ? "night" : "day");
+  // A press anywhere toggles, except on the bar's moon or sun: those are the
+  // switch's end labels, so a press on one shows its own theme (round 1: a
+  // press on the moon to make sure of Night turned Day on). The keyboard's
+  // Enter and Space land on the button itself, so they toggle.
+  const toggle = (event: MouseEvent) => {
+    const end = (event.target as Element).closest<HTMLElement>("[data-theme-end]");
+    if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
+    else setTheme(themeState.day ? "night" : "day");
+  };
 </script>
 
 <!-- A toggle button with a fixed name: a screen reader reads "Light theme,
@@ -44,9 +52,13 @@
     <!-- The bar's switch (the operator, 2026-12-02: "make it a switch rather
          than just as sun/moon"): the menu row's switch, between a moon for
          Night and a sun for Day, so the knob points at the theme it shows. -->
-    <Moon size={16} aria-hidden="true" />
+    <span class="inline-flex" data-theme-end="night" data-testid="theme-night" aria-hidden="true">
+      <Moon size={16} />
+    </span>
     <span class="switch" data-testid="theme-switch" aria-hidden="true"><span></span></span>
-    <Sun size={16} aria-hidden="true" />
+    <span class="inline-flex" data-theme-end="day" data-testid="theme-day" aria-hidden="true">
+      <Sun size={16} />
+    </span>
   {:else}
     <!-- The menu's row says what it is and shows its state: the sun beside
          its label, and a switch that is on in Day. -->
@@ -84,10 +96,13 @@
     background: currentColor;
   }
   /* Forced colours repaint a currentColor background to the canvas, so the
-     on knob would look hollow; draw it in the text colour (round 2). */
+     on knob would look hollow; draw it in the text colour (round 2). Its ring
+     too, or it keeps the author's ink and vanishes on a dark canvas (#63,
+     round 1). */
   @media (forced-colors: active) {
     :global([data-theme="day"]) .switch > span {
       forced-color-adjust: none;
+      border-color: CanvasText;
       background: CanvasText;
     }
   }

@@ -87,6 +87,14 @@ for (const w of where) {
       if (theme === "night") expect(knobMid).toBeLessThan(box.width / 2);
       else expect(knobMid).toBeGreaterThan(box.width / 2);
 
+      // The bar's end labels: the moon left of the track, the sun right.
+      if (!w.menu) {
+        const moon = (await button.getByTestId("theme-night").boundingBox())!;
+        const sun = (await button.getByTestId("theme-day").boundingBox())!;
+        expect(moon.x + moon.width / 2).toBeLessThan(box.x);
+        expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
+      }
+
       // The button is a 44px target whatever the switch's size.
       const target = (await button.boundingBox())!;
       expect(target.height).toBeGreaterThanOrEqual(44);
@@ -100,3 +108,26 @@ for (const w of where) {
     });
   }
 }
+
+// The knob follows a press, not only a stored theme: a press on the track
+// toggles, and a press on the sun or moon shows that end's theme.
+test("the bar's knob follows a press", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const button = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
+  const track = button.getByTestId("theme-switch");
+  const side = async () => {
+    const box = (await track.boundingBox())!;
+    const knob = (await track.locator("> span").boundingBox())!;
+    return knob.x + knob.width / 2 - box.x < box.width / 2 ? "left" : "right";
+  };
+  await button.getByTestId("theme-night").click();
+  expect(await side()).toBe("left");
+  await track.click();
+  expect(await side()).toBe("right");
+  await button.getByTestId("theme-day").click();
+  expect(await side()).toBe("right");
+  await button.getByTestId("theme-night").click();
+  expect(await side()).toBe("left");
+});
