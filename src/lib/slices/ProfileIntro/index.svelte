@@ -104,18 +104,21 @@
 
 <style>
   /* Her three titles on the display step, never wider than their column.
-     "Experiential Producer.", the longest, is about 7.3 times its font size
-     wide in Instrument Serif, so 13.4% of the column (13.4cqi) leaves about
-     2% to spare. Fixed steps broke a title in two twice in review: 64px in
-     the 321px to 441px column of the two-column layout (768 to 1100), and
-     44px in the 305px column of a 360px phone. The sheet's steps stay the
-     caps, 44px under 560px and 64px above, so it is never set larger than
-     the sheet. The floor, 1.75rem, stays over the serif's 24px and is in
-     rem so it grows with a reader's default size. At the 16px default it
-     is 28px and binds only under a 210px column, so each title is one line.
-     At a larger default it wins sooner (42px at Chrome's 24px "Very large",
-     under a 313px column), and a title then wraps onto two lines that each
-     fit: the reader's size wins over the one-line design, on purpose. */
+     "Experiential Producer.", the longest, is 7.2 to 7.3 times its font
+     size wide in Instrument Serif, so 13.4% of the column (13.4cqi) leaves
+     1 to 2% to spare (3.4px of 303 at 358, the tightest measured). Fixed
+     steps broke a title in two twice in review: 64px in the 321px to 441px
+     column of the two-column layout (768 to 1100), and 44px in the 305px
+     column of a 360px phone. The sheet's steps stay the caps, 44px under
+     560px and 64px above at the 16px default; they are in rem, so they
+     grow with a reader's default like the rest of the type. The floor,
+     1.75rem, stays over the serif's 24px. At the 16px default it is 28px
+     and binds only under a 210px column, so each title is one line. At a
+     larger default it binds sooner (42px at Chrome's 24px "Very large",
+     under a 313px column), and under about a 302px column, 320 to about
+     377 wide, a title wraps onto two lines that each fit: the reader's
+     size wins over the one-line design, on purpose. Dropping the floor
+     would set the titles smaller for that reader than at 16px. */
   .headlines {
     font-size: clamp(1.75rem, 13.4cqi, var(--text-display-sm));
     line-height: var(--text-display--line-height);

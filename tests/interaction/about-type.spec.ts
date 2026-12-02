@@ -50,9 +50,9 @@ test("/about: the section labels are tracked capitals in the text family, not th
   expect(px(style.tracking)).toBeGreaterThan(0);
 });
 
-// Each title holds one line at every width (rounds 1 and 2): a fixed 64px
-// broke them in the 321px to 441px column of the two-column layout, and a
-// fixed 44px in the 305px column of a 360px phone. 766 stands for 768 with a
+// Each title holds one line at every width at the 16px default (rounds 1
+// and 2): a fixed 64px broke them in the 321px to 441px column of the
+// two-column layout, and a fixed 44px in the 305px column of a 360px phone. 766 stands for 768 with a
 // wider classic scrollbar. Measured in her font, once it has loaded: before
 // that the fallback serif is wider, and a title can wrap for the moment of
 // the swap.
@@ -87,18 +87,24 @@ const withDefaultFontSize = async (page: Page, browserName: string, size: number
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Page.setFontSizes", { fontSizes: { standard: size } });
 };
-test("/about at 1024 with a 20px default font size: each headline is one line", async ({
-  page,
-  browserName,
-}) => {
-  await withDefaultFontSize(page, browserName, 20);
-  await openAbout(page, 1024);
-  await oneLine(page);
-});
+// At 20px the floor (35px) sets the size at 320, with the least to spare of
+// any width; 1024 is the two-column layout.
+for (const width of [320, 1024]) {
+  test(`/about at ${width} with a 20px default font size: each headline is one line`, async ({
+    page,
+    browserName,
+  }) => {
+    await withDefaultFontSize(page, browserName, 20);
+    await openAbout(page, width);
+    await oneLine(page);
+  });
+}
 // At 24px (Chrome's "Very large") the 1.75rem floor is 42px, wider than
 // 13.4% of a phone's column, so a title may wrap: on purpose, the reader's
-// size wins. What must hold is that every line still fits its column and
-// nothing scrolls sideways.
+// size wins. What must hold is that every line still fits its column: the
+// Range check is the guard. The page-width check is only a backstop for
+// gross overflow, since body clips sideways and the scrollbar gutter gives
+// it 15px of slack.
 test("/about at 320 with a 24px default font size: every headline line fits its column", async ({
   page,
   browserName,
