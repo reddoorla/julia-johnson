@@ -31,7 +31,8 @@
      names, which v4 never read, so `sm:` was 640px
      (reddoorla/julia-johnson#20). md (48rem) and lg (64rem) are v4's
      defaults, and xl stays v4's 80rem: the 1340px the starter named was
-     never in effect and nothing here was drawn to it. */
+     never in effect. Only ContentWidth's edge-fade constant still assumes
+     it (reddoorla/julia-johnson#31). */
   --breakpoint-sm: 35rem;
 
   --color-transparent: transparent;

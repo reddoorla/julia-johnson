@@ -52,8 +52,9 @@ test("/about: the section labels are tracked capitals in the text family, not th
 
 // Each title holds one line at every width at the 16px default (rounds 1
 // and 2): a fixed 64px broke them in the 321px to 441px column of the
-// two-column layout, and a fixed 44px in the 305px column of a 360px phone. 766 stands for 768 with a
-// wider classic scrollbar. Measured in her font, once it has loaded: before
+// two-column layout, and a fixed 44px in the 305px column of a 360px phone. Since
+// #29 the layout is one column until 1024, so 766 and 768 now measure a wide
+// single column; 1024 is the two-column edge. Measured in her font, once it has loaded: before
 // that the fallback serif is wider, and a title can wrap for the moment of
 // the swap.
 const titles = ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."];
