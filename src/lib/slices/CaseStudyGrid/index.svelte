@@ -3,6 +3,7 @@
   import { PrismicImage, type SliceComponentProps } from "@prismicio/svelte";
   import ContentBand from "$lib/components/ContentBand.svelte";
   import RichTextBody from "$lib/components/RichTextBody.svelte";
+  import CaseTitle from "$lib/components/CaseTitle.svelte";
 
   let { slice }: SliceComponentProps<Content.CaseStudyGridSlice> = $props();
 
@@ -38,10 +39,10 @@
     <div class="bg-surface text-white">
       <div class="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
         {#if slice.primary.eyebrow}
-          <h2 class="font-heading text-3xl leading-tight md:text-5xl">{slice.primary.eyebrow}</h2>
+          <h2 class="font-heading text-title-sm sm:text-title">{slice.primary.eyebrow}</h2>
         {/if}
         {#if isFilled.richText(slice.primary.intro)}
-          <div class="mt-3 max-w-3xl text-base md:text-lg">
+          <div class="mt-4 max-w-[34em] text-lead-sm sm:text-lead">
             <RichTextBody field={slice.primary.intro} />
           </div>
         {/if}
@@ -51,25 +52,35 @@
 
   {#if cards.length}
     <ContentBand contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-12">
-      <ul class="grid gap-x-6 gap-y-8 sm:grid-cols-2 md:gap-y-12">
-        {#each cards as card (card.href)}
-          <li>
+      <!-- The first card leads, full width from sm: seven cards read 1 + 3
+           rows of 2 rather than 2-2-2-1, as a portfolio opens on its best
+           piece. Each title is her "Name - Role", set as the heading step and
+           a muted label (CaseTitle), the lead's name a step up. -->
+      <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:gap-y-14">
+        {#each cards as card, i (card.href)}
+          {@const lead = i === 0}
+          <li class={lead ? "sm:col-span-2" : undefined}>
             <a href={card.href} class="group block">
-              <div class="aspect-video overflow-hidden bg-black">
+              <div class="aspect-video overflow-hidden bg-black {lead ? 'sm:aspect-[21/9]' : ''}">
                 {#if card.thumbnail && isFilled.image(card.thumbnail)}
                   <PrismicImage
                     field={card.thumbnail}
                     alt=""
-                    widths={[480, 800, 1200]}
-                    sizes="(min-width: 560px) 50vw, 100vw"
+                    widths={lead ? [640, 960, 1280, 1920, 2560] : [480, 800, 1200]}
+                    sizes={lead
+                      ? "(min-width: 1280px) 1216px, 100vw"
+                      : "(min-width: 560px) 50vw, 100vw"}
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 {/if}
               </div>
-              <h3
-                class="mt-3 font-heading text-2xl leading-tight group-hover:underline md:text-3xl"
-              >
-                {card.title}
+              <h3 class="mt-4">
+                <CaseTitle
+                  title={card.title}
+                  nameClass="font-heading group-hover:underline {lead
+                    ? 'text-title-sm sm:text-title'
+                    : 'text-heading-sm sm:text-heading'}"
+                />
               </h3>
             </a>
           </li>

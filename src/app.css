@@ -116,6 +116,30 @@
   --text-display-sm: 2.75rem;
   --text-display-sm--line-height: 1;
   --text-display-sm--letter-spacing: -0.015em;
+  /* Title: case-study titles and section titles, 44px; 34px under 560px.
+     Heading: Producing card names, 34px; 28px under 560px. Subheading: the
+     smallest serif, 25px (Instrument Serif never under 24px). Lead: the
+     paragraph under a title, 21px; 19px under 560px. */
+  --text-title: 2.75rem;
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.01em;
+  --text-title-sm: 2.125rem;
+  --text-title-sm--line-height: 1.05;
+  --text-title-sm--letter-spacing: -0.01em;
+  --text-heading: 2.125rem;
+  --text-heading--line-height: 1.1;
+  --text-heading-sm: 1.75rem;
+  --text-heading-sm--line-height: 1.1;
+  --text-subheading: 1.5625rem;
+  --text-subheading--line-height: 1.2;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.45;
+  --text-lead-sm: 1.1875rem;
+  --text-lead-sm--line-height: 1.45;
+  /* UI: nav, buttons, the previous and next links, one line. 15px, 500. */
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.2;
+  --text-ui--font-weight: 500;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
   --text-label: 0.8125rem;
@@ -276,6 +300,16 @@ main :nth-child(even of section[data-slice-type="media_text"]) .mt-media {
    this is a floor for the first hero when a site ships without a manifest. */
 main > section.hero-band:first-child {
   min-height: 100vh;
+}
+
+/* The home reel centres in the space a phone leaves under it (ReelVideo
+   grows to fill main). From md the reel's width is sized to the screen's
+   height and fills it, so this is phone-only. */
+@media (width < 48rem) {
+  main:has(section[data-slice-type="reel_video"]) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 /* Multi-paragraph rich_text wants vertical rhythm between paragraphs. */
