@@ -1,6 +1,6 @@
 {
   "nav": {
-    "logo": { "url": "/brand/julia-johnson-wordmark-charcoal.png", "maxWidth": "220px" },
+    "logo": { "url": "/brand/julia-johnson-wordmark-on-light.png", "maxWidth": "220px" },
     "items": [
       { "label": "About", "href": "/about" },
       { "label": "Producing", "href": "/producing" },

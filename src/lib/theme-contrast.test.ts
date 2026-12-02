@@ -28,14 +28,14 @@ import { describe, it, expect } from "vitest";
 const AA_NORMAL_TEXT = 4.5;
 
 /** Tokens the template renders as text on a LIGHT ground. */
-const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "charcoal", "forest"] as const;
+const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "accent"] as const;
 /** The light grounds those land on. */
-const LIGHT_GROUNDS = ["background", "white", "bone"] as const;
+const LIGHT_GROUNDS = ["background", "white"] as const;
 
 /** Tokens the template renders as text on a DARK ground. */
-const DARK_GROUND_TEXT = ["white", "bone", "bone-muted"] as const;
+const DARK_GROUND_TEXT = ["white", "ink-muted", "sandstone"] as const;
 /** The dark grounds those land on. */
-const DARK_GROUNDS = ["primary", "dark", "black", "charcoal", "forest"] as const;
+const DARK_GROUNDS = ["primary", "dark", "black", "surface"] as const;
 
 /**
  * `bg-light` is deliberately NOT in LIGHT_GROUNDS. It is a ground the template

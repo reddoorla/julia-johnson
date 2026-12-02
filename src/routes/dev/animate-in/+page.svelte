@@ -5,7 +5,7 @@
   let triggered = $state(false);
 </script>
 
-<!-- The site's page ground is charcoal with bone text; these fixtures were
+<!-- The site's page ground is black with white text; these fixtures were
      written for the starter's light ground, so they carry their own. -->
 <div class="bg-background text-primary">
   <div class="min-h-screen flex flex-col items-center justify-center gap-4 px-8">

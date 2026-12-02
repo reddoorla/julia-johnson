@@ -19,7 +19,7 @@
     <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {#each credits as credit, i (i)}
         <div>
-          <dt class="text-xs tracking-widest text-bone-muted uppercase">{credit.role}</dt>
+          <dt class="text-xs tracking-widest text-ink-muted uppercase">{credit.role}</dt>
           <dd class="mt-1">{credit.name}</dd>
         </div>
       {/each}

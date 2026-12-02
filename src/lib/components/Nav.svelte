@@ -125,7 +125,7 @@
         <img
           src={logo.url}
           alt="Home"
-          class="h-auto w-[150px] lg:w-[220px]"
+          class="nav-wordmark h-auto w-[150px] lg:w-[220px]"
           style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
         />
       {:else}
@@ -295,3 +295,16 @@
     </div>
   {/if}
 {/if}
+
+<style>
+  /* Windows contrast themes repaint the nav's ground with the theme's Canvas
+     but leave an <img> as it is. The wordmark's ink is her black, so in a dark
+     theme it drew black on black (reddoorla/julia-johnson#9). The footer's JJ
+     mark has the mirror rule for a light theme. Chromium reports the theme's
+     lightness as prefers-color-scheme. */
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .nav-wordmark {
+      filter: invert(1);
+    }
+  }
+</style>

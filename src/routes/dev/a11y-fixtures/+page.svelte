@@ -195,9 +195,9 @@
   };
 </script>
 
-<!-- The site's page ground is charcoal with bone text; these fixtures were
-     written for the starter's light ground, so they carry their own. White, not bone: Field's red-600 error text
-     measures under 4.5:1 on bone, and this site has no form to restyle. -->
+<!-- The site's page ground is black with white text; these fixtures were
+     written for the starter's light ground, so they carry their own. White: Field's red-600 error text needs a light
+     ground, and this site has no form to restyle. -->
 <div class="bg-white text-primary">
   <main class="max-w-3xl mx-auto px-8 py-16 space-y-12">
     <header class="space-y-2">

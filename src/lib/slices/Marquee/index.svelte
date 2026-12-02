@@ -20,7 +20,7 @@
   <section
     data-slice-type={slice.slice_type}
     data-slice-variation={slice.variation}
-    class="relative w-full overflow-hidden border-y border-bone/30 py-4 md:py-6"
+    class="relative w-full overflow-hidden border-y border-white/30 py-4 md:py-6"
   >
     <p class="sr-only">{slice.primary.text}</p>
     <div class="marquee-track flex w-max" data-moving={moving} aria-hidden="true">
@@ -37,7 +37,7 @@
     {#if !$reducedMotion}
       <button
         type="button"
-        class="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-charcoal/80 text-bone"
+        class="absolute top-1/2 right-2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/80 text-white"
         aria-label={paused ? "Play scrolling text" : "Pause scrolling text"}
         onclick={() => (paused = !paused)}
       >
