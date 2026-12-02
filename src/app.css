@@ -86,8 +86,9 @@
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Her type scale, from the approved brand sheet's tokens.json (workspace
-     brand/2026-12-01-julia-johnson-brand-sheet/). Each step is a `text-*`
-     utility carrying its own leading, tracking and weight. Only the steps a
+     brand/2026-12-01-julia-johnson-brand-sheet/). Each step carries its own
+     leading, tracking and weight, as a `text-*` utility or, for the display
+     steps, as variables the About headlines read. Only the steps a
      page uses are here; the rest join as pages adopt them. The sheet steps
      display down to 44px below 560px wide: that is `display-sm`. Switch it
      at 35rem, not `sm:`: this file's `--screen-sm` is a v3 name that v4

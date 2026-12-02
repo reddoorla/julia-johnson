@@ -22,7 +22,9 @@ for (const [width, display] of [
   [390, 44],
   [1280, 64],
 ] as const) {
-  test(`/about at ${width}: the headlines are the display step, ${display}px`, async ({ page }) => {
+  test(`/about at ${width}: the headlines are on the sheet's display steps, ${display}px`, async ({
+    page,
+  }) => {
     await openAbout(page, width);
     const size = await page
       .getByText("Visionary & Doer.", { exact: true })
@@ -50,13 +52,14 @@ test("/about: the section labels are tracked capitals in the text family, not th
 
 // Each title holds one line at every width (rounds 1 and 2): a fixed 64px
 // broke them in the 321px to 441px column of the two-column layout, and a
-// fixed 44px in the 320px column of a 360px phone. 766 stands for 768 with a
-// wider classic scrollbar, and the 20px root for a reader's larger default.
-// Measured in her font, once it has loaded: before that the fallback serif
-// is wider, and a title can wrap for the moment of the swap.
+// fixed 44px in the 305px column of a 360px phone. 766 stands for 768 with a
+// wider classic scrollbar. Measured in her font, once it has loaded: before
+// that the fallback serif is wider, and a title can wrap for the moment of
+// the swap.
+const titles = ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."];
 const oneLine = async (page: Page) => {
   await page.evaluate(() => document.fonts.ready);
-  for (const line of ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."]) {
+  for (const line of titles) {
     await expect
       .poll(
         () =>
@@ -75,10 +78,52 @@ for (const width of [320, 360, 390, 766, 768, 1024, 1280]) {
     await oneLine(page);
   });
 }
-test("/about at 768 with a 20px default font size: each headline is one line", async ({ page }) => {
-  await openAbout(page, 768);
-  await page.addStyleTag({ content: "html { font-size: 20px }" });
+
+// A reader's larger default font size (round 3). A root style would move rem
+// but not the rem media queries, which read the browser's default, so the
+// default itself is set, through Chromium's DevTools protocol.
+const withDefaultFontSize = async (page: Page, browserName: string, size: number) => {
+  test.skip(browserName !== "chromium", "sets the default font size through CDP");
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: size } });
+};
+test("/about at 1024 with a 20px default font size: each headline is one line", async ({
+  page,
+  browserName,
+}) => {
+  await withDefaultFontSize(page, browserName, 20);
+  await openAbout(page, 1024);
   await oneLine(page);
+});
+// At 24px (Chrome's "Very large") the 1.75rem floor is 42px, wider than
+// 13.4% of a phone's column, so a title may wrap: on purpose, the reader's
+// size wins. What must hold is that every line still fits its column and
+// nothing scrolls sideways.
+test("/about at 320 with a 24px default font size: every headline line fits its column", async ({
+  page,
+  browserName,
+}) => {
+  await withDefaultFontSize(page, browserName, 24);
+  await openAbout(page, 320);
+  await page.evaluate(() => document.fonts.ready);
+  for (const line of titles) {
+    await expect
+      .poll(
+        () =>
+          page.getByText(line, { exact: true }).evaluate((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const right = Math.max(...[...range.getClientRects()].map((r) => r.right));
+            return right - el.getBoundingClientRect().right;
+          }),
+        { message: line },
+      )
+      .toBeLessThanOrEqual(0.5);
+  }
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 // A line that wraps must not read as a new item (round 1): her lines carry no
