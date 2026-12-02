@@ -18,9 +18,9 @@
       itemCount={slides.length}
       label={slice.primary.label || "Gallery"}
       cardsPerView={2}
-      arrowClass="min-h-11 min-w-11 text-white! hover:bg-white/10 [&_svg]:stroke-coat"
-      pauseClass="min-h-11 min-w-11 text-white! hover:bg-white/10"
-      dotClass="bg-white/40"
+      arrowClass="min-h-11 min-w-11 text-ink! hover:bg-ink/10 [&_svg]:stroke-coat"
+      pauseClass="min-h-11 min-w-11 text-ink! hover:bg-ink/10"
+      dotClass="bg-ink/40"
       activeDotClass="bg-coat"
     >
       {#snippet children({ index }: { index: number })}

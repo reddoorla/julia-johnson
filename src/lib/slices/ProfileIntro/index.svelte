@@ -60,12 +60,12 @@
     {/if}
 
     {#if sections.length}
-      <div class="border-b border-white/30">
+      <div class="border-b border-ink/30">
         {#each sections as section, i (i)}
           {@const isOpen = open.has(i)}
           {@const panelId = `${uid}-panel-${i}`}
           {@const triggerId = `${uid}-trigger-${i}`}
-          <div class="border-t border-white/30">
+          <div class="border-t border-ink/30">
             <!-- The sheet's label step, in the text family: the global h2 rule
                  would set these tracked capitals in the serif, far under the
                  serif's 24px floor. -->

@@ -44,14 +44,14 @@
     <p class="mt-4 text-body text-ink-muted">
       Or email <a
         href={`mailto:${data.contactEmail}`}
-        class="text-white underline underline-offset-4 [overflow-wrap:anywhere] hover:text-sandstone"
+        class="text-ink underline underline-offset-4 [overflow-wrap:anywhere] hover:text-link"
       >
         {data.contactEmail}
       </a>.
     </p>
   {/if}
 
-  <div class="mt-8 bg-white p-5 text-black md:p-8">
+  <div class="mt-8 border border-line bg-white p-5 text-black md:p-8">
     <!-- One-and-done: on success the form unmounts. -->
     {#if form?.success}
       <!-- tabindex=-1 so the effect above can move focus here; role=status

@@ -4,6 +4,7 @@
   import X from "@lucide/svelte/icons/x";
   import { trapFocus } from "$lib/actions/trapFocus";
   import { fade } from "$lib/transitions";
+  import ThemeToggle from "./ThemeToggle.svelte";
   import type { NavItem } from "$lib/site-config";
 
   interface NavLink {
@@ -181,6 +182,9 @@
             <li><span>{item.label}</span></li>
           {/if}
         {/each}
+        <!-- Night and Day: the last item, in the bar from lg; the phone menu
+             has its own below. -->
+        <li class="-ml-2"><ThemeToggle /></li>
       </ul>
 
       {#if !isMenuOpen}
@@ -292,6 +296,7 @@
           <span class="px-4 py-3">{item.label}</span>
         {/if}
       {/each}
+      <ThemeToggle variant="text" class="mt-6 px-4 text-ui" />
     </div>
   {/if}
 {/if}

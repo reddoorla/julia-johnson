@@ -48,9 +48,28 @@
           opacity: 1 !important;
           transform: none !important;
         }
+        /* The theme toggle needs script to work, so without it there is no
+           toggle: the page stays Night, with no button that does nothing. */
+        [data-theme-toggle] {
+          display: none !important;
+        }
       </style>
     </noscript>
     %sveltekit.head%
+    <!-- Day before first paint (app.css `[data-theme="day"]`). A visitor's
+         choice is in localStorage under "jj-theme" ($lib/theme.ts); this sets
+         it on <html> while the head is still parsing, so a Day page never
+         paints Night first. With no choice, or no script, the page is Night.
+         It sits after %sveltekit.head% so that on prerendered pages the CSP
+         <meta> there governs it as the header does on server-rendered ones:
+         sveltekit.config.js allows it by a hash it computes from this file,
+         so editing the script cannot leave a stale hash behind. -->
+    <script id="theme-init">
+      try {
+        if (localStorage.getItem("jj-theme") === "day")
+          document.documentElement.dataset.theme = "day";
+      } catch {}
+    </script>
   </head>
   <body data-sveltekit-preload-data="hover">
     <!-- display:contents wrapper per SvelteKit's recommendation: placing the app
