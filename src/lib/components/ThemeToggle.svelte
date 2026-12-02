@@ -31,8 +31,31 @@
   // zoomed track's edges, and sent Firefox's assistive-tech activation, a
   // click aimed at the button's centre, to Day every time). Keyboard and
   // assistive-tech activation lands on the button itself, so it toggles.
+  //
+  // A press that starts on an end and is released a few px onto the track is
+  // clicked on the button, not the end, so the end it started on is kept from
+  // pointerdown and wins (#63, round 5: a slip from the moon onto the track
+  // turned Day on). It is cleared once the press is over, so a later click on
+  // the button itself (assistive tech, the keyboard) still toggles. A press
+  // that starts on the track has no end, so it toggles wherever it ends.
+  const endOf = (target: EventTarget | null) =>
+    target instanceof Element ? target.closest<HTMLElement>("[data-theme-end]") : null;
+  let pressedEnd: HTMLElement | null = null;
+  const press = (event: PointerEvent) => {
+    pressedEnd = endOf(event.target);
+    // The click follows pointerup in the same task, so clear on the next one.
+    const done = new AbortController();
+    const release = () => {
+      done.abort();
+      setTimeout(() => (pressedEnd = null));
+    };
+    const options = { capture: true, signal: done.signal };
+    addEventListener("pointerup", release, options);
+    addEventListener("pointercancel", release, options);
+  };
   const toggle = (event: MouseEvent) => {
-    const end = (event.target as Element).closest<HTMLElement>("[data-theme-end]");
+    const end = endOf(event.target) ?? (event.detail > 0 ? pressedEnd : null);
+    pressedEnd = null;
     if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
     else setTheme(themeState.day ? "night" : "day");
   };
@@ -50,6 +73,7 @@
   data-theme-toggle
   aria-pressed={themeState.day}
   aria-label={variant === "icon" ? "Light theme" : undefined}
+  onpointerdown={press}
   onclick={toggle}
   class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer justify-center {layout} {passedClasses}"
 >

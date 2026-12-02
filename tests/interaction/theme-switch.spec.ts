@@ -1,12 +1,13 @@
 import { expect, test, type Locator } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
 
-// Scaffold tier: geometry and computed colours for the theme switch (the
-// operator, 2026-12-02: "for the dark light make it a switch rather than just
-// as sun/moon"). The bar at 1280 and the menu row at 390 draw one switch: its
-// knob sits left on Night and right, filled, on Day, and its track is 3:1 on
-// the ground behind it in both themes (WCAG 1.4.11, which axe does not
-// measure).
+// Scaffold tier: the theme switch's geometry, computed colours and presses
+// (the operator, 2026-12-02: "for the dark light make it a switch rather than
+// just as sun/moon"). The bar at 1280 and the menu row at 390 draw one switch:
+// its knob sits left on Night and right, filled, on Day, and its track is 3:1
+// on the ground behind it in both themes (WCAG 1.4.11, which axe does not
+// measure). The bar's presses are checked in a real browser: on an end, beside
+// the glyphs, on the track, slipping off an end, and assistive tech's click.
 test.skip(isPlaceholderRepo, "her nav needs the wired repository");
 
 type Rgba = [number, number, number, number];
@@ -148,6 +149,41 @@ test("the bar's knob follows a press", async ({ page }) => {
   }
   await button.getByTestId("theme-night").click();
   expect(await side()).toBe("left");
+});
+
+// #63, round 5: a mouse press that starts on an end and is released a few px
+// onto the track (or the other way across the gap) keeps the end it started
+// on. A press that starts on the track is a drag of the knob, and toggles.
+test("a press that slips off an end keeps that end", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const button = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
+  const mid = async (testId: string) => {
+    const r = (await button.getByTestId(testId).boundingBox())!;
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  };
+  const track = await mid("theme-switch");
+  const drag = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 3 });
+    await page.mouse.up();
+  };
+  const moon = await mid("theme-night");
+  const sun = await mid("theme-day");
+  // Night is the default: moon onto the track stays Night.
+  await drag(moon, track);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await drag(sun, track);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await drag(sun, track);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await drag(moon, sun);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  // From the track to an end: a drag of the knob, so it toggles.
+  await drag(track, moon);
+  await expect(button).toHaveAttribute("aria-pressed", "true");
 });
 
 // #63, round 4: Firefox's assistive-tech activation (a screen reader in browse
