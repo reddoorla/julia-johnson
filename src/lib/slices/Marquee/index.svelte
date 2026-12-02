@@ -20,7 +20,7 @@
   <section
     data-slice-type={slice.slice_type}
     data-slice-variation={slice.variation}
-    class="relative w-full overflow-hidden border-y border-white/30 py-4 md:py-6"
+    class="relative w-full overflow-hidden border-y border-ink/30 py-4 md:py-6"
   >
     <p class="sr-only">{slice.primary.text}</p>
     <div class="marquee-track flex w-max" data-moving={moving} aria-hidden="true">

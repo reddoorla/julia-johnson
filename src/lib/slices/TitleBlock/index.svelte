@@ -12,8 +12,8 @@
   // select value is content: "charcoal" is her black, "bone" her white, and
   // "forest" (green, retired by the brand sheet) renders as the surface band.
   const grounds = {
-    charcoal: "bg-black text-white",
-    forest: "bg-surface text-white",
+    charcoal: "bg-ground text-ink",
+    forest: "bg-surface text-ink",
     bone: "bg-white text-black",
   } as const;
   const ground = $derived(grounds[slice.primary.background ?? "charcoal"] ?? grounds.charcoal);

@@ -6,6 +6,7 @@
   import { tick } from "svelte";
   import { trapFocus } from "$lib/actions/trapFocus";
   import { fade } from "$lib/transitions";
+  import ThemeToggle from "./ThemeToggle.svelte";
   import type { NavItem } from "$lib/site-config";
 
   interface NavLink {
@@ -193,7 +194,7 @@
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
     data-swap-keep="nav"
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-line bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
     <a href="/" class="flex items-center text-lg font-bold">
       {#if logo}
@@ -256,6 +257,9 @@
             <li><span>{item.label}</span></li>
           {/if}
         {/each}
+        <!-- Night and Day: the last item, in the bar from lg; the phone menu
+             has its own below. -->
+        <li class="-ml-2"><ThemeToggle /></li>
       </ul>
 
       {#if !isMenuOpen}
@@ -395,6 +399,7 @@
           <span class="px-4 py-3">{item.label}</span>
         {/if}
       {/each}
+      <ThemeToggle variant="text" class="mt-6 px-4 text-ui" />
     </div>
   {/if}
 {/if}

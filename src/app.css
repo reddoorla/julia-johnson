@@ -57,6 +57,16 @@
   /* Saddle, the sheet's Day accent: 6.29:1 on white. Was forest. */
   --color-accent: #8c5133;
 
+  /* The two themes' moving roles (the sheet's tokens.json `ground`, `ink`
+     and `accent`). These are Night's values, the default; `[data-theme="day"]`
+     below swaps them, with surface, line and ink-muted, for Day's. A page
+     sits on `ground` with `ink` text; `black` and `white` stay her two fixed
+     colours, for the video letterboxes, the viewer and the white panels. */
+  --color-ground: #1f1e1a;
+  --color-ink: #ffffff;
+  /* A link's colour: sandstone on Night (7.85:1), saddle on Day (6.29:1). */
+  --color-link: #e2a577;
+
   /* The sheet's Night roles. No green: the operator retired forest
      ("white black and nairobi are her colors", 2026-12-01). */
   /* A raised area one step off black: the Producing title band, a panel. */
@@ -350,16 +360,47 @@ main > section.hero-band:first-child {
     }
   }
 
+  /* Day, the sheet's white theme. The head script in app.html sets
+     `data-theme="day"` on <html> before first paint when a visitor chose it;
+     without that attribute (no choice yet, or no JavaScript) the page is
+     Night. An element marked `data-theme="night"` keeps Night's values inside
+     a Day page: the footer and the photo viewer are black in both themes. */
+  [data-theme="day"] {
+    --color-ground: #ffffff;
+    --color-ink: #1f1e1a;
+    --color-link: #8c5133;
+    /* Day's surface is the `light` token, #f3f3f4. */
+    --color-surface: #f3f3f4;
+    --color-line: #e0e1e4;
+    /* Dust: 5.53:1 on white, 4.99 on surface. */
+    --color-ink-muted: #756658;
+  }
+  [data-theme="night"] {
+    --color-ground: #1f1e1a;
+    --color-ink: #ffffff;
+    --color-link: #e2a577;
+    --color-surface: #292823;
+    --color-line: #3d3b35;
+    --color-ink-muted: #9d9282;
+  }
+  /* Scrollbars and form controls follow the theme. */
+  :root {
+    color-scheme: dark;
+  }
+  :root[data-theme="day"] {
+    color-scheme: light;
+  }
   body {
     font-family: var(--font-body);
     max-width: 100vw;
     overflow-x: clip;
     overflow-y: auto;
     margin: 0;
-    /* The page is black with white text; `background` stays the white the
-       nav and the template's light-ground roles sit on. */
-    background-color: var(--color-black);
-    color: var(--color-white);
+    /* The page is ground with ink text: black and white on Night, the
+       other way round on Day. `background` stays the white the nav and the
+       template's light-ground roles sit on, in both themes. */
+    background-color: var(--color-ground);
+    color: var(--color-ink);
   }
 
   /* Opt-in: add `class="hide-scrollbars"` to <html> in app.html to hide scrollbars

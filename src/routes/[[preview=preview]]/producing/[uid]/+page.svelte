@@ -28,7 +28,7 @@
     <!-- A way back: the story had Previous and Next but nothing to the list. -->
     <a
       href="/producing"
-      class="inline-flex items-center gap-2 text-ui text-ink-muted hover:text-white"
+      class="inline-flex items-center gap-2 text-ui text-ink-muted hover:text-ink"
       data-testid="case-back"
     >
       <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
@@ -45,7 +45,7 @@
 
 <!-- Always here: "All case studies" is the way back even for a story that
      is not in the grid's order (no Previous or Next). -->
-<nav aria-label="More case studies" class="border-t border-white/30">
+<nav aria-label="More case studies" class="border-t border-ink/30">
   {#if data.prev || data.next}
     <ul class="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 sm:gap-4 px-5 py-8 md:px-8 md:py-12">
       <!-- Each item only with its link: an empty one took a row (and a gap)
@@ -100,7 +100,7 @@
   >
     <a
       href="/producing"
-      class="text-ui text-ink-muted underline underline-offset-4 hover:text-white"
+      class="text-ui text-ink-muted underline underline-offset-4 hover:text-ink"
       data-testid="case-all"
     >
       All case studies
