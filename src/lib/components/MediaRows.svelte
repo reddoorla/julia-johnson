@@ -22,11 +22,18 @@
   } = $props();
 </script>
 
-<div class="media-rows {passedClasses}" style:--cap={cap}>
+<!-- One list, as the grids it replaced were: a screen reader hears "list, N
+     items". A row is a generic wrapper between the list and its items. -->
+<div class="media-rows {passedClasses}" role="list" style:--cap={cap}>
   {#each rows as row, r (r)}
     <div class="media-row" style:--sum={row.sum} style:--n={row.items.length}>
       {#each row.items as placed (placed.index)}
-        <div class="media-cell" class:solo={placed.solo} style:--r={placed.item.ratio}>
+        <div
+          class="media-cell"
+          role="listitem"
+          class:solo={placed.solo}
+          style:--r={placed.item.ratio}
+        >
           <div class="media-frame">
             {@render cell(placed, row)}
           </div>

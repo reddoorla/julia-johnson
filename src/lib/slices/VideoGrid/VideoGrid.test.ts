@@ -33,8 +33,8 @@ const fixture = () =>
 
 describe("VideoGrid slice", () => {
   it("renders a native file as a click-to-play video and skips an empty row", () => {
-    const { container } = render(VideoGrid, { props: { ...ctx, slice: fixture() } });
-    expect(container.querySelectorAll("li")).toHaveLength(2);
+    const { container, getAllByRole } = render(VideoGrid, { props: { ...ctx, slice: fixture() } });
+    expect(getAllByRole("listitem")).toHaveLength(2);
     const video = container.querySelector("video")!;
     expect(video.getAttribute("aria-label")).toBe("ADIDAB spot 1");
     expect(video.getAttribute("preload")).toBe("none");
@@ -67,5 +67,81 @@ describe("VideoGrid slice", () => {
     const { container, queryByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
     expect(container.querySelector("video")).not.toBeNull();
     expect(queryByRole("button", { name: /^Play video:/ })).toBeNull();
+  });
+
+  // A video's frame takes the video's own shape, so a portrait is never
+  // pillarboxed in a 16:9 tile. The scaffold spec measures the rendered box.
+  const native = (title: string, poster: unknown, shape = "auto") => ({
+    title,
+    video: media(`https://julia-johnson.cdn.prismic.io/${title}.mp4`),
+    embed: {},
+    poster,
+    shape,
+  });
+  const ratioOf = (el: Element) =>
+    Number(el.getAttribute("style")?.match(/aspect-ratio:\s*([\d.]+)/)?.[1]);
+
+  it("frames a portrait video at its poster's shape, and an editor's shape wins", () => {
+    const s = slice("video_grid", {
+      heading: "",
+      columns: "2",
+      videos: [
+        native("tall", img("", 1080, 1920)),
+        native("square-set", img("", 1920, 1080), "1:1"),
+      ],
+    });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const [tall, square] = container.querySelectorAll("video");
+    expect(ratioOf(tall)).toBeCloseTo(9 / 16, 4);
+    expect(ratioOf(square)).toBe(1);
+  });
+
+  it("frames a YouTube Short at 9:16 and other embeds at 16:9", () => {
+    const s = slice("video_grid", {
+      heading: "",
+      columns: "2",
+      videos: [
+        {
+          title: "Short",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/shorts/8zEfr-CXJt8"),
+          poster: {},
+        },
+        {
+          title: "Wide",
+          video: { link_type: "Any" },
+          embed: yt("https://youtu.be/8zEfr-CXJt8"),
+          poster: {},
+        },
+      ],
+    });
+    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const frame = (name: string) =>
+      getByRole("button", { name: `Play video: ${name}` }).parentElement!;
+    expect(ratioOf(frame("Short"))).toBeCloseTo(9 / 16, 4);
+    expect(ratioOf(frame("Wide"))).toBeCloseTo(16 / 9, 4);
+  });
+
+  it("folds a wall of ten or more videos under a native disclosure, past the first seven", () => {
+    const videos = Array.from({ length: 12 }, (_, i) =>
+      native(`film-${i + 1}`, img("", 1920, 1080)),
+    );
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const details = container.querySelector("details")!;
+    expect(details).not.toBeNull();
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")!.textContent).toContain("Show 5 more videos");
+    const folded = [...details.querySelectorAll("video")].map((v) => v.getAttribute("aria-label"));
+    expect(folded).toEqual(["film-8", "film-9", "film-10", "film-11", "film-12"]);
+    expect(container.querySelectorAll("video")).toHaveLength(12);
+  });
+
+  it("shows a short list whole, with no disclosure", () => {
+    const videos = Array.from({ length: 9 }, (_, i) => native(`v${i}`, img("", 1920, 1080)));
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.querySelectorAll("video")).toHaveLength(9);
   });
 });
