@@ -8,11 +8,19 @@
 
   let { data } = $props();
   const thumbnail = $derived(data.page.data.thumbnail);
+  const ratio = $derived(
+    thumbnail.dimensions ? thumbnail.dimensions.width / thumbnail.dimensions.height : 16 / 9,
+  );
 </script>
 
-<!-- The story opens on its picture and its name: the Producing grid's
-     thumbnail runs edge to edge, and the title is visible (it was a
-     visually hidden <h1>; the page opened on a slice). -->
+<!-- The story opens on its picture and its name, and the title is visible
+     (it was a visually hidden <h1>; the page opened on a slice).
+     The picture is whole, at its own shape: her thumbnails are wide art with
+     titles baked in, and the 4:3 phone crop and the 21:9 desktop crop both
+     cut them (2026-12-02). On a phone it runs edge to edge, never taller than
+     72svh. From md it is never taller than the old 21:9 band (capped at
+     72svh), so the title sits where it did; a 16:9 picture is narrower and
+     centred instead of cropped. -->
 <header class="mx-auto w-full max-w-[120rem]">
   {#if isFilled.image(thumbnail)}
     <PrismicImage
@@ -21,7 +29,8 @@
       sizes="100vw"
       loading="eager"
       fetchpriority="high"
-      class="block aspect-[4/3] w-full object-cover md:aspect-[21/9] md:max-h-[72svh]"
+      style="--r: {ratio}"
+      class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:w-[min(100%,72svh*var(--r),100%*9/21*var(--r))]"
     />
   {/if}
   <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
