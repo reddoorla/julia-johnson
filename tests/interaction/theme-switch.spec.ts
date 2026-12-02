@@ -110,8 +110,8 @@ for (const w of where) {
 }
 
 // The knob follows a press, not only a stored theme. A pointer press beside
-// the track, anywhere in that part of the button and not only on the glyph,
-// shows that side's theme (#63, round 2: a press 2px above the moon turned
+// the track, anywhere in that end of the button and not only on the glyph,
+// shows that end's theme (#63, round 2: a press 2px above the moon turned
 // Day on); a press on the track toggles.
 test("the bar's knob follows a press", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -148,4 +148,32 @@ test("the bar's knob follows a press", async ({ page }) => {
   }
   await button.getByTestId("theme-night").click();
   expect(await side()).toBe("left");
+});
+
+// #63, round 4: Firefox's assistive-tech activation (a screen reader in browse
+// mode, speech control) sends mousedown, mouseup and click to the button
+// itself, with detail 1, at its centre. That must toggle both ways, or one
+// theme cannot be reached from the bar.
+test("an assistive-tech click on the bar toggles both ways", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const button = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
+  const activate = () =>
+    button.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const at = {
+        bubbles: true,
+        cancelable: true,
+        detail: 1,
+        clientX: r.x + r.width / 2,
+        clientY: r.y + r.height / 2,
+      };
+      for (const type of ["mousedown", "mouseup", "click"])
+        el.dispatchEvent(new MouseEvent(type, at));
+    });
+  for (const pressed of ["true", "false", "true"]) {
+    await activate();
+    await expect(button).toHaveAttribute("aria-pressed", pressed);
+  }
 });

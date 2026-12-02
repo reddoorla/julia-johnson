@@ -22,26 +22,23 @@
   // a Day page never shows Night's first.
   onMount(syncTheme);
 
-  // The bar's switch sits between two small glyphs, so it packs tighter.
-  const spacing = $derived(variant === "icon" ? "gap-1.5 px-2" : "gap-3");
-
-  let track: HTMLElement | undefined = $state();
-
-  // The bar's moon and sun are the switch's end labels, so a pointer press
-  // beside the track shows that side's theme, anywhere in that part of the
-  // 44px button, not only on the 16px glyph (#63, rounds 1 and 2: a press on
-  // or just beside the moon to make sure of Night turned Day on). A press on
-  // the track toggles; whether it landed there is the browser's own hit test,
-  // because a whole-pixel clientX against a zoomed track's fractional edges
-  // misjudged a press at the edge (round 3). Keyboard and assistive-tech
-  // activation has no pointer position (`detail` 0), so it toggles.
+  // The bar's moon and sun are the switch's end labels, and each fills its
+  // end of the 44px button, top to bottom, out to the edge and in to the
+  // track. A press there shows that end's theme; anywhere else it toggles. The
+  // browser's own hit test decides, so nothing here reads a position (#63:
+  // round 1, a press on the moon to make sure of Night turned Day on; rounds 2
+  // to 4, judging by position missed presses just off the glyph, misread a
+  // zoomed track's edges, and sent Firefox's assistive-tech activation, a
+  // click aimed at the button's centre, to Day every time). Keyboard and
+  // assistive-tech activation lands on the button itself, so it toggles.
   const toggle = (event: MouseEvent) => {
-    const onTrack = !track || track.contains(event.target as Node);
-    if (event.detail > 0 && !onTrack) {
-      const { left, width } = track!.getBoundingClientRect();
-      setTheme(event.clientX < left + width / 2 ? "night" : "day");
-    } else setTheme(themeState.day ? "night" : "day");
+    const end = (event.target as Element).closest<HTMLElement>("[data-theme-end]");
+    if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
+    else setTheme(themeState.day ? "night" : "day");
   };
+
+  // The bar's ends stretch to the button's height; the menu row centres.
+  const layout = $derived(variant === "icon" ? "items-stretch" : "items-center gap-3");
 </script>
 
 <!-- A toggle button with a fixed name: a screen reader reads "Light theme,
@@ -54,19 +51,29 @@
   aria-pressed={themeState.day}
   aria-label={variant === "icon" ? "Light theme" : undefined}
   onclick={toggle}
-  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center {spacing} {passedClasses}"
+  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer justify-center {layout} {passedClasses}"
 >
   {#if variant === "icon"}
     <!-- The bar's switch (the operator, 2026-12-02: "make it a switch rather
          than just as sun/moon"): the menu row's switch, between a moon for
          Night and a sun for Day, so the knob points at the theme it shows. -->
-    <span class="inline-flex" data-testid="theme-night" aria-hidden="true">
+    <span
+      class="inline-flex items-center pr-1.5 pl-2"
+      data-theme-end="night"
+      data-testid="theme-night"
+      aria-hidden="true"
+    >
       <Moon size={16} />
     </span>
-    <span bind:this={track} class="switch" data-testid="theme-switch" aria-hidden="true">
+    <span class="switch self-center" data-testid="theme-switch" aria-hidden="true">
       <span></span>
     </span>
-    <span class="inline-flex" data-testid="theme-day" aria-hidden="true">
+    <span
+      class="inline-flex items-center pr-2 pl-1.5"
+      data-theme-end="day"
+      data-testid="theme-day"
+      aria-hidden="true"
+    >
       <Sun size={16} />
     </span>
   {:else}
