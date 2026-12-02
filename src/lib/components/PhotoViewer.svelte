@@ -29,6 +29,7 @@
   import { tick } from "svelte";
   import { swipe } from "$lib/actions/swipe";
   import { lockScroll } from "$lib/utils/scrollLock";
+  import { darkDismiss } from "$lib/utils/darkDismiss";
 
   interface PhotoViewerProps {
     photos: ViewerPhoto[];
@@ -120,19 +121,7 @@
   // press and the release must land on the dark. A click goes to the nearest
   // element holding both, so a slip off the photo's edge, either way, would
   // otherwise arrive on the stage and close the viewer (review rounds 1, 2).
-  const dismissable = (t: EventTarget | null) =>
-    t instanceof HTMLElement && t.hasAttribute("data-dismiss");
-  let pressedOnDark = false;
-  let releasedOnDark = false;
-  function onpointerdown(e: PointerEvent) {
-    pressedOnDark = dismissable(e.target);
-  }
-  function onpointerup(e: PointerEvent) {
-    releasedOnDark = dismissable(e.target);
-  }
-  function onclick(e: MouseEvent) {
-    if (pressedOnDark && releasedOnDark && dismissable(e.target)) open = false;
-  }
+  const { onpointerdown, onpointerup, onclick } = darkDismiss(() => (open = false));
 
   // The live region speaks the photo's description with its number: focus
   // stays on Next while paging, so without it a screen reader hears "2 / 30"

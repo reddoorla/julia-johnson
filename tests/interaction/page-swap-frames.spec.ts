@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  asReturningVisitor,
+} from "../smoke/routes";
 
 // The page swap, frame by frame (scaffold tier: it pins the mechanism and
 // compares pixels). Every animation is slowed 50 times through the DevTools
@@ -145,6 +150,7 @@ test("a page change by the nav cross-fades, holding the nav", async ({ page }) =
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 800 });
   await watchSwaps(page);
+  await asReturningVisitor(page);
   await page.goto("/");
   await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
   await page.getByRole("navigation").getByRole("link", { name: "About" }).click();
@@ -159,6 +165,7 @@ test("through the phone menu the menu is held into a whole-screen fade, and name
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 390, height: 844 });
   await watchSwaps(page);
+  await asReturningVisitor(page);
   await page.goto("/");
   await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
   // A slow load: the page data waits until the test lets it through.
@@ -183,6 +190,7 @@ test("a tap on a nav link during the swap still lands", async ({ page, context }
   test.skip(isPlaceholderRepo, "needs her pages");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 800 });
+  await asReturningVisitor(page);
   await page.goto("/");
   await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
   const contact = page.getByRole("navigation").getByRole("link", { name: "Contact" });

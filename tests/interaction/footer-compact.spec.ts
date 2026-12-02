@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  asReturningVisitor,
+} from "../smoke/routes";
 
 // The UX pass (d): the footer goes to her black, and one compact row from md,
 // so a short laptop gives the height back to the home reel. Before, the
@@ -16,6 +21,7 @@ for (const size of [
   }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
     await page.setViewportSize(size);
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     await expect(page.locator("main video")).toBeVisible();
@@ -50,6 +56,7 @@ for (const size of [
 test("/ at 390: the footer wraps to two rows and stays short", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 390, height: 844 });
+  await asReturningVisitor(page);
   await page.goto("/");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   const m = await page.evaluate(() => {

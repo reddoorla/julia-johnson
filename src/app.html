@@ -41,7 +41,12 @@
          HTTP header carrying a nonce, and the script is silently dropped. A
          guard that is live on some routes and dead on others is worse than no
          guard. style-src already allows inline styles, so this half works
-         identically everywhere and needs no CSP hash to maintain. -->
+         identically everywhere and needs no CSP hash to maintain. An inline
+         script CAN live on every route when the policy carries its hash: the
+         theme script below and the first-visit intro's
+         (src/lib/intro/first-visit-script.js) do, each hash computed from its
+         own text in sveltekit.config.js. The reveal
+         keeps its style because a style needs nothing at all. -->
     <noscript>
       <style>
         [data-reveal] {
@@ -56,6 +61,13 @@
       </style>
     </noscript>
     %sveltekit.head%
+    <!-- The first-visit intro's pre-paint decision, put here by hooks.server.ts
+         (src/lib/intro/first-visit-script.js), before anything paints. After
+         %sveltekit.head%, as the theme script is, so the CSP <meta> on
+         prerendered pages (the home page is one) governs it too: before it,
+         the script ran whatever its hash (reddoorla/julia-johnson#51 review,
+         round 3). -->
+    <!-- first-visit-intro -->
     <!-- Day before first paint (app.css `[data-theme="day"]`). A visitor's
          choice is in localStorage under "jj-theme" ($lib/theme.svelte.ts); this sets
          it on <html> while the head is still parsing, so a Day page never

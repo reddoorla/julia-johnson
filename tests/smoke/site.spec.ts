@@ -1,6 +1,13 @@
+import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test } from "@playwright/test";
 import { axe } from "../interaction/axe";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, smokeRoutes } from "./routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  smokeRoutes,
+  asReturningVisitor,
+} from "./routes";
 
 // Julia Johnson's site: what a visitor would call a bug if it went missing.
 
@@ -62,6 +69,7 @@ test.describe("with her content", () => {
 
   test("the nav reaches all four pages", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     const nav = page.getByRole("navigation").first();
@@ -120,8 +128,25 @@ test.describe("with her content", () => {
     await expect(page).toHaveURL("/producing");
   });
 
+  // The shared a11y gate (`pnpm test:a11y`) opens every route in a fresh
+  // browser, so on "/" it audits the first-visit intro, with the page hidden
+  // under it. Home itself, as a returning visitor sees it, is audited here
+  // (reddoorla/julia-johnson#51 review, round 4).
+  test("home, as a returning visitor sees it, passes axe", { tag: "@smoke" }, async ({ page }) => {
+    await asReturningVisitor(page);
+    await page.goto("/");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    // Positive evidence the page itself is what gets audited: no intro on it.
+    await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
+    const { violations } = await axe(page)
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+  });
+
   test("the mobile menu passes axe when open", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     await page.getByRole("button", { name: /open menu/i }).click();
@@ -209,18 +234,26 @@ test("/about passes axe with every section open", { tag: "@smoke" }, async ({ pa
 // palette's names before the brand sheet).
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
-  for (const path of [
-    "/",
-    "/about",
-    "/nairobi",
-    "/producing/amazon-mgm-studios",
-    "/producing/adidab",
-  ]) {
-    test(`${path}: every focus ring contrasts with its ground`, async ({ page }) => {
+  for (const [path, firstVisit] of [
+    ["/", true],
+    ["/", false],
+    ["/about", false],
+    ["/nairobi", false],
+    ["/producing/amazon-mgm-studios", false],
+    ["/producing/adidab", false],
+  ] as const) {
+    const label =
+      path === "/" ? (firstVisit ? "/ (first visit, the intro)" : "/ (returning)") : path;
+    test(`${label}: every focus ring contrasts with its ground`, async ({ page }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
       await page.setViewportSize({ width: 390, height: 844 });
+      if (!firstVisit) await asReturningVisitor(page);
       await page.goto(path);
       await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      // On a first visit, measure the intro's own controls (Play, ✕) once its
+      // lightbox is up.
+      if (firstVisit)
+        await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
       const faint: string[] = [];
       for (let i = 0; i < 60; i++) {
         await page.keyboard.press("Tab");

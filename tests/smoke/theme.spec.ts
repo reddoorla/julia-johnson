@@ -1,7 +1,8 @@
+import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test, type Page } from "@playwright/test";
 import pkg from "../../package.json" with { type: "json" };
 import { axe } from "../interaction/axe";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
 
 // Night and Day (the operator, 2026-12-02: "can you add a light dark toggle?").
 // Night is the default; Day is a visitor's choice, remembered, and painted
@@ -179,6 +180,11 @@ test.describe("the theme toggle", () => {
   test("every page is AA in Day", { tag: "@smoke" }, async ({ page }) => {
     test.setTimeout(5 * 60_000);
     await storeDay(page);
+    // Home, not the first-visit intro over it: a fresh browser landing on "/"
+    // has the page hidden under the intro's cover, and axe skips hidden nodes,
+    // so the audit of "/" saw only the cover (reddoorla/julia-johnson#51
+    // review, round 4). The intro has its own tests.
+    await asReturningVisitor(page);
     const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
     const found: string[] = [];
     const audit = async (where: string) => {
@@ -201,6 +207,8 @@ test.describe("the theme toggle", () => {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
       expect(await theme(page), path).toBe("day");
+      // Positive evidence the page itself is what gets audited: no intro on it.
+      await expect(page.locator("html"), path).not.toHaveAttribute(INTRO_ATTR, /.*/);
       await audit(path);
     }
 
