@@ -47,36 +47,58 @@
   };
   const closeMenu = () => {
     isMenuOpen = false;
+    pendingHref = null;
     openMobileIndex = null;
   };
 
   // A menu link that leaves the page keeps the menu up until the new page is
   // in, and the menu closes in the same update (afterNavigate below). The page
-  // swap (src/lib/utils/pageSwap.ts) then cross-fades from the menu straight
-  // to the new page. Closed on the tap instead, the menu vanished in one frame
-  // (its fade is local to an inner {#if}, so it never plays) and the OLD page
-  // showed before the swap began: measured at 390, white menu, then 2 frames
-  // of the old page, then the fade. A tap that will not navigate here (the
-  // page already showing, or a modifier for a new tab) closes at once, as it
+  // swap (src/lib/utils/pageSwap.ts) then fades the whole screen from the menu
+  // straight to the new page. Closed on the tap instead, the menu vanished in
+  // one frame (its fade is local to an inner {#if}, so it never plays) and the
+  // OLD page showed before the swap began: measured at 390, white menu, then 2
+  // frames of the old page, then the fade. While the new page loads, the
+  // tapped link shows it was taken (`pendingHref`, the menu `aria-busy`): on
+  // a slow load the menu otherwise sat unchanged and looked dead (round 1). A
+  // tap that will not navigate here (the page already showing, a modifier or
+  // `target` for a new tab, a download, another origin) closes at once, as it
   // always did.
   let closedForNavigation = false;
+  let pendingHref = $state<string | null>(null);
   const closeForLink = (event: MouseEvent) => {
     const link = event.currentTarget as HTMLAnchorElement;
-    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-    if (newTab || link.origin !== location.origin || link.pathname === location.pathname) {
-      closeMenu();
-    }
+    const elsewhere =
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0 ||
+      (link.target && link.target !== "_self") ||
+      link.hasAttribute("download") ||
+      link.origin !== location.origin ||
+      link.pathname === location.pathname;
+    if (elsewhere) closeMenu();
+    else pendingHref = link.getAttribute("href");
   };
 
+  /** The tapped link underlined and the rest dimmed, while its page loads. */
+  const pendingClass = (href: string | undefined) =>
+    pendingHref === null
+      ? ""
+      : href === pendingHref
+        ? " underline underline-offset-8"
+        : " opacity-40";
+
   afterNavigate(async () => {
+    pendingHref = null;
     if (!isMenuOpen) return;
     const hadFocus = document.getElementById(MENU_ID)?.contains(document.activeElement) ?? false;
     closedForNavigation = true;
     closeMenu();
-    // SvelteKit resets focus to the top of the new page only when focus is
-    // on <body>, and here it was on the tapped link, inside the menu. Do the
-    // same reset it would have (its reset_focus): <body>, so the next Tab
-    // reaches the skip link, not the trigger.
+    // SvelteKit blurs the tapped link and resets focus to <body>, but the
+    // menu was still up, and its focus trap's focusin pulled focus straight
+    // back into it. Do the reset again now the menu is gone: <body>, so the
+    // next Tab reaches the skip link, not the trigger.
     if (!hadFocus) return;
     await tick();
     const body = document.body;
@@ -255,12 +277,16 @@
     <div
       role="dialog"
       aria-modal="true"
+      aria-busy={pendingHref !== null}
       aria-label="Menu"
       id={MENU_ID}
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
+        // Closed by a navigation: no restore. trapFocus falls back to the
+        // trigger it captured at open, which has unmounted, so nothing moves
+        // and focus stays where the reset above puts it.
         restoreFocus: () => (closedForNavigation ? null : openButtonEl),
       }}
     >
@@ -279,19 +305,25 @@
       </button>
 
       {#each navLinks as link (link.href)}
-        <a href={link.href} class="px-4 py-3" onclick={closeForLink}>{link.text}</a>
+        <a href={link.href} class="px-4 py-3{pendingClass(link.href)}" onclick={closeForLink}>
+          {link.text}
+        </a>
       {/each}
     </div>
   {:else}
     <div
       role="dialog"
       aria-modal="true"
+      aria-busy={pendingHref !== null}
       aria-label="Menu"
       id={MENU_ID}
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
+        // Closed by a navigation: no restore. trapFocus falls back to the
+        // trigger it captured at open, which has unmounted, so nothing moves
+        // and focus stays where the reset above puts it.
         restoreFocus: () => (closedForNavigation ? null : openButtonEl),
       }}
     >
@@ -325,7 +357,11 @@
             {#if openMobileIndex === i}
               {#each item.children as child, ci (ci)}
                 {#if child.href}
-                  <a href={child.href} class="px-4 py-2 opacity-80" onclick={closeForLink}>
+                  <a
+                    href={child.href}
+                    class="px-4 py-2 opacity-80{pendingClass(child.href)}"
+                    onclick={closeForLink}
+                  >
                     {child.label}
                   </a>
                 {:else}
@@ -335,7 +371,11 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-2 font-heading text-4xl" onclick={closeForLink}>
+          <a
+            href={item.href}
+            class="px-4 py-2 font-heading text-4xl transition-opacity{pendingClass(item.href)}"
+            onclick={closeForLink}
+          >
             {item.label}
           </a>
         {:else}

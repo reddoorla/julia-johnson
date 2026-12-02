@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { crossFadePageSwap, type SwapNavigation } from "./pageSwap";
+import { crossFadePageSwap, type SwapNavigation, type SwapTransition } from "./pageSwap";
 
 function deferred() {
   let resolve!: () => void;
@@ -19,11 +19,19 @@ function nav(overrides: Partial<SwapNavigation> = {}): SwapNavigation {
 }
 
 /** A startViewTransition stand-in that runs the update the way the browser does:
- *  after the outgoing snapshot, and reports when the update has settled. */
+ *  after the outgoing snapshot. Its promises settle with the update, as a real
+ *  ViewTransition's do, so a rejected update rejects them too. */
 function fakeStart() {
   const settled: Promise<void>[] = [];
-  const start = vi.fn((update: () => Promise<void>) => {
-    settled.push(Promise.resolve().then(update));
+  const start = vi.fn((update: () => Promise<void>): SwapTransition => {
+    const done = Promise.resolve().then(update);
+    settled.push(done);
+    return {
+      ready: done,
+      updateCallbackDone: done,
+      finished: done,
+      skipTransition: vi.fn(),
+    };
   });
   return { start, settled };
 }
@@ -86,5 +94,46 @@ describe("crossFadePageSwap", () => {
     expect(
       crossFadePageSwap(nav(), { startViewTransition: undefined, reducedMotion: false }),
     ).toBeUndefined();
+  });
+
+  it("survives a navigation superseded mid-swap: no rejection escapes", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      const { start, settled } = fakeStart();
+      const aborted = Promise.reject(new Error("navigation aborted"));
+      void crossFadePageSwap(nav({ complete: aborted }), {
+        startViewTransition: start,
+        reducedMotion: false,
+      });
+      await expect(settled[0]).resolves.toBeUndefined();
+      await new Promise((r) => setTimeout(r, 10));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+
+  it("over a modal, marks the root for a whole-screen fade, and clears it after", async () => {
+    const { start, settled } = fakeStart();
+    const root = document.createElement("html");
+    void crossFadePageSwap(nav(), {
+      startViewTransition: start,
+      reducedMotion: false,
+      wholeScreen: true,
+      root,
+    });
+    expect(root.getAttribute("data-swap")).toBe("whole");
+    await settled[0];
+    await new Promise((r) => setTimeout(r, 0));
+    expect(root.hasAttribute("data-swap")).toBe(false);
+  });
+
+  it("leaves the root alone for an ordinary swap, so the nav is held", () => {
+    const { start } = fakeStart();
+    const root = document.createElement("html");
+    void crossFadePageSwap(nav(), { startViewTransition: start, reducedMotion: false, root });
+    expect(root.hasAttribute("data-swap")).toBe(false);
   });
 });

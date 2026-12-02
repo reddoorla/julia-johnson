@@ -7,7 +7,10 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 // the content must be part way between the two pages while the nav is
 // pixel for pixel what it is at rest: the nav and the footer have their own
 // view-transition names, so they are snapshotted apart from the root and never
-// fade (src/lib/utils/pageSwap.ts, app.css).
+// fade (src/lib/utils/pageSwap.ts, app.css). Also pinned here, as design: a
+// page change cross-fades; over the phone menu the whole screen fades, with the
+// menu held into the swap and showing the tapped link while the page loads;
+// and a tap during the swap still lands.
 
 /** The largest difference in any channel of any pixel between two PNGs of the
  *  same size, decoded by the browser (the repo carries no PNG decoder). */
@@ -58,9 +61,10 @@ for (const size of [
       const of = (sel: string) => getComputedStyle(document.querySelector(sel)!).viewTransitionName;
       return { nav: of("nav"), footer: of("footer") };
     });
+    // The nav is held; the footer moves between pages, so it fades with the
+    // content (round 1: held, it cut in and out at its edges).
     expect(names.nav).not.toBe("none");
-    expect(names.footer).not.toBe("none");
-    expect(names.nav).not.toBe(names.footer);
+    expect(names.footer).toBe("none");
 
     const cdp = await context.newCDPSession(page);
     await cdp.send("Animation.enable");
@@ -112,3 +116,91 @@ for (const size of [
     ).toBeGreaterThan(16);
   });
 }
+
+/** Records each view transition the page starts, whether the phone menu was
+ *  still open as it started, and the root's data-swap then. */
+async function watchSwaps(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __swaps: { menuOpen: boolean; swap: string | null }[] };
+    w.__swaps = [];
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    document.startViewTransition = ((update: () => Promise<void>) => {
+      // Read as the swap starts: the outgoing snapshot is of this state.
+      w.__swaps.push({
+        menuOpen: !!document.getElementById("nav-menu"),
+        swap: document.documentElement.getAttribute("data-swap"),
+      });
+      return start(update);
+    }) as typeof document.startViewTransition;
+  });
+}
+const swaps = (page: Page) =>
+  page.evaluate(
+    () => (window as unknown as { __swaps: { menuOpen: boolean; swap: string | null }[] }).__swaps,
+  );
+
+test("a page change by the nav cross-fades, holding the nav", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her pages");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await watchSwaps(page);
+  await page.goto("/");
+  await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+  await page.getByRole("navigation").getByRole("link", { name: "About" }).click();
+  await expect(page).toHaveURL(/\/about$/);
+  await expect.poll(() => swaps(page)).toEqual([{ menuOpen: false, swap: null }]);
+});
+
+test("through the phone menu the menu is held into a whole-screen fade, and shows the tapped link while the page loads", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her pages");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await watchSwaps(page);
+  await page.goto("/");
+  await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+  // A slow load: the page data waits until the test lets it through.
+  let release!: () => void;
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/__data.json*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await menu.getByRole("link", { name: "Producing" }).click();
+  await expect(menu).toHaveAttribute("aria-busy", "true");
+  release();
+  await expect(page).toHaveURL(/\/producing$/);
+  await expect(menu).toHaveCount(0);
+  await expect.poll(() => swaps(page)).toEqual([{ menuOpen: true, swap: "whole" }]);
+  await expect(page.locator("html")).not.toHaveAttribute("data-swap", /./);
+});
+
+test("a tap on a nav link during the swap still lands", async ({ page, context }) => {
+  test.skip(isPlaceholderRepo, "needs her pages");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
+  const contact = page.getByRole("navigation").getByRole("link", { name: "Contact" });
+  const box = (await contact.boundingBox())!;
+  // Slowed, so the swap is certainly running when the second tap comes.
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Animation.enable");
+  await cdp.send("Animation.setPlaybackRate", { playbackRate: 0.1 });
+  await page.getByRole("navigation").getByRole("link", { name: "About" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .some((a) => (a.effect as KeyframeEffect)?.pseudoElement?.includes("view-transition")),
+      ),
+    )
+    .toBe(true);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/\/contact$/);
+});

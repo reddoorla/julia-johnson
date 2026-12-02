@@ -27,7 +27,7 @@ A library of responsive, reusable components designed to be used within Prismic 
 - **Media** — `HeroBackgroundImage` (LCP-preloaded, imgix-srcset hero image), `Img` (progressive blur-up wrapper for `?as=run` imports), `VimeoBanner` (interaction-gated background video with playback heartbeat)
 - **UI** — `Accordion`, `BrandIcon`, `DefaultButton`, `DelayedLink`, `Modal`, `Nav`, `Footer`, `ScaleTextToContainer`, `SkeletonLoader`
 - **Forms** — `TurnstileWidget` (optional Cloudflare Turnstile challenge; dark until `PUBLIC_TURNSTILE_SITE_KEY` is set), plus `Field`/`Form` primitives used by the contact form
-- **Utils** — `$lib/utils/image` (`imgix()` / `srcset()` responsive Prismic image helpers), `$lib/utils/vimeo` (`checkVimeoVideo()` server-side oEmbed existence check)
+- **Utils** — `$lib/utils/image` (`imgix()` / `srcset()` responsive Prismic image helpers), `$lib/utils/vimeo` (`checkVimeoVideo()` server-side oEmbed existence check), `$lib/utils/pageSwap` (this site: the layout's `onNavigate` cross-fades the content with a View Transition and holds the nav; it replaced `TransitionOverlay` in the layout, so mount neither `TransitionOverlay` nor `PreNavTransition` alongside it)
 - **Utils (from `@reddoorla/maintenance/client`)** — `whenPageReady()` (readiness floor/ceiling around eager-image settlement) and `prefersReducedMotion()` for load-aware splash/intro gating; the starter ships no splash, but the MSOT, espada, and reddoor-website layouts show the pattern
 - **Content** — `Seo` (the single head source the root layout renders), `RichTextHeading`, `RichTextBody` (drop-in `PrismicRichText` replacement that rank-compresses editor-authored heading levels into a gap-free `aria-level` outline without changing visuals)
 

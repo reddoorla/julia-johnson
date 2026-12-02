@@ -5,9 +5,11 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
 // the nav between pages, it should be in the layout and not transition every
 // time". What he saw was TransitionOverlay: a full-screen black sheet over every
 // client navigation, nav and footer included. A visitor would call any of these
-// a bug: the nav blacked out on a page change, a page change that does not
-// cross-fade, motion for someone who asked for none, and keyboard focus left
-// stranded after the phone menu takes them to a page.
+// a bug: the nav blacked out or replaced on a page change, motion for someone
+// who asked for none, and keyboard focus left stranded after the phone menu
+// takes them to a page. How the swap looks (a cross-fade, the menu held into
+// it) is a design choice, so it is pinned in the scaffold tier
+// (tests/interaction/page-swap-frames.spec.ts), not here.
 
 /** Records, from before the first paint, every view transition the page starts
  *  (and whether the phone menu was still open when it did), and every element
@@ -63,7 +65,7 @@ test.describe("the page swap", () => {
   test.skip(isPlaceholderRepo, "needs her pages");
 
   test(
-    "a page change cross-fades, keeps the same nav, and puts nothing over it",
+    "a page change keeps the same nav and puts nothing over it",
     { tag: "@smoke" },
     async ({ page }) => {
       // The shared config asks every test for reduced motion; this one is about
@@ -76,7 +78,6 @@ test.describe("the page swap", () => {
       await page.getByRole("navigation").getByRole("link", { name: "About" }).click();
       await expect(page).toHaveURL(/\/about$/);
       await expect(page.locator("nav[data-kept]")).toHaveCount(1);
-      expect(await swaps(page)).toHaveLength(1);
       expect(await covers(page)).toEqual([]);
     },
   );
@@ -97,7 +98,7 @@ test.describe("the page swap", () => {
   );
 
   test(
-    "on a phone the menu stays up into the swap, then closes, and focus starts at the top of the new page",
+    "on a phone a menu link closes the menu, and focus starts at the top of the new page",
     { tag: "@smoke" },
     async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -110,7 +111,6 @@ test.describe("the page swap", () => {
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/\/about$/);
       await expect(menu).toHaveCount(0);
-      expect(await swaps(page)).toEqual([{ menuOpen: true }]);
       expect(await covers(page)).toEqual([]);
       await expect
         .poll(() => page.evaluate(() => document.activeElement === document.body))
