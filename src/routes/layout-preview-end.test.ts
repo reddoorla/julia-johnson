@@ -8,6 +8,7 @@ import { goto } from "$app/navigation";
 vi.mock("$app/navigation", () => ({
   afterNavigate: vi.fn(),
   beforeNavigate: vi.fn(),
+  onNavigate: vi.fn(),
   goto: vi.fn(() => Promise.resolve()),
   refreshAll: vi.fn(() => Promise.resolve()),
 }));

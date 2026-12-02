@@ -83,10 +83,11 @@ source. It is the fastest way to recognise what a thing does.
 | [`darkDismiss.ts`](../src/lib/utils/darkDismiss.ts) | `darkDismiss` | 3 | Close an overlay on a click on its dark ground, and only when both the press and the release land on it. Mark the ground and any empty wrapper with `data-dismiss`; spread the returned handlers on the overlay |
 | [`image.ts`](../src/lib/utils/image.ts) | `DEFAULT_IMAGE_WIDTHS`, `isPrismicImageUrl`, `imgix`, `srcset` | 17 | Helpers for serving responsively-sized Prismic (imgix) images |
 | [`instantNavScroll.ts`](../src/lib/utils/instantNavScroll.ts) | `disableSmoothScroll`, `restoreSmoothScroll` | 5 |  |
+| [`pageSwap.ts`](../src/lib/utils/pageSwap.ts) | `crossFadePageSwap`, `letTapsThrough`, `browserSwapEnv` | 15 |  |
 | [`preNavIntercept.ts`](../src/lib/utils/preNavIntercept.ts) | `shouldIntercept` | 11 |  |
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
 | [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 3 | Stop the document scrolling behind an open overlay, and return the undo |
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-71 modules, 471 tests behind them.
+72 modules, 486 tests behind them.
