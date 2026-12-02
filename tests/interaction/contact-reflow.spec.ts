@@ -60,21 +60,25 @@ test("/contact: the send button's focus ring shows on the white panel", async ({
   await page.getByTestId("privacy-notice").getByRole("link").focus();
   await page.keyboard.press("Tab");
   await expect(button).toBeFocused();
-  const { ring, ground } = await button.evaluate((b) => ({
-    ring: getComputedStyle(b).outlineColor,
-    ground: getComputedStyle(b.closest("form")!.parentElement!).backgroundColor,
-  }));
-  const lum = (c: string) => {
-    const [r, g, b] = c
-      .match(/[\d.]+/g)!
-      .slice(0, 3)
-      .map(Number)
-      .map((v) => {
-        const s = v / 255;
-        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-      });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  };
-  const [hi, lo] = [lum(ring), lum(ground)].sort((a, b) => b - a);
-  expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(3);
+  // Polled: under a cold `vite dev` the utilities' stylesheet can arrive
+  // after hydration, and the first read then sees the base ring (white).
+  const ratio = () =>
+    button.evaluate((b) => {
+      const lum = (c: string) => {
+        const [r, g, bl] = c
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number)
+          .map((v) => {
+            const x = v / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      };
+      const ring = lum(getComputedStyle(b).outlineColor);
+      const ground = lum(getComputedStyle(b.closest("form")!.parentElement!).backgroundColor);
+      const [hi, lo] = [ring, ground].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    });
+  await expect.poll(ratio, { timeout: 5000 }).toBeGreaterThanOrEqual(3);
 });
