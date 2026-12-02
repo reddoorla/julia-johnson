@@ -27,25 +27,29 @@ const props = (form: unknown = null, ingestConfigured = true) =>
 afterEach(() => cleanup());
 
 describe("the contact page's submit button", () => {
-  it("is busy while sending, refuses a second send, and keeps focus", async () => {
+  it("sends once, is busy while sending, and stays enabled", async () => {
     // aria-busy so the state change reaches a screen reader instead of only
     // the accessible name silently mutating to "Sending…". The button stays
-    // focusable (aria-disabled, never disabled): disabling a focused button
-    // drops keyboard focus to <body>, and a failed send would leave it there.
+    // enabled (aria-disabled, never disabled): in a browser, disabling a
+    // focused button drops keyboard focus to <body>, and a failed send would
+    // leave it there. jsdom does not drop focus, so `:disabled` is the check
+    // here; real focus is a browser matter.
     const { container } = render(ContactPage, props());
     const button = container.querySelector('button[type="submit"]') as HTMLButtonElement;
     expect(button.getAttribute("aria-busy")).toBe("false");
     expect(button.matches(":disabled")).toBe(false);
-    button.focus();
-
+    // The first send must go through: a form that cancels every send would
+    // otherwise sit at "Sending…" for good.
+    const first = vi.fn();
     let settle!: Settle;
     await act(() => {
-      settle = enhanced.submit!({ cancel: () => {} }) as Settle;
+      settle = enhanced.submit!({ cancel: first }) as Settle;
     });
+    expect(first).not.toHaveBeenCalled();
+    expect(typeof settle).toBe("function");
     expect(button.getAttribute("aria-busy")).toBe("true");
     expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(button.matches(":disabled")).toBe(false);
-    expect(document.activeElement).toBe(button);
 
     // A second click while sending is cancelled, so the message is sent once.
     const cancel = vi.fn();
@@ -58,7 +62,29 @@ describe("the contact page's submit button", () => {
     await act(() => settle({ update: async () => {} }));
     expect(button.getAttribute("aria-busy")).toBe("false");
     expect(button.getAttribute("aria-disabled")).toBeNull();
-    expect(document.activeElement).toBe(button);
+  });
+
+  it("comes back even if settling throws", async () => {
+    const { container } = render(ContactPage, props());
+    const button = container.querySelector('button[type="submit"]') as HTMLButtonElement;
+    let settle!: Settle;
+    await act(() => {
+      settle = enhanced.submit!({ cancel: () => {} }) as Settle;
+    });
+    await act(() =>
+      settle({
+        update: async () => {
+          throw new Error("boom");
+        },
+      }).catch(() => {}),
+    );
+    expect(button.getAttribute("aria-busy")).toBe("false");
+    // And the next send is not refused as a duplicate.
+    const cancel = vi.fn();
+    await act(() => {
+      enhanced.submit!({ cancel });
+    });
+    expect(cancel).not.toHaveBeenCalled();
   });
 });
 
@@ -113,12 +139,20 @@ describe("the contact page before the ingest variables are set", () => {
     for (const c of controls) expect((c as HTMLInputElement).matches(":disabled")).toBe(false);
   });
 
-  it("shows a refused send at full strength, outside the dimmed fieldset", () => {
+  it("shows a refused send at full strength, by the button, outside the dimmed fieldset", () => {
     for (const configured of [true, false]) {
       const { getByRole } = render(ContactPage, props({ error: "Refused." }, configured));
       const alert = getByRole("alert");
       expect(alert.textContent?.trim()).toBe("Refused.");
       expect(alert.closest("fieldset")).toBeNull();
+      // By the button, after every field: focus stays on the button after a
+      // failed send, so the refusal must not sit above the fields, off a
+      // short phone's screen.
+      const fields = [...document.querySelectorAll("form input:not([type=hidden]), form textarea")];
+      const button = document.querySelector('button[type="submit"]')!;
+      for (const f of fields)
+        expect(f.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(alert.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       cleanup();
     }
   });

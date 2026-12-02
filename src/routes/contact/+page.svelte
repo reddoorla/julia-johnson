@@ -70,13 +70,6 @@
             instead.{/if}
         </p>
       {/if}
-      <!-- Outside the dimmed fieldset, so the refusal is never drawn at half
-           strength. -->
-      {#if form?.error}
-        <p role="alert" class="mb-6 border-l-4 border-red-700 pl-4 text-body text-red-800">
-          {form.error}
-        </p>
-      {/if}
       <form
         method="POST"
         use:enhance={({ cancel }) => {
@@ -88,8 +81,11 @@
           }
           submitting = true;
           return async ({ update }) => {
-            await update();
-            submitting = false;
+            try {
+              await update();
+            } finally {
+              submitting = false;
+            }
           };
         }}
       >
@@ -144,6 +140,15 @@
              here on a white panel, so the button draws its own in black. -->
         <div class="mt-4 space-y-4">
           <PrivacyNotice />
+          <!-- Next to the button, where focus stays after a failed send, so the
+               refusal is on screen (at the top of the panel it was scrolled
+               out of view on a short phone), and outside the dimmed fieldset
+               so it is never drawn at half strength. -->
+          {#if form?.error}
+            <p role="alert" class="border-l-4 border-red-700 pl-4 text-body text-red-800">
+              {form.error}
+            </p>
+          {/if}
           <button
             type="submit"
             disabled={!data.ingestConfigured}
