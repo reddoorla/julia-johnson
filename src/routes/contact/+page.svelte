@@ -43,14 +43,17 @@
     <p class="mt-4 text-body text-ink-muted">
       Or email <a
         href={`mailto:${data.contactEmail}`}
-        class="text-white underline underline-offset-4 [overflow-wrap:anywhere] hover:text-sandstone"
+        class="text-ink underline underline-offset-4 [overflow-wrap:anywhere] hover:text-link"
       >
         {data.contactEmail}
       </a>.
     </p>
   {/if}
 
-  <div class="mt-8 bg-white p-5 text-black md:p-8">
+  <!-- A white panel in both themes, so its controls are drawn light:
+       under Night's `color-scheme: dark` an autofilled field would take
+       white text on a pale blue (about 1.9:1, round 1). -->
+  <div class="mt-8 border border-line bg-white p-5 text-black [color-scheme:light] md:p-8">
     <!-- One-and-done: on success the form unmounts. -->
     {#if form?.success}
       <!-- tabindex=-1 so the effect above can move focus here; role=status

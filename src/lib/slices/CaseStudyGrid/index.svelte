@@ -36,7 +36,7 @@
     <!-- Tight title band: on Squarespace one line of intro sat in about 200px
          of empty green (defect 3). The green is retired (brand sheet); the band
          is the sheet's surface, one step off the black page. -->
-    <div class="bg-surface text-white">
+    <div class="bg-surface text-ink">
       <div class="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
         {#if slice.primary.eyebrow}
           <h2 class="font-heading text-title-sm sm:text-title">{slice.primary.eyebrow}</h2>

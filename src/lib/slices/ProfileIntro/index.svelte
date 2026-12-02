@@ -60,12 +60,12 @@
     {/if}
 
     {#if sections.length}
-      <div class="border-b border-white/30">
+      <div class="border-b border-ink/30">
         {#each sections as section, i (i)}
           {@const isOpen = open.has(i)}
           {@const panelId = `${uid}-panel-${i}`}
           {@const triggerId = `${uid}-trigger-${i}`}
-          <div class="border-t border-white/30">
+          <div class="border-t border-ink/30">
             <!-- The sheet's label step, in the text family: the global h2 rule
                  would set these tracked capitals in the serif, far under the
                  serif's 24px floor. -->
@@ -164,7 +164,7 @@
      drops to the muted ink. */
   .profile-panel :global(p + ul) {
     padding-left: 1rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-white) 30%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 30%, transparent);
     color: var(--color-ink-muted);
   }
   .profile-panel :global(ul + p) {

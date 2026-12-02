@@ -28,14 +28,16 @@ import { describe, it, expect } from "vitest";
 const AA_NORMAL_TEXT = 4.5;
 
 /** Tokens the template renders as text on a LIGHT ground. */
-const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "accent"] as const;
+// `ground` is text on an `ink` fill (VideoGrid's "show more" on hover): on
+// Night that is black on white.
+const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "accent", "ground"] as const;
 /** The light grounds those land on. */
 const LIGHT_GROUNDS = ["background", "white"] as const;
 
 /** Tokens the template renders as text on a DARK ground. */
-const DARK_GROUND_TEXT = ["white", "ink-muted", "sandstone"] as const;
+const DARK_GROUND_TEXT = ["white", "ink-muted", "sandstone", "ink", "link"] as const;
 /** The dark grounds those land on. */
-const DARK_GROUNDS = ["primary", "dark", "black", "surface"] as const;
+const DARK_GROUNDS = ["primary", "dark", "black", "surface", "ground"] as const;
 
 /**
  * `bg-light` is deliberately NOT in LIGHT_GROUNDS. It is a ground the template
@@ -216,5 +218,52 @@ describe("theme contrast", () => {
     // Guard the guard: if this found nothing at all, the scan is broken.
     expect(found.size).toBeGreaterThan(0);
     expect(KNOWN_UNCOMPOSED_GROUND).toBe("light");
+  });
+});
+
+/**
+ * Day. The @theme values above are Night's. `[data-theme="day"]` in app.css
+ * swaps the moving roles; these are the pairs a Day page composes: text on
+ * the page ground and on a raised surface, and `ground` as text on an `ink`
+ * fill. And `[data-theme="night"]`, the pin the footer and the photo viewer
+ * carry, must say exactly what @theme says, or a pinned area drifts from the
+ * page it is meant to match.
+ */
+function themeBlock(name: string): Record<string, string> {
+  const block = css.match(new RegExp(`\\[data-theme="${name}"\\]\\s*\\{([^}]*)\\}`));
+  if (!block) throw new Error(`app.css has no [data-theme="${name}"] block`);
+  return Object.fromEntries(
+    [...block[1].matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]),
+  );
+}
+
+describe("Day's contrast", () => {
+  const day = themeBlock("day");
+  const dayToken = (token: string) => toRgb(day[token] ?? colors[token], token);
+
+  it.each(
+    ["ink", "ink-muted", "link"].flatMap((text) =>
+      ["ground", "surface"].map((ground) => ({ text, ground })),
+    ),
+  )("text-$text on bg-$ground meets AA in Day", ({ text, ground }) => {
+    const ratio = contrast(dayToken(text), dayToken(ground));
+    expect(ratio, `Day ${text} on ${ground} is ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+      AA_NORMAL_TEXT,
+    );
+  });
+
+  it("text-ground on bg-ink meets AA in Day", () => {
+    expect(contrast(dayToken("ground"), dayToken("ink"))).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  });
+
+  it("moves the page: Day's ground and ink differ from Night's", () => {
+    for (const token of ["ground", "ink", "link", "surface", "ink-muted"])
+      expect(day[token], token).not.toBe(colors[token]);
+  });
+
+  it("pins Night with exactly @theme's values", () => {
+    const night = themeBlock("night");
+    expect(Object.keys(night).sort()).toEqual(Object.keys(day).sort());
+    for (const [token, value] of Object.entries(night)) expect(value, token).toBe(colors[token]);
   });
 });

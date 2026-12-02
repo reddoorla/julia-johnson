@@ -7,6 +7,7 @@ This starter maps to **OWASP ASVS Level 2** as a baseline and treats the OWASP T
 ### Headers
 
 - **Content-Security-Policy** — strict allowlist per directive ([sveltekit.config.js](../sveltekit.config.js)). `default-src 'self'`, `script-src` whitelisted to Prismic + Vimeo, `frame-ancestors 'self'` (clickjacking), `form-action 'self'`, `base-uri 'self'`. Violations POST to `/api/csp-report`.
+- **One inline script, by hash.** `script-src` has no `'unsafe-inline'`. The theme script in `src/app.html` (`<script id="theme-init">`, which puts a stored Day on `<html>` before first paint) is allowed by its sha256, which `sveltekit.config.js` computes from `app.html` at build time; nothing is transcribed. Any other inline script needs the same treatment or a nonce.
 - **HSTS** — `max-age=63072000; includeSubDomains; preload` ([netlify.toml](../netlify.toml)).
 - **X-Frame-Options** `SAMEORIGIN`, **X-Content-Type-Options** `nosniff`, **Referrer-Policy** `strict-origin-when-cross-origin`, **Permissions-Policy** disabling camera/microphone/geolocation/FLoC, **Cross-Origin-Opener-Policy** `same-origin`.
 - Headers are set both at the edge ([netlify.toml](../netlify.toml)) and in [hooks.server.ts](../src/hooks.server.ts) so they travel with the app, not the host.
