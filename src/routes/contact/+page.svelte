@@ -27,7 +27,7 @@
   The starter's contact form (reddoorla/reddoor-starter src/routes/contact),
   restored for the design pass's ask 7 ("build a contact form instead of just
   email"). It forwards to the central dashboard ingest with createIngestAction:
-  honeypot, a 2s fill-timing screen, and Cloudflare Turnstile once
+  honeypot, a fill-timing screen (the package's MIN_FILL_MS), and Cloudflare Turnstile once
   PUBLIC_TURNSTILE_SITE_KEY is set. FORMS_INGEST_URL and FORMS_INGEST_TOKEN
   must be in the deployed site's env; until both are, `ingestConfigured` is
   false and the form is shown disabled under a note.
@@ -42,7 +42,7 @@
     <p class="mt-4 text-body text-ink-muted">
       Or email <a
         href={`mailto:${data.contactEmail}`}
-        class="text-white underline underline-offset-4 hover:text-sandstone"
+        class="text-white underline underline-offset-4 [overflow-wrap:anywhere] hover:text-sandstone"
       >
         {data.contactEmail}
       </a>.
@@ -61,20 +61,31 @@
       {#if !data.ingestConfigured}
         <!-- Positive evidence or nothing: the form cannot be shown as working
              while the ingest variables are unset (CLAUDE.md, "A pass needs
-             positive evidence"). -->
-        <p
-          role="status"
-          class="mb-6 border-l-4 border-coat pl-4 text-body"
-          data-testid="form-unavailable"
-        >
+             positive evidence"). Present from load, so not a live region. -->
+        <p class="mb-6 border-l-4 border-coat pl-4 text-body" data-testid="form-unavailable">
           This form isn't taking messages yet. {#if data.contactEmail}Please email
-            <a href={`mailto:${data.contactEmail}`} class="underline">{data.contactEmail}</a>
+            <a href={`mailto:${data.contactEmail}`} class="underline [overflow-wrap:anywhere]">
+              {data.contactEmail}
+            </a>
             instead.{/if}
+        </p>
+      {/if}
+      <!-- Outside the dimmed fieldset, so the refusal is never drawn at half
+           strength. -->
+      {#if form?.error}
+        <p role="alert" class="mb-6 border-l-4 border-red-700 pl-4 text-body text-red-800">
+          {form.error}
         </p>
       {/if}
       <form
         method="POST"
-        use:enhance={() => {
+        use:enhance={({ cancel }) => {
+          // The button stays enabled while sending (a disabled button drops
+          // keyboard focus to <body>), so a second submit is refused here.
+          if (submitting) {
+            cancel();
+            return;
+          }
           submitting = true;
           return async ({ update }) => {
             await update();
@@ -82,14 +93,11 @@
           };
         }}
       >
-        <!-- Dimmed while it cannot send: a disabled form should look it. -->
-        <fieldset disabled={!data.ingestConfigured} class="space-y-4 disabled:opacity-50">
+        <!-- Dimmed while it cannot send: a disabled form should look it.
+             min-w-0: a fieldset's min-inline-size is min-content, so at a
+             large browser font its inputs would push it past the panel. -->
+        <fieldset disabled={!data.ingestConfigured} class="min-w-0 space-y-4 disabled:opacity-50">
           <legend class="sr-only">Send a message</legend>
-          {#if form?.error}
-            <p role="alert" class="border-l-4 border-red-700 pl-4 text-body text-red-800">
-              {form.error}
-            </p>
-          {/if}
 
           <!-- Anti-bot: per-request timing token + a hidden honeypot. -->
           <input type="hidden" name="ts" value={data.formTs} />
@@ -129,15 +137,19 @@
 
         <!-- Outside the dimmed fieldset: the notice's link stays at full
              contrast, and the button is disabled on its own while the form
-             cannot send. The sending state keeps label and ground at full
-             strength and says so (aria-busy, a wait cursor). -->
+             cannot send. While sending it stays focusable (aria-disabled, not
+             disabled, so focus is not dropped to <body> if the send fails),
+             keeps label and ground at full strength and says so (aria-busy, a
+             wait cursor). The site's focus ring takes the text colour, white
+             here on a white panel, so the button draws its own in black. -->
         <div class="mt-4 space-y-4">
           <PrivacyNotice />
           <button
             type="submit"
-            disabled={submitting || !data.ingestConfigured}
+            disabled={!data.ingestConfigured}
+            aria-disabled={submitting ? "true" : undefined}
             aria-busy={submitting}
-            class="bump bg-black px-5 py-3 font-body text-ui text-white aria-busy:cursor-wait {data.ingestConfigured
+            class="bump bg-black px-5 py-3 font-body text-ui text-white focus-visible:outline-black aria-busy:cursor-wait {data.ingestConfigured
               ? ''
               : 'opacity-50'}"
           >

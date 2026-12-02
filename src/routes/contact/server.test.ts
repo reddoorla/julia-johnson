@@ -16,6 +16,9 @@ describe("/contact load", () => {
     expect((load as () => { ingestConfigured: boolean })().ingestConfigured).toBe(false);
     env.FORMS_INGEST_URL = "https://example.com/api/forms/julia-johnson";
     expect((load as () => { ingestConfigured: boolean })().ingestConfigured).toBe(false);
+    env.FORMS_INGEST_URL = "";
+    env.FORMS_INGEST_TOKEN = "t";
+    expect((load as () => { ingestConfigured: boolean })().ingestConfigured).toBe(false);
   });
 
   it("reports it configured when both are set", () => {
