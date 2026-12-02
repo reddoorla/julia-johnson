@@ -533,3 +533,35 @@ main > section.hero-band:first-child {
     filter: blur(0.5px);
   }
 }
+
+/* The page swap (src/lib/utils/pageSwap.ts): on a client navigation the
+   browser snapshots the page and the root cross-fades. The nav is named, so it
+   is snapshotted apart from the root and never fades. The footer is not: it
+   moves between pages, and held apart it cut in and out at its edges in one
+   frame, so it fades with the content. A swap that starts over the phone menu
+   (`html[data-swap="whole"]`) fades the whole screen, nav included, because
+   the menu covers the nav and a held nav snapped on over it. Under reduced
+   motion no view transition starts at all (the swap is instant), so nothing
+   here needs a reduced-motion opt-out. */
+[data-swap-keep="nav"] {
+  view-transition-name: site-nav;
+}
+
+html[data-swap="whole"] [data-swap-keep] {
+  view-transition-name: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-group(site-nav),
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
+::view-transition-old(site-nav) {
+  display: none;
+}
