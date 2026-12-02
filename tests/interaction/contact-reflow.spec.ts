@@ -57,7 +57,7 @@ test("/contact: the send button's focus ring shows on the white panel", async ({
   const button = page.getByRole("button", { name: "Send message" });
   // The ring only matters where the button can take focus (keys set).
   test.skip(await button.isDisabled(), "the form is not configured here; the button cannot focus");
-  await page.getByTestId("privacy-notice").getByRole("link").focus();
+  await page.getByLabel("Message").focus();
   await page.keyboard.press("Tab");
   await expect(button).toBeFocused();
   // Polled: under a cold `vite dev` the utilities' stylesheet can arrive
