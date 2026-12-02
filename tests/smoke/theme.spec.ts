@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import pkg from "../../package.json" with { type: "json" };
 import { axe } from "../interaction/axe";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
 
 // Night and Day (the operator, 2026-12-02: "can you add a light dark toggle?").
 // Night is the default; Day is a visitor's choice, remembered, and painted
@@ -208,6 +208,7 @@ test.describe("the theme toggle", () => {
     await audit("/privacy, a footer link hovered");
 
     await page.setViewportSize({ width: 390, height: 844 });
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     await page.getByRole("button", { name: "Open menu" }).click();

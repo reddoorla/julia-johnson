@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
 
 // The page swap (src/lib/utils/pageSwap.ts). The operator, 2026-12-02: "carry
 // the nav between pages, it should be in the layout and not transition every
@@ -57,6 +57,7 @@ const covers = (page: Page) =>
   page.evaluate(() => (window as unknown as { __covers: string[] }).__covers);
 
 async function home(page: Page) {
+  await asReturningVisitor(page);
   await page.goto("/");
   await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
 }
