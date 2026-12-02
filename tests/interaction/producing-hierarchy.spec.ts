@@ -1,0 +1,101 @@
+import { expect, test, type Page } from "@playwright/test";
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+
+// The UX pass (d, 3 of 3): the Producing grid opens on a full-width lead card,
+// her "Name - Role" titles set as the sheet's heading step over a muted label,
+// the case-study title on the sheet's title step from sm (560), and the home
+// reel centred on a phone. Computed sizes and geometry, so scaffold tier.
+
+async function ready(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const px = (s: string) => Number.parseFloat(s);
+
+test("/producing at 1280: the first card leads at full width, the rest in pairs", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page, "/producing");
+  const m = await page.evaluate(() => {
+    const ul = document.querySelector("main ul:has(> li a[href^='/producing/'])")!;
+    const lis = [...ul.querySelectorAll(":scope > li")];
+    const name = (li: Element) => getComputedStyle(li.querySelector("h3 > span")!).fontSize;
+    const role = (li: Element) => {
+      const spans = li.querySelectorAll("h3 > span");
+      return spans.length > 2 ? getComputedStyle(spans[2]).fontSize : null;
+    };
+    return {
+      ul: ul.getBoundingClientRect().width,
+      widths: lis.map((li) => li.getBoundingClientRect().width),
+      leadName: name(lis[0]),
+      cardName: name(lis[1]),
+      cardRole: role(lis[1]),
+      count: lis.length,
+    };
+  });
+  expect(m.count).toBeGreaterThan(2);
+  expect(m.widths[0]).toBeCloseTo(m.ul, 0);
+  for (const w of m.widths.slice(1)) expect(w).toBeLessThan(m.ul * 0.6);
+  expect(px(m.leadName)).toBe(44);
+  expect(px(m.cardName)).toBe(34);
+  expect(px(m.cardRole!)).toBe(13);
+});
+
+test("/producing at 390: one column, card names at 28px", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, "/producing");
+  const sizes = await page.evaluate(() =>
+    [...document.querySelectorAll("main li h3 > span:first-child")].map(
+      (s) => getComputedStyle(s).fontSize,
+    ),
+  );
+  expect(px(sizes[0])).toBe(34);
+  expect(px(sizes[1])).toBe(28);
+});
+
+for (const [width, size] of [
+  [390, 34],
+  [600, 44],
+  [1280, 44],
+] as const) {
+  test(`a case study at ${width}: its name is ${size}px and the way back is there`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width, height: 900 });
+    await ready(page, "/producing");
+    const href = await page.locator("main li a[href^='/producing/']").first().getAttribute("href");
+    await ready(page, href!);
+    const name = page.locator("main h1 > span").first();
+    expect(px(await name.evaluate((el) => getComputedStyle(el).fontSize))).toBe(size);
+    await expect(page.getByTestId("case-back")).toBeVisible();
+  });
+}
+
+test("/ at 390×844: the reel sits in the middle of the space between nav and footer", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page, "/");
+  await expect(page.locator("main video")).toBeVisible();
+  const m = await page.evaluate(() => {
+    const frame =
+      document.querySelector("main video")!.closest("div.bg-white") ??
+      document.querySelector("main video")!;
+    const r = frame.getBoundingClientRect();
+    const main = document.querySelector("main")!;
+    const top = px(getComputedStyle(main).paddingTop) + main.getBoundingClientRect().top + scrollY;
+    const bottom = document.querySelector("footer")!.getBoundingClientRect().top + scrollY;
+    function px(s: string) {
+      return Number.parseFloat(s);
+    }
+    return { mid: r.top + scrollY + r.height / 2, space: (top + bottom) / 2 };
+  });
+  expect(Math.abs(m.mid - m.space)).toBeLessThan(8);
+});

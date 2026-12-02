@@ -3,6 +3,7 @@
   import { PrismicImage, SliceZone } from "@prismicio/svelte";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
+  import CaseTitle from "$lib/components/CaseTitle.svelte";
   import { components } from "$lib/slices";
 
   let { data } = $props();
@@ -23,9 +24,20 @@
       class="block aspect-[4/3] w-full object-cover md:aspect-[21/9] md:max-h-[72svh]"
     />
   {/if}
-  <div class="mx-auto max-w-7xl px-5 pt-10 md:px-8 md:pt-16">
-    <h1 class="max-w-[22ch] font-heading text-[2.125rem] leading-[1.05] md:text-[2.75rem]">
-      {data.title}
+  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+    <!-- A way back: the story had Previous and Next but nothing to the list. -->
+    <a
+      href="/producing"
+      class="inline-flex items-center gap-2 text-label text-ink-muted uppercase hover:text-white"
+      data-testid="case-back"
+    >
+      <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
+    </a>
+    <h1 class="mt-6">
+      <CaseTitle
+        title={data.title}
+        nameClass="max-w-[22ch] font-heading text-title-sm sm:text-title"
+      />
     </h1>
   </div>
 </header>
@@ -42,11 +54,14 @@
             class="group flex flex-col gap-2"
             data-testid="case-prev"
           >
-            <span class="flex items-center gap-2 text-xs tracking-widest text-ink-muted uppercase">
+            <span class="flex items-center gap-2 text-label text-ink-muted uppercase">
               <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Previous
             </span>
-            <span class="font-heading text-xl leading-tight group-hover:underline md:text-2xl">
-              {data.prev.title}
+            <span>
+              <CaseTitle
+                title={data.prev.title}
+                nameClass="font-heading text-subheading group-hover:underline"
+              />
             </span>
           </a>
         {/if}
@@ -59,15 +74,27 @@
             class="group flex flex-col items-end gap-2"
             data-testid="case-next"
           >
-            <span class="flex items-center gap-2 text-xs tracking-widest text-ink-muted uppercase">
+            <span class="flex items-center gap-2 text-label text-ink-muted uppercase">
               Next <ArrowRight size={14} class="stroke-coat" aria-hidden="true" />
             </span>
-            <span class="font-heading text-xl leading-tight group-hover:underline md:text-2xl">
-              {data.next.title}
+            <span>
+              <CaseTitle
+                title={data.next.title}
+                nameClass="font-heading text-subheading group-hover:underline"
+              />
             </span>
           </a>
         {/if}
       </li>
     </ul>
+    <p class="mx-auto max-w-7xl px-5 pb-10 text-center md:px-8 md:pb-14">
+      <a
+        href="/producing"
+        class="text-label text-ink-muted uppercase underline underline-offset-4 hover:text-white"
+        data-testid="case-all"
+      >
+        All case studies
+      </a>
+    </p>
   </nav>
 {/if}

@@ -102,6 +102,21 @@ test.describe("with her content", () => {
     await expect(more.getByRole("link", { name: /previous/i })).toHaveAttribute("href", firstHref!);
   });
 
+  test("a case study links back to Producing", { tag: "@smoke" }, async ({ page }) => {
+    await page.goto("/producing");
+    const first = page.getByRole("main").getByRole("listitem").getByRole("link").first();
+    await first.click();
+    await expect(page).toHaveURL(/^.*\/producing\/[\w-]+$/);
+    const back = page.getByRole("main").getByRole("link", { name: "Producing", exact: true });
+    await expect(back).toHaveAttribute("href", "/producing");
+    const all = page
+      .getByRole("navigation", { name: "More case studies" })
+      .getByRole("link", { name: "All case studies" });
+    await expect(all).toHaveAttribute("href", "/producing");
+    await back.click();
+    await expect(page).toHaveURL("/producing");
+  });
+
   test("the mobile menu passes axe when open", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
