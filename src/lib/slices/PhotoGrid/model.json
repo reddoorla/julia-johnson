@@ -30,7 +30,7 @@
         "aspect": {
           "type": "Select",
           "config": {
-            "label": "Crop",
+            "label": "Crop (original keeps each photo's shape, in rows)",
             "options": ["original", "portrait", "landscape", "square"],
             "default_value": "original"
           }
@@ -54,6 +54,14 @@
                 "config": {
                   "label": "Caption",
                   "placeholder": ""
+                }
+              },
+              "size": {
+                "type": "Select",
+                "config": {
+                  "label": "Size (auto: the first photo opens large)",
+                  "options": ["auto", "feature", "standard"],
+                  "default_value": "auto"
                 }
               }
             }

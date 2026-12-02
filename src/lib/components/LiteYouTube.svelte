@@ -10,6 +10,7 @@
     id,
     title,
     poster,
+    ratio,
   }: {
     /** The 11-character YouTube id. */
     id: string;
@@ -17,6 +18,8 @@
     title: string;
     /** A poster URL. Defaults to YouTube's own thumbnail. */
     poster?: string | null;
+    /** Width over height; 16:9 unless given (a Short is 9:16). */
+    ratio?: number;
   } = $props();
 
   let playing = $state(false);
@@ -26,7 +29,7 @@
   const thumb = $derived(poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`);
 </script>
 
-<div class="relative aspect-video w-full bg-black">
+<div class="relative w-full bg-black {ratio ? '' : 'aspect-video'}" style:aspect-ratio={ratio}>
   {#if playing}
     <iframe
       bind:this={iframeEl}

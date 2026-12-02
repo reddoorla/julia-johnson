@@ -45,7 +45,7 @@
                 "config": {
                   "label": "Video file",
                   "allowTargetBlank": true,
-                  "placeholder": "Upload to the Media Library, or paste the file's web address (https://…/video.mp4)"
+                  "placeholder": "Upload to the Media Library, or paste the file's web address (https://\u2026/video.mp4)"
                 }
               },
               "embed": {
@@ -68,6 +68,14 @@
                   "label": "Captions (.vtt file)",
                   "select": "media",
                   "allowTargetBlank": false
+                }
+              },
+              "shape": {
+                "type": "Select",
+                "config": {
+                  "label": "Shape (auto: the poster's shape, else 16:9)",
+                  "options": ["auto", "16:9", "9:16", "4:5", "1:1"],
+                  "default_value": "auto"
                 }
               }
             }

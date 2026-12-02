@@ -1,13 +1,34 @@
 <script lang="ts">
-  import { SliceZone } from "@prismicio/svelte";
+  import { isFilled } from "@prismicio/client";
+  import { PrismicImage, SliceZone } from "@prismicio/svelte";
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import { components } from "$lib/slices";
 
   let { data } = $props();
+  const thumbnail = $derived(data.page.data.thumbnail);
 </script>
 
-<h1 class="sr-only">{data.title}</h1>
+<!-- The story opens on its picture and its name: the Producing grid's
+     thumbnail runs edge to edge, and the title is visible (it was a
+     visually hidden <h1>; the page opened on a slice). -->
+<header class="mx-auto w-full max-w-[120rem]">
+  {#if isFilled.image(thumbnail)}
+    <PrismicImage
+      field={thumbnail}
+      widths={[640, 960, 1280, 1920, 2560]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="block aspect-[4/3] w-full object-cover md:aspect-[21/9] md:max-h-[72svh]"
+    />
+  {/if}
+  <div class="mx-auto max-w-7xl px-5 pt-10 md:px-8 md:pt-16">
+    <h1 class="max-w-[22ch] font-heading text-[2.125rem] leading-[1.05] md:text-[2.75rem]">
+      {data.title}
+    </h1>
+  </div>
+</header>
 <SliceZone slices={data.page.data.slices} {components} />
 
 {#if data.prev || data.next}
