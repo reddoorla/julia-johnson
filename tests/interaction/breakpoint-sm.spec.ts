@@ -22,3 +22,22 @@ for (const [width, columns] of [
     expect(lefts).toBe(columns);
   });
 }
+
+// The footer's side inset steps with the page's at md, so the nav's
+// wordmark, the page's content and the footer's mark share one left edge.
+// With `sm:` at 560 the footer's `sm:px-8` put it 12px in from everything
+// else from 560 to 767 (and, before, from 640).
+for (const width of [600, 700, 1280]) {
+  test(`/producing at ${width}: nav, content and footer share a left edge`, async ({ page }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/producing");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const lefts = await page.evaluate(() =>
+      ["nav a", "main ul > li", "footer a"].map((s) =>
+        Math.round(document.querySelector(s)!.getBoundingClientRect().left),
+      ),
+    );
+    expect(new Set(lefts).size, JSON.stringify(lefts)).toBe(1);
+  });
+}

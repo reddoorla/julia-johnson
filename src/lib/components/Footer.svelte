@@ -99,7 +99,7 @@
 <!-- Her black, like the page: the green is retired (brand sheet). A hairline
      in the sheet's line colour, decoration only, marks where the page ends. -->
 <footer class="mt-auto w-full border-t border-line bg-black text-white">
-  <div class="mx-auto w-full max-w-7xl px-5 py-5 sm:px-8">
+  <div class="mx-auto w-full max-w-7xl px-5 py-5 md:px-8">
     {#if columns?.length}
       <div class="flex flex-col sm:flex-row justify-between gap-8">
         {#each columns as col, colIndex (colIndex)}
