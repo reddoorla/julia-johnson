@@ -70,12 +70,16 @@
     maxPerRow: 3,
     targets: [5],
     maxSum: 5.4,
+    // A wall's rows are all 16:9: pairing from the start keeps band, pair,
+    // band at 390, rather than two bands back to back.
+    pairFrom: "start",
     phonePair: (t) => t.ratio >= 1.2,
   };
   // Two videos share a row rather than stack as two bands. A band that would
-  // leave the story's last landscape alone (a band, a pair, then one: four
-  // landscapes) gives way, and the four run as two pairs. A lone portrait
-  // keeps its row, where it stands at the cap (WWE 2K).
+  // leave the story's last landscape alone, or squeeze it into a short row of
+  // three (a band, a pair, then one: four landscapes), gives way when the
+  // story then packs within maxSum: the four run as two pairs. A lone
+  // portrait keeps its row, where it stands at the cap (WWE 2K).
   const marked = $derived(
     tiles.map((t, i) => ({ ...t, feature: i === 0 && t.ratio > 1 && tiles.length !== 2 })),
   );
@@ -90,11 +94,14 @@
   const shownRows = $derived.by(() => {
     if (wall) return packRows(shown, grid);
     const banded = packRows(shown, story);
-    if (!banded[0]?.feature || !leavesOneAlone(banded)) return banded;
-    return packRows(
+    const strained = (rows: Row<Tile>[]) =>
+      leavesOneAlone(rows) || rows.some((r) => r.sum > story.maxSum);
+    if (!banded[0]?.feature || !strained(banded)) return banded;
+    const unbanded = packRows(
       shown.map((t) => ({ ...t, feature: false })),
       story,
     );
+    return strained(unbanded) ? banded : unbanded;
   });
   const restRows = $derived(packRows(rest, grid));
 </script>

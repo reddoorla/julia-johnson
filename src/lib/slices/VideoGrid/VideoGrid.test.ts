@@ -168,6 +168,6 @@ describe("VideoGrid slice", () => {
       const row = item.parentElement!.parentElement!;
       rows.set(row, (rows.get(row) ?? 0) + 1);
     }
-    expect([...rows.values()].at(-1)).toBeGreaterThan(1);
+    expect([...rows.values()]).toEqual([2, 2]);
   });
 });

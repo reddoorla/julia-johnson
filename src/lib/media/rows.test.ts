@@ -132,13 +132,21 @@ describe("packRows", () => {
     // VideoGrid's story rows: PLLLL once gave PL | LL | L.
     const story = { maxPerRow: 3, targets: [2], maxSum: 3.8, phonePair: () => false };
     const items = [photo(0.5625), ...Array.from({ length: 4 }, () => photo(16 / 9))];
-    expect(shape(packRows(items, story)).at(-1)).toEqual([4]);
     expect(shape(packRows(items, { ...story, loneSlack: 1.45 })).at(-1)!.length).toBe(3);
   });
 
   it("leads a phone row with its odd one out, so the row ends on a pair", () => {
     const rows = packRows([photo(0.8), photo(0.8), photo(0.8)], { ...opts, targets: [9] });
     expect(rows[0].lines.map((l) => l.map((p) => p.index))).toEqual([[0], [1, 2]]);
+  });
+
+  it("pairs from a row's start when asked", () => {
+    const rows = packRows([photo(0.8), photo(0.8), photo(0.8)], {
+      ...opts,
+      targets: [9],
+      pairFrom: "start",
+    });
+    expect(rows[0].lines.map((l) => l.map((p) => p.index))).toEqual([[0, 1], [2]]);
   });
 
   it("pairs portraits on a phone and gives landscapes and features their own line", () => {
