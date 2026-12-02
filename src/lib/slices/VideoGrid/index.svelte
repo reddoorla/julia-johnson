@@ -46,8 +46,8 @@
   );
 
   // A story's videos get weight: a landscape opener is a band of its own (when
-  // there are three or more, unless it would leave the last landscape alone:
-  // below), and the rest run in rows at their own shapes (portraits side by side, never
+  // there are three or more, unless it would leave the last landscape alone or
+  // need the slack fold: below), and the rest run in rows at their own shapes (portraits side by side, never
   // taller than the screen). On a phone each video takes the full width.
   //
   // A wall (ADIDAB's 28) shows its opener and two rows of three, and folds
@@ -70,7 +70,7 @@
     maxPerRow: 3,
     targets: [5],
     maxSum: 5.4,
-    // A wall's rows are all 16:9: pairing from the start keeps band, pair,
+    // ADIDAB's wall is all 16:9: pairing from the start keeps band, pair,
     // band at 390, rather than two bands back to back.
     pairFrom: "start",
     phonePair: (t) => t.ratio >= 1.2,

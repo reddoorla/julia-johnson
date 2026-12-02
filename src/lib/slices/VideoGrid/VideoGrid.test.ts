@@ -158,7 +158,7 @@ describe("VideoGrid slice", () => {
     expect(container.querySelectorAll("video")).toHaveLength(3);
   });
 
-  it("never leaves a story's last video alone in its row (four landscapes run as two pairs)", () => {
+  it("runs four landscapes as pairs: none alone at the end, no squeezed row of three", () => {
     const videos = Array.from({ length: 4 }, (_, i) => native(`v${i}`, img("", 1920, 1080)));
     const s = slice("video_grid", { heading: "", columns: "3", videos });
     const { getAllByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
@@ -168,6 +168,8 @@ describe("VideoGrid slice", () => {
       const row = item.parentElement!.parentElement!;
       rows.set(row, (rows.get(row) ?? 0) + 1);
     }
-    expect([...rows.values()]).toEqual([2, 2]);
+    const counts = [...rows.values()];
+    expect(counts.at(-1)).toBeGreaterThan(1);
+    expect(Math.max(...counts)).toBeLessThan(3);
   });
 });

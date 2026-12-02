@@ -42,8 +42,8 @@ export interface PackOptions<T> {
   /** A row never grows past this sum: past it, its items get too short. */
   maxSum: number;
   /**
-   * How far past maxSum a lone landscape may fold into the row before, rather
-   * than be left alone (a factor; 1.25 unless given).
+   * A lone landscape may fold into the row before, rather than be left alone,
+   * while that row stays within loneSlack × maxSum (1.25 unless given).
    */
   loneSlack?: number;
   /**
@@ -124,7 +124,8 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   // Phones: two neighbours that may pair share a line; anything else, and
   // every feature, takes a line of its own.
   // Pairing runs from the row's end by default, so an odd one out leads its
-  // row and a gallery ends on a pair, not on one tall photo.
+  // row and a gallery ends on a pair, not on one tall photo. With
+  // pairFrom "start" an odd one out ends its row instead (the video wall).
   const fromEnd = (o.pairFrom ?? "end") === "end";
   for (const row of rows) {
     const list = fromEnd ? [...row.items].reverse() : row.items;
