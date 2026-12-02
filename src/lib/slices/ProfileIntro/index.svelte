@@ -34,9 +34,10 @@
     <!-- Full width at 390: on Squarespace this photo shrank to a 216px
          postage stamp in dark gutters (defect 1). One column until lg (the UX
          pass): from 768 to 1023 a half-width column was 321 to 448px wide,
-         which held her titles to 43 to 60px. The photo is landscape, so full
-         width there is 704 to 959px by about two thirds of that. -->
-    <div class="lg:sticky lg:top-28 lg:self-start">
+         which held her titles to 43 to 60px. The photo is landscape; capped at
+         36rem (576 by 384px) there, so on a 1023×700 tablet her first title
+         still ends on the first screen. -->
+    <div class="max-w-xl lg:sticky lg:top-28 lg:max-w-none lg:self-start">
       <PrismicImage
         field={slice.primary.photo}
         widths={[480, 800, 1200, 1600]}
