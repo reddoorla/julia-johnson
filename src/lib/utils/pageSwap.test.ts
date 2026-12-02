@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { crossFadePageSwap, type SwapNavigation, type SwapTransition } from "./pageSwap";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  crossFadePageSwap,
+  letTapsThrough,
+  type SwapNavigation,
+  type SwapTransition,
+} from "./pageSwap";
 
 function deferred() {
   let resolve!: () => void;
@@ -135,5 +140,109 @@ describe("crossFadePageSwap", () => {
     const root = document.createElement("html");
     void crossFadePageSwap(nav(), { startViewTransition: start, reducedMotion: false, root });
     expect(root.hasAttribute("data-swap")).toBe(false);
+  });
+
+  it("catches the transition's own promises when they reject apart from the update", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      // skipTransition() before the snapshots rejects `ready` with an AbortError
+      // while the update itself goes on fine.
+      const aborted = () => Promise.reject(new DOMException("skipped", "AbortError"));
+      const start = vi.fn((update: () => Promise<void>): SwapTransition => ({
+        ready: aborted(),
+        updateCallbackDone: Promise.resolve().then(update),
+        finished: aborted(),
+        skipTransition: vi.fn(),
+      }));
+      void crossFadePageSwap(nav(), { startViewTransition: start, reducedMotion: false });
+      await new Promise((r) => setTimeout(r, 10));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+});
+
+describe("letTapsThrough", () => {
+  /** A page with a held nav (one link) over 0–100 × 0–50, and a running swap. */
+  function setUp() {
+    document.body.innerHTML =
+      '<nav data-swap-keep="nav"><a href="/contact">Contact</a></nav><main><a href="/x">X</a></main>';
+    const nav = document.querySelector("nav")!;
+    const link = nav.querySelector("a")!;
+    nav.getBoundingClientRect = () => ({ left: 0, right: 100, top: 0, bottom: 50 }) as DOMRect;
+    // While the swap runs the browser hit-tests the screen as <html>; once
+    // skipped, the point resolves to what is under it.
+    document.elementFromPoint = (x: number, y: number) =>
+      x <= 100 && y <= 50 ? link : document.querySelector("main a");
+    const clicked = vi.fn((e: Event) => e.preventDefault());
+    link.addEventListener("click", clicked);
+    let finish!: () => void;
+    const finished = new Promise<void>((r) => (finish = r));
+    const transition: SwapTransition = {
+      ready: Promise.resolve(),
+      updateCallbackDone: Promise.resolve(),
+      finished,
+      skipTransition: vi.fn(() => finish()),
+    };
+    letTapsThrough(transition);
+    const root = document.documentElement;
+    const press = (init: MouseEventInit) => {
+      window.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, ...init }));
+    };
+    const release = (init: MouseEventInit) => {
+      window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, ...init }));
+      root.dispatchEvent(new MouseEvent("click", { bubbles: true, ...init }));
+    };
+    return { transition, clicked, press, release, finish };
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+
+  afterEach(() => {
+    document.documentElement.removeAttribute("data-swap");
+  });
+
+  it("a plain press on the held nav ends the swap and its click reaches the nav link", async () => {
+    const { transition, clicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 20, button: 0 });
+    expect(transition.skipTransition).toHaveBeenCalled();
+    await tick();
+    release({ clientX: 50, clientY: 20, button: 0 });
+    expect(clicked).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves a press on the content alone: it would land on the unseen incoming page", async () => {
+    const { transition, clicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 300, button: 0 });
+    release({ clientX: 50, clientY: 300, button: 0 });
+    expect(transition.skipTransition).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("leaves a modified press alone, so Ctrl or Shift still means a new tab", () => {
+    const { transition, clicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 20, button: 0, ctrlKey: true });
+    release({ clientX: 50, clientY: 20, button: 0, ctrlKey: true });
+    expect(transition.skipTransition).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("leaves everything alone in a whole-screen swap", () => {
+    document.documentElement.setAttribute("data-swap", "whole");
+    const { transition, clicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 20, button: 0 });
+    release({ clientX: 50, clientY: 20, button: 0 });
+    expect(transition.skipTransition).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  it("hands on a press held long after the swap has settled", async () => {
+    const { clicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 20, button: 0 });
+    await new Promise((r) => setTimeout(r, 1500));
+    release({ clientX: 50, clientY: 20, button: 0 });
+    expect(clicked).toHaveBeenCalledTimes(1);
   });
 });

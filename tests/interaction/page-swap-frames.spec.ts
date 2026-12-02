@@ -5,12 +5,12 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 // compares pixels). Every animation is slowed 50 times through the DevTools
 // protocol, so a screenshot lands in the middle of the 200ms cross-fade. There
 // the content must be part way between the two pages while the nav is
-// pixel for pixel what it is at rest: the nav and the footer have their own
-// view-transition names, so they are snapshotted apart from the root and never
-// fade (src/lib/utils/pageSwap.ts, app.css). Also pinned here, as design: a
-// page change cross-fades; over the phone menu the whole screen fades, with the
-// menu held into the swap and showing the tapped link while the page loads;
-// and a tap during the swap still lands.
+// pixel for pixel what it is at rest: the nav has its own view-transition
+// name, so it is snapshotted apart from the root and never fades, while the
+// footer fades with the content (src/lib/utils/pageSwap.ts, app.css). Also
+// pinned here, as design: a page change cross-fades; over the phone menu the
+// whole screen fades, with the menu held into the swap and naming the page on
+// its way while it loads; and a tap on the nav during the swap still lands.
 
 /** The largest difference in any channel of any pixel between two PNGs of the
  *  same size, decoded by the browser (the repo carries no PNG decoder). */
@@ -171,7 +171,7 @@ test("through the phone menu the menu is held into a whole-screen fade, and show
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
   await menu.getByRole("link", { name: "Producing" }).click();
-  await expect(menu).toHaveAttribute("aria-busy", "true");
+  await expect(menu.getByRole("status")).toHaveText("Opening Producing…");
   release();
   await expect(page).toHaveURL(/\/producing$/);
   await expect(menu).toHaveCount(0);

@@ -15,8 +15,8 @@ import { shouldIntercept, type NavigationLike } from "./preNavIntercept";
  *
  * A swap that starts over a modal (the phone menu) fades the whole screen,
  * nav included: the menu covers the nav, and a held nav snapped on over the
- * still-opaque menu (round 1). `html[data-swap="whole"]` drops the names for
- * that one transition.
+ * still-opaque menu (round 1). `html[data-swap="whole"]` drops the nav's name
+ * for that one transition.
  *
  * Which navigations get it is `shouldIntercept`, the predicate the overlay used:
  * none under reduced motion (the swap is then instant), none on back/forward
@@ -92,36 +92,76 @@ export function crossFadePageSwap(
 
 /**
  * During a view transition the browser hit-tests the whole screen as <html>,
- * so a tap on a link in the (unchanging) nav was dropped for the length of the
- * swap, about 300ms (round 1; the old overlay let taps through). A press during
- * the swap ends it at once, and the click it makes, which arrives on <html>,
- * is handed to the control now under the pointer.
+ * so a tap on a link in the held nav was dropped for the length of the swap,
+ * about 300ms (round 1; the old overlay let taps through). The nav is the one
+ * thing that looks the same on both pages, so a plain press on it ends the
+ * swap at once, and the click it makes, which arrives on <html>, is handed to
+ * the nav's control under the pointer.
+ *
+ * Nothing else is handed on (round 2). A press on the content would land on
+ * whatever the incoming page has there, which the visitor has not seen, so it
+ * is left alone, as is any press during a whole-screen swap. A modified or
+ * non-primary press is left alone too: `.click()` cannot carry Ctrl or Shift,
+ * so it would open in this tab what was meant for a new one. The listeners
+ * go with the press's own release, however long it is held.
  */
-export function letTapsThrough(transition: SwapTransition): void {
+export function letTapsThrough(
+  transition: SwapTransition,
+  doc: Document = document,
+  win: Window = window,
+): void {
+  const root = doc.documentElement;
+  const plain = (e: MouseEvent) =>
+    e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+  const heldNav = () =>
+    root.getAttribute("data-swap") === "whole" ? null : doc.querySelector("[data-swap-keep]");
+  const over = (el: Element, e: MouseEvent) => {
+    const r = el.getBoundingClientRect();
+    return (
+      e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+    );
+  };
+
   let pressed = false;
-  const onDown = () => {
+  let settled = false;
+  const remove = () => {
+    win.removeEventListener("pointerdown", onDown, true);
+    win.removeEventListener("pointerup", onUp, true);
+    win.removeEventListener("pointercancel", onUp, true);
+    win.removeEventListener("click", onClick, true);
+  };
+  function onDown(e: PointerEvent) {
+    const nav = heldNav();
+    if (!nav || !plain(e) || !over(nav, e)) return;
     pressed = true;
     transition.skipTransition();
-  };
-  const onClick = (event: MouseEvent) => {
+  }
+  function onUp() {
+    // The click follows the release in the same task; look after it.
+    setTimeout(() => {
+      pressed = false;
+      if (settled) remove();
+    }, 0);
+  }
+  function onClick(e: MouseEvent) {
     if (!pressed) return;
     pressed = false;
-    window.removeEventListener("click", onClick, true);
-    if (event.target !== document.documentElement) return;
-    const hit = document.elementFromPoint(event.clientX, event.clientY);
-    const control = hit?.closest<HTMLElement>("a[href], button, summary, label");
+    if (e.target !== root || !plain(e)) return;
+    const control = doc
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest<HTMLElement>("[data-swap-keep] a[href], [data-swap-keep] button");
     if (!control) return;
-    event.preventDefault();
-    event.stopPropagation();
+    e.preventDefault();
+    e.stopPropagation();
     control.click();
-  };
-  window.addEventListener("pointerdown", onDown, true);
-  window.addEventListener("click", onClick, true);
+  }
+  win.addEventListener("pointerdown", onDown, true);
+  win.addEventListener("pointerup", onUp, true);
+  win.addEventListener("pointercancel", onUp, true);
+  win.addEventListener("click", onClick, true);
   void transition.finished.catch(ignore).then(() => {
-    window.removeEventListener("pointerdown", onDown, true);
-    // The click that ends a press comes after the skip has settled the
-    // transition, so its listener stays a moment longer, unless it fired.
-    setTimeout(() => window.removeEventListener("click", onClick, true), 1000);
+    settled = true;
+    if (!pressed) remove();
   });
 }
 

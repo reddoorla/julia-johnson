@@ -81,13 +81,22 @@
     else pendingHref = link.getAttribute("href");
   };
 
-  /** The tapped link underlined and the rest dimmed, while its page loads. */
-  const pendingClass = (href: string | undefined) =>
+  /** The tapped link underlined and the rest dimmed, while its page loads.
+   *  60%, not less: her ink at 60% on the menu's white is 4.42:1, so a link
+   *  that can still be tapped stays readable (at 40% it was 2.46:1, round 2).
+   *  Forced colours drop the dim. One opacity class per state, so a child
+   *  link's own 80% is replaced rather than fought over. */
+  const pendingClass = (href: string | undefined, rest = "") =>
+    pendingHref === null
+      ? rest
+      : href === pendingHref
+        ? `${rest} underline underline-offset-8`
+        : " opacity-60 forced-colors:opacity-100";
+  const pendingLabel = $derived(
     pendingHref === null
       ? ""
-      : href === pendingHref
-        ? " underline underline-offset-8"
-        : " opacity-40";
+      : `Opening ${navLinks.find((l) => l.href === pendingHref)?.text ?? items.flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.href === pendingHref)?.label ?? "the page"}…`,
+  );
 
   afterNavigate(async () => {
     pendingHref = null;
@@ -277,10 +286,9 @@
     <div
       role="dialog"
       aria-modal="true"
-      aria-busy={pendingHref !== null}
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -292,7 +300,7 @@
     >
       <button
         type="button"
-        class="group absolute top-4 right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -303,6 +311,9 @@
           <X size={24} />
         </span>
       </button>
+      <!-- Says which page is on its way while it loads; aria-busy alone
+           gave a screen reader nothing (round 2). -->
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
         <a href={link.href} class="px-4 py-3{pendingClass(link.href)}" onclick={closeForLink}>
@@ -314,10 +325,9 @@
     <div
       role="dialog"
       aria-modal="true"
-      aria-busy={pendingHref !== null}
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -329,7 +339,7 @@
     >
       <button
         type="button"
-        class="group absolute top-4 right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -340,6 +350,9 @@
           <X size={24} />
         </span>
       </button>
+      <!-- Says which page is on its way while it loads; aria-busy alone
+           gave a screen reader nothing (round 2). -->
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -359,7 +372,7 @@
                 {#if child.href}
                   <a
                     href={child.href}
-                    class="px-4 py-2 opacity-80{pendingClass(child.href)}"
+                    class="px-4 py-2{pendingClass(child.href, ' opacity-80')}"
                     onclick={closeForLink}
                   >
                     {child.label}

@@ -12,20 +12,20 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
 // (tests/interaction/page-swap-frames.spec.ts), not here.
 
 /** Records, from before the first paint, every view transition the page starts
- *  (and whether the phone menu was still open when it did), and every element
- *  inserted over the nav: fixed, and covering the nav's middle. */
+ *  and every element inserted over the nav: fixed, and covering the nav's
+ *  middle. */
 async function watch(page: Page) {
   await page.addInitScript(() => {
     const w = window as unknown as {
-      __swaps: { menuOpen: boolean }[];
+      __swaps: number;
       __covers: string[];
     };
-    w.__swaps = [];
+    w.__swaps = 0;
     w.__covers = [];
     const start = document.startViewTransition?.bind(document);
     if (start) {
       document.startViewTransition = ((update: () => Promise<void>) => {
-        w.__swaps.push({ menuOpen: !!document.getElementById("nav-menu") });
+        w.__swaps += 1;
         return start(update);
       }) as typeof document.startViewTransition;
     }
@@ -52,7 +52,7 @@ async function watch(page: Page) {
 }
 
 const swaps = (page: Page) =>
-  page.evaluate(() => (window as unknown as { __swaps: { menuOpen: boolean }[] }).__swaps);
+  page.evaluate(() => (window as unknown as { __swaps: number }).__swaps);
 const covers = (page: Page) =>
   page.evaluate(() => (window as unknown as { __covers: string[] }).__covers);
 
@@ -92,7 +92,7 @@ test.describe("the page swap", () => {
       await page.getByRole("navigation").getByRole("link", { name: "About" }).click();
       await expect(page).toHaveURL(/\/about$/);
       await expect(page.getByRole("main")).toContainText(/Creative Producer/);
-      expect(await swaps(page)).toEqual([]);
+      expect(await swaps(page)).toBe(0);
       expect(await covers(page)).toEqual([]);
     },
   );
