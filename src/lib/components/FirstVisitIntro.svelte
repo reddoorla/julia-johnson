@@ -120,24 +120,34 @@
   async function dismiss() {
     if (!open || closing) return;
     videoEl?.pause();
-    if (!prefersReducedMotion()) {
+    // Fade out only from the reel at rest. Still fading in, the cover is the
+    // ground under it, so close at once, as under reduced motion: fading out
+    // from there dropped the lightbox in one frame and, the cover gone, showed
+    // the page beside a dark gutter (round 6).
+    const fade = !prefersReducedMotion() && root().getAttribute(INTRO_ATTR) === INTRO_STATE.reel;
+    if (fade) {
       closing = true;
       // The canvas fades to the page's ground with the lightbox (round 5).
       root().setAttribute(INTRO_ATTR, INTRO_STATE.closing);
       await wait(FADE_MS);
+      // A second Escape closed it during the fade, and the visitor may have
+      // moved on since: nothing left to do here (round 6).
+      if (!open) return;
     }
-    focusTop();
     dialogEl?.close();
+    focusTop();
   }
 
   /** Back to the top of the page, as a page load leaves it: the dialog gave
    *  focus back to <body>, and Chrome then started the next Tab where the
    *  dialog had been, at the end of <main>, so it reached the footer first
-   *  (round 1). The same reset SvelteKit does on a navigation. Done before
-   *  close(), whose close event comes a task later, when the dialog has
-   *  already left the accessibility tree: a Tab in between started from the
-   *  old place (rounds 4 and 5). And again in onclose, for the second Escape
-   *  the browser closes on its own. */
+   *  (round 1). The same reset SvelteKit does on a navigation. Done in the
+   *  same task as the close itself, because the close event comes a task
+   *  later: a Tab in between started from the old place (rounds 4 and 5),
+   *  or, reset only in onclose, had its focus taken back (round 6). First
+   *  in dismiss() straight after close(), and in oncancel's `!e.cancelable`
+   *  branch for the second Escape the browser closes on its own; onclose is
+   *  the backstop, and only when focus is lost. */
   function focusTop() {
     const body = document.body;
     body.tabIndex = -1;
@@ -147,7 +157,10 @@
 
   function onclose() {
     videoEl?.pause();
-    focusTop();
+    // Only when focus is lost: a visitor who has already tabbed on keeps
+    // their place (round 6).
+    const at = document.activeElement;
+    if (!at || at === document.body || dialogEl?.contains(at)) focusTop();
     open = false;
     closing = false;
     root().removeAttribute(INTRO_ATTR);
@@ -282,15 +295,32 @@
   :global(html[data-intro]) {
     background-color: var(--color-black);
     color-scheme: dark;
-    transition: background-color var(--intro-fade) ease-in;
   }
 
   /* Fading out, the canvas goes to the page's own ground in step with the
      lightbox: held dark to the end, Day's white page appeared beside a dark
-     15px gutter for the whole fade, then snapped (round 5). */
+     15px gutter for the whole fade, then snapped (round 5). The transition is
+     on this state alone, the one change it is for: a transition runs on the
+     style it changes to, so entering closing fades and leaving it is
+     instant. */
   :global(html[data-intro="closing"]) {
     background-color: var(--color-ground);
     color-scheme: normal;
+    transition: background-color var(--intro-fade) ease-in;
+  }
+
+  /* Reduced motion: the canvas changes in the frame it is told to. The
+     site's reduced-motion rule (app.css, in a cascade layer) turns every
+     element's 0s transition into a 0.01ms one, on every property, and even
+     that held the dark canvas one frame beside the white page after a close
+     (round 6). Its duration is `!important` in a layer, which no unlayered
+     rule can outweigh, so this names no property to transition instead. On
+     <html> with no intro state too: that frame is the one after the state
+     goes. */
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) {
+      transition-property: none;
+    }
   }
 
   /* While the cover is up, from the first paint, the page under it is hidden

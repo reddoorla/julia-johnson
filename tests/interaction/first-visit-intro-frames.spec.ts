@@ -70,6 +70,8 @@ test("a click outside stops the reel as the fade begins", async ({ page }) => {
   await page.goto("/");
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  // From the reel at rest: closed while still fading in, it closes at once.
+  await expect(page.locator("html")).toHaveAttribute(INTRO_ATTR, "reel");
   await dialog.getByRole("button", { name: "Play" }).click();
   await expect(dialog.getByRole("button", { name: "Pause" })).toBeVisible();
   const video = await dialog.locator("video").elementHandle();
@@ -279,3 +281,156 @@ test("in Day, as the lightbox fades out, the canvas fades to the page's white wi
   expect(late.length).toBeGreaterThan(0);
   expect(late.filter((f) => f.red < 143)).toEqual([]);
 });
+
+/** Day, from before the first paint. */
+async function asDay(page: Page) {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("jj-theme", "day");
+    } catch {
+      // Storage blocked: the page is Night, and the checks below are moot.
+    }
+  });
+}
+
+type Frame = { cover: boolean; box: number | null; red: number };
+
+/** Per frame from now: is the cover up, how opaque is the lightbox (null once
+ *  it has closed), and how dark is the canvas (its red channel: Night 31, Day's
+ *  white 255). Stops on its own a little after the lightbox has gone. */
+async function watchClose(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __c: Frame[] };
+    w.__c = [];
+    (window as unknown as { __cDone: boolean }).__cDone = false;
+    let after = 0;
+    const tick = () => {
+      const c = document.querySelector("[data-intro-cover]");
+      const d = document.querySelector<HTMLDialogElement>("dialog");
+      // The canvas is the root's background, or, when that is transparent
+      // (no intro state in Day), the body's, which the browser propagates.
+      let bg = getComputedStyle(document.documentElement).backgroundColor;
+      if (/^rgba\(.*, 0\)$/.test(bg)) bg = getComputedStyle(document.body).backgroundColor;
+      w.__c.push({
+        cover: !!c && getComputedStyle(c).display !== "none",
+        box: d?.open ? +getComputedStyle(d).opacity : null,
+        red: Number(/\d+/.exec(bg)?.[0] ?? 255),
+      });
+      if (!d?.open) after += 1;
+      if (after < 10) requestAnimationFrame(tick);
+      else (window as unknown as { __cDone: boolean }).__cDone = true;
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+const closeFrames = async (page: Page) => {
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __cDone?: boolean }).__cDone))
+    .toBe(true);
+  return page.evaluate(() => (window as unknown as { __c: Frame[] }).__c);
+};
+
+/** A frame that shows the page (no cover, the lightbox gone or under half)
+ *  beside a dark canvas: in Day, a dark gutter beside a light page. */
+const darkBesidePage = (f: Frame) => !f.cover && (f.box === null || f.box < 0.5) && f.red < 143;
+
+test("with reduced motion in Day, the canvas is the page's white from the first frame after a close", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await asDay(page);
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await expect(page.locator("html")).toHaveAttribute(INTRO_ATTR, "reel");
+  await watchClose(page);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(dialog).toHaveCount(0);
+  const frames = await closeFrames(page);
+  expect(frames.some((f) => f.box === null)).toBe(true);
+  expect(frames.filter(darkBesidePage)).toEqual([]);
+});
+
+test("closing during the fade-in never shows the page beside a dark canvas", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await asDay(page);
+  await page.goto("/");
+  // In the first frame the lightbox is open, well inside its 450ms fade-in:
+  // start watching and press ✕ there, rather than racing the fade from here.
+  const state = await page.evaluate(
+    (attr) =>
+      new Promise<string | null>((done) => {
+        const tick = () => {
+          const d = document.querySelector<HTMLDialogElement>("dialog");
+          const x = d?.querySelector<HTMLButtonElement>('button[aria-label="Close"]');
+          if (!d?.open || !x) return requestAnimationFrame(tick);
+          const at = document.documentElement.getAttribute(attr);
+          done(at);
+        };
+        requestAnimationFrame(tick);
+      }),
+    INTRO_ATTR,
+  );
+  expect(state).toBe("mark");
+  await watchClose(page);
+  await page.evaluate(() =>
+    document.querySelector<HTMLButtonElement>('dialog button[aria-label="Close"]')!.click(),
+  );
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const frames = await closeFrames(page);
+  expect(frames.some((f) => f.box === null)).toBe(true);
+  expect(frames.filter(darkBesidePage)).toEqual([]);
+  await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
+});
+
+test("focus moved in the instant between a close and its close event stays where it was moved", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await reachReel(page);
+  // A Tab that lands before the dialog's close event, which comes a task
+  // after close(): stand-in, move focus to the nav's first link in a
+  // microtask, once the code that called close() has finished.
+  await page.evaluate(() => {
+    const close = HTMLDialogElement.prototype.close;
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement, ...a) {
+      close.apply(this, a as []);
+      queueMicrotask(() => document.querySelector<HTMLElement>("nav a[href]")?.focus());
+    };
+  });
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.activeElement?.closest("nav") !== null)).toBe(true);
+});
+
+test("two Escapes then a Tab: the first close, still fading, does not take focus back later", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await reachReel(page);
+  await expect
+    .poll(() => page.getByRole("dialog").evaluate((d) => +getComputedStyle(d).opacity))
+    .toBe(1);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(50);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  const focused = () => page.evaluate(() => document.activeElement?.tagName ?? null);
+  const at = await focused();
+  expect(at).not.toBe("BODY");
+  // Past the first close's 450ms fade.
+  await page.waitForTimeout(800);
+  expect(await focused()).toBe(at);
+});
+
+async function reachReel(page: Page) {
+  await page.goto("/");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await expect(page.locator("html")).toHaveAttribute(INTRO_ATTR, "reel");
+}

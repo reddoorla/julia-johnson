@@ -1,4 +1,3 @@
-import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
 
@@ -89,14 +88,8 @@ test.describe("the first-visit intro", () => {
       await reachLightbox(page);
       await page.keyboard.press("Escape");
       await expect(lightbox(page)).toHaveCount(0);
-      // Closed means finished: the intro's state gone and focus handed back.
-      // A Tab within a task of the Escape could still fall between them
-      // (1 to 3 runs in 40 under the gate's reduced motion, round 5), which no
-      // person can do; the test waits for the close to finish, not a clock.
-      await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
-      await expect
-        .poll(() => page.evaluate(() => document.activeElement === document.body))
-        .toBe(true);
+      // No wait for anything else: focus is handed back in the same task as
+      // the close (round 6 found the wait added in round 5 synced on nothing).
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     },
