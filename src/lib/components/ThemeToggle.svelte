@@ -27,17 +27,20 @@
 
   let track: HTMLElement | undefined = $state();
 
-  // The bar's moon and sun are the switch's end labels, so a pointer press on
-  // either side of the track shows that side's theme, anywhere in that part
-  // of the 44px button, not only on the 16px glyph (#63, rounds 1 and 2: a
-  // press on or just beside the moon to make sure of Night turned Day on). A
-  // press on the track toggles. Keyboard and assistive-tech activation has no
-  // pointer position (`detail` 0), so it toggles.
+  // The bar's moon and sun are the switch's end labels, so a pointer press
+  // beside the track shows that side's theme, anywhere in that part of the
+  // 44px button, not only on the 16px glyph (#63, rounds 1 and 2: a press on
+  // or just beside the moon to make sure of Night turned Day on). A press on
+  // the track toggles; whether it landed there is the browser's own hit test,
+  // because a whole-pixel clientX against a zoomed track's fractional edges
+  // misjudged a press at the edge (round 3). Keyboard and assistive-tech
+  // activation has no pointer position (`detail` 0), so it toggles.
   const toggle = (event: MouseEvent) => {
-    const edges = event.detail > 0 ? track?.getBoundingClientRect() : undefined;
-    if (edges && event.clientX < edges.left) setTheme("night");
-    else if (edges && event.clientX > edges.right) setTheme("day");
-    else setTheme(themeState.day ? "night" : "day");
+    const onTrack = !track || track.contains(event.target as Node);
+    if (event.detail > 0 && !onTrack) {
+      const { left, width } = track!.getBoundingClientRect();
+      setTheme(event.clientX < left + width / 2 ? "night" : "day");
+    } else setTheme(themeState.day ? "night" : "day");
   };
 </script>
 

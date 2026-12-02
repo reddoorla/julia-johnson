@@ -60,23 +60,33 @@ describe("ThemeToggle", () => {
   // #63: the moon and sun are the switch's end labels, so a pointer press
   // beside the track shows that side's theme; on the track, it toggles; the
   // keyboard (no pointer, `detail` 0) toggles. jsdom lays nothing out, so the
-  // track's edges are given.
+  // track's edges are given. Round 3: a zoomed track has fractional edges and
+  // a press reports a whole-pixel clientX, so "on the track" is where the
+  // press landed, not a comparison with the edges.
   it("a pointer press beside the track shows that side's theme", async () => {
     const { getByRole, getByTestId } = render(ThemeToggle);
     const button = getByRole("button", { name: "Light theme" });
-    getByTestId("theme-switch").getBoundingClientRect = () =>
-      ({ left: 100, right: 136, top: 0, bottom: 20 }) as DOMRect;
-    const press = (clientX: number, detail = 1) => fireEvent.click(button, { clientX, detail });
-    await press(90);
+    const track = getByTestId("theme-switch");
+    track.getBoundingClientRect = () =>
+      ({ left: 100.4, right: 136.4, width: 36, top: 0, bottom: 20 }) as DOMRect;
+    const press = (on: Element, clientX: number, detail = 1) =>
+      fireEvent.click(on, { clientX, detail });
+    await press(button, 90);
     expect(document.documentElement.dataset.theme).toBe("night");
-    await press(150);
+    await press(button, 150);
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    await press(150);
+    await press(button, 150);
     expect(document.documentElement.dataset.theme).toBe("day");
-    await press(118);
+    // Beside the track's right edge, reported inside it: still the sun's side.
+    await press(button, 136);
+    expect(document.documentElement.dataset.theme).toBe("day");
+    // On its left edge, reported a pixel short of it: a toggle, each time.
+    await press(track, 100);
     expect(document.documentElement.dataset.theme).toBe("night");
-    await press(90, 0);
+    await press(track, 100);
     expect(document.documentElement.dataset.theme).toBe("day");
+    await press(button, 90, 0);
+    expect(document.documentElement.dataset.theme).toBe("night");
   });
 
   it("two toggles share one state", async () => {
