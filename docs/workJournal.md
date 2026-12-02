@@ -1030,3 +1030,55 @@ Round 2, on that fix alone, was clean: a forced-colours knob, a centred knob and
 **A measuring slip, recorded so it is not repeated.** One probe of the T7 mutation read a stale `vite preview`. The new one had died on the vite lock, and `pkill -f 'vite (dev|preview)'` does not match `vite.js preview`, so the old server answered with the old CSS. Confirm the server's "Local:" line before probing, and match `[v]ite`.
 
 **Review:** two rounds. Round 1 was dirty (six majors, two of them relabelled from minors in round 2); round 2 was clean. Mutations: T1–T11 and F1–F6, all red, three only after a test change. `pnpm verify` on `3bef6f5`: 0 axe violations across 15 routes, 760 unit tests, 59 `@smoke`. R2 and R9: 26 of 26 on the preview. Filed: reddoorla/reddoor-maintenance#2322 (the gate's 1:1 hole), #48 (the white nav against the sheet's black Night nav), #50 (the unused `navLinks` branch, the fallback error page). Checked on staging at 390 and 1280 in both themes: the first visit is Night, the toggle works by keyboard, Day persists across pages and reloads, axe finds 0 in Day on `/`, `/producing` and `/contact`, and there are no script-src refusals.
+
+## 2026-12-02 — The case-study hero shows the whole thumbnail, on phones and desktop (#60, `113a4f5`)
+
+**The operator's phone check of staging found the hero cropping her titles.** "All Day I Dream About Ball" read "EAM ABOUT / ALL" at 390. #15's invention 9 had set the `thumbnail` to 4:3 on a phone and 21:9 from md, capped at 72svh, on the model of reddoor-website's portfolio detail. That model assumes photographs. Her thumbnails are key art with the title baked in.
+
+**Measured first.** All seven thumbnails come from the Prismic master ref, and none is portrait. Six are 16:9 (1920×1080, 1280×720, 2455×1380 and 2500×1406). Mass Reveal is 3:2 (2500×1667).
+
+- **4:3 crops** 12.5% off each side of a 16:9, and 5.6% off a 3:2. It cut text on four stories: ADIDAB ("DREAM", "BALL"), Amazon MGM (the A and the S), House of 2K and 2K Mart.
+- **Desktop cut text too, on two stories, which nobody had flagged ("desktop is fine").** 21:9 takes 11.9% off the top and bottom of a 16:9. That took the top half of "WELCOME TO THE HOUSE OF 2K", and all of 2K Mart's "GROCERY ★ 2KMARKET ★ 24/7" sign. At 1920×1080 the 72svh cap makes the band 2.45:1, which cuts deeper.
+- **No single crop position suits all seven.** Pinning the crop to the top saves 2K Mart's sign but cuts ADIDAB's 2K27 logo off the bottom.
+
+**What changed:** the picture keeps its own shape, set from the thumbnail's Prismic dimensions, with `aspect-ratio: var(--r)` and a `min()` width.
+
+- **On a phone** it runs edge to edge (375×211 for a 16:9), at most 72svh tall. The h1 moves up 70px, to 363–424 at 390×844.
+- **From md** it is never taller than the old band, `min(72svh, 9/21 of the width)`. For any picture narrower than 21:9 (all of hers) that is the old band's height. So the h1 sits on exactly the same pixels as before: 734–805 at 1280×800, still 5px below the fold as it was, and 970–1041 at 1920×1080. The picture is narrower and centred instead of cropped: 964×542 at 1280.
+- **Dropped:** a full-width uncropped 16:9 on desktop. That would be 712px tall at 1280, and the h1 would drop 170px further.
+- **`object-contain`** is a backstop for renditions that round. ADIDAB's is 1.781 against Prismic's 1.778.
+
+**`sizes` had to follow the new width.** Left at `100vw`, the narrower picture fetched a rendition one size too large: 1280 for 769px at 1024, and 2560 for 1463px at 2560. `sizes` is now the class's own `min()`, so those fetch 960 and 1920. Review round 1 found this.
+
+**Scaffold spec `case-hero-whole`.** It takes every story from the Producing grid. At 390 and 1280 it checks three things:
+
+- the box is within 1% of the decoded image's `naturalWidth/naturalHeight`;
+- the box is no taller than the screen;
+- on a phone, the h1 is on the first screen.
+
+It was red on the unfixed `staging` (box 1.333 against 1.781). The mutations, each reverted after:
+
+- M1, the 4:3 crop put back: red at both widths.
+- M2, desktop 21:9 only: red at 1280, green at 390, correctly.
+- M3, no width cap: red at 1280 on Mass Reveal, 843px tall on an 800px screen.
+
+The phone's 72svh cap is untested, because no thumbnail is portrait. That gap, and the spec's blindness to an ancestor clipping the image, are #61.
+
+**A belief corrected:** "desktop is fine" was true of ADIDAB, the example in hand, and false for House of 2K and 2K Mart. Measuring every case study before changing one is what found it.
+
+**Review:** one round, three Opus lenses, minors only, so clean. The fold-ins were `sizes`, the dead `16/9` fallback (a filled image always has dimensions) and a comment's exact claim. One nit was left for the operator's eye: on desktop the picture is centred, while the back link and h1 stay on the content column's left edge (x=151 against x=32 at 1280). The a11y lens measured:
+
+- CLS: 0 at 390 and 0.0002 at 1280;
+- the image height and h1 top identical to the old layout from 768 to 2560;
+- no sideways scroll at 320 or at 200% zoom;
+- no seams in Night, in Day, or under forced colours.
+
+`pnpm verify`: 63 tests and 0 axe violations. R2 and R9: 7 of 7 PASS on the preview. Checked on staging at 390 at 12:32pm PT: all seven case studies' hero boxes match their images (1.778, or 1.5 for Mass Reveal), and every h1 is on the first screen. At 1280 and 1920, the h1 positions are unchanged.
+
+## 2026-12-02 — Amazon MGM drops its scrolling "television series" marquee (content, Prismic release "Amazon MGM: drop the "television series" marquee")
+
+**The operator's word, on staging: "kill the scrolling television series bit … it screams squarespace".** The scrolling band was a `marquee` slice between Amazon MGM's carousel and its photo grid, holding only the words "television series". The words are not lost: they are already the page's role line under the h1 ("Television Series"). The change is content only, made in Prismic release `axCQlxEAAPqPg54D` (https://julia-johnson.prismic.io/builder/upcoming/axCQlxEAAPqPg54D), published at about 1:43pm PT. The release takes out that one slice; the diff shows nothing else changed. The carousel now runs straight into the key-art grid.
+
+**No other document uses the marquee:** all 11 published documents were checked. The `Marquee` slice's code and model stay. Deleting a model is the operator's call in the Prismic dashboard, and the code costs nothing while unused.
+
+**Staging does not rebuild on a Prismic publish.** No webhook connects Prismic to the staging build hook (left as the operator's decision 4 in the staging-check entry above). Eight minutes after the publish, staging still served the marquee, so this entry's own merge is what rebuilds staging.
