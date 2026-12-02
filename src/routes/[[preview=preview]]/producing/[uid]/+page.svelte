@@ -8,9 +8,19 @@
 
   let { data } = $props();
   const thumbnail = $derived(data.page.data.thumbnail);
+  // Read only inside isFilled.image, where Prismic always gives dimensions
+  // (PrismicImage itself reads them unguarded); the null is for the type.
   const ratio = $derived(
-    thumbnail.dimensions ? thumbnail.dimensions.width / thumbnail.dimensions.height : 16 / 9,
+    thumbnail.dimensions ? thumbnail.dimensions.width / thumbnail.dimensions.height : null,
   );
+  // The width the picture renders at (the class below), so the browser picks
+  // a rendition no larger than it needs: 960 for 769px at 1024, not 1280.
+  const sizes = $derived.by(() => {
+    if (!ratio) return "100vw";
+    const svh = (72 * ratio).toFixed(2);
+    const band = ((100 * 9 * ratio) / 21).toFixed(2);
+    return `(min-width: 48rem) min(100vw, 120rem, ${svh}svh, ${band}vw), min(100vw, ${svh}svh)`;
+  });
 </script>
 
 <!-- The story opens on its picture and its name, and the title is visible
@@ -19,14 +29,15 @@
      titles baked in, and the 4:3 phone crop and the 21:9 desktop crop both
      cut them (2026-12-02). On a phone it runs edge to edge, never taller than
      72svh. From md it is never taller than the old 21:9 band (capped at
-     72svh), so the title sits where it did; a 16:9 picture is narrower and
-     centred instead of cropped. -->
+     72svh). For any picture narrower than 21:9 (all of hers) that is the old
+     band's height, so the title sits where it did, and a 16:9 picture is
+     narrower and centred instead of cropped. -->
 <header class="mx-auto w-full max-w-[120rem]">
   {#if isFilled.image(thumbnail)}
     <PrismicImage
       field={thumbnail}
       widths={[640, 960, 1280, 1920, 2560]}
-      sizes="100vw"
+      {sizes}
       loading="eager"
       fetchpriority="high"
       style="--r: {ratio}"
