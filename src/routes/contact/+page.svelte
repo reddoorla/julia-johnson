@@ -134,7 +134,7 @@
             type="submit"
             disabled={submitting}
             aria-busy={submitting}
-            class="bump bg-black px-5 py-3 font-body text-label text-white uppercase aria-busy:cursor-wait"
+            class="bump bg-black px-5 py-3 font-body text-ui text-white aria-busy:cursor-wait"
           >
             {submitting ? "Sending…" : "Send message"}
           </button>
