@@ -120,7 +120,8 @@ test.describe("the theme toggle", () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       const bar = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
       await expect(bar).toHaveAttribute("aria-pressed", "true");
-      await bar.click();
+      // The keyboard toggles wherever the bar draws its ends (#63).
+      await bar.press("Enter");
       expect(await theme(page)).toBe("night");
       await expect(bar).toHaveAttribute("aria-pressed", "false");
     },
@@ -133,7 +134,7 @@ test.describe("the theme toggle", () => {
       await p.goto("/about");
       await expect(p.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     }
-    await first.getByRole("navigation").getByRole("button", { name: "Light theme" }).click();
+    await first.getByRole("navigation").getByRole("button", { name: "Light theme" }).press("Enter");
     await expect.poll(() => theme(second)).toBe("day");
     await expect(
       second.getByRole("navigation").getByRole("button", { name: "Light theme" }),
