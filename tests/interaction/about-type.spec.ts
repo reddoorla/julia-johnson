@@ -48,21 +48,38 @@ test("/about: the section labels are tracked capitals in the text family, not th
   expect(px(style.tracking)).toBeGreaterThan(0);
 });
 
-// In the two-column layout the headline column is 321px at 768 and 441px at
-// 1024. At 64px each title broke in two there (round 1), so the three titles
-// read as six equal lines. Each title holds one line at every width here.
-for (const width of [768, 1024, 1280]) {
+// Each title holds one line at every width (rounds 1 and 2): a fixed 64px
+// broke them in the 321px to 441px column of the two-column layout, and a
+// fixed 44px in the 320px column of a 360px phone. 766 stands for 768 with a
+// wider classic scrollbar, and the 20px root for a reader's larger default.
+// Measured in her font, once it has loaded: before that the fallback serif
+// is wider, and a title can wrap for the moment of the swap.
+const oneLine = async (page: Page) => {
+  await page.evaluate(() => document.fonts.ready);
+  for (const line of ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."]) {
+    await expect
+      .poll(
+        () =>
+          page.getByText(line, { exact: true }).evaluate((el) => {
+            const s = getComputedStyle(el);
+            return el.getBoundingClientRect().height / parseFloat(s.lineHeight);
+          }),
+        { message: line },
+      )
+      .toBeLessThan(1.5);
+  }
+};
+for (const width of [320, 360, 390, 766, 768, 1024, 1280]) {
   test(`/about at ${width}: each headline is one line`, async ({ page }) => {
     await openAbout(page, width);
-    for (const line of ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."]) {
-      const { height, leading } = await page.getByText(line, { exact: true }).evaluate((el) => {
-        const s = getComputedStyle(el);
-        return { height: el.getBoundingClientRect().height, leading: parseFloat(s.lineHeight) };
-      });
-      expect(height, line).toBeLessThan(leading * 1.5);
-    }
+    await oneLine(page);
   });
 }
+test("/about at 768 with a 20px default font size: each headline is one line", async ({ page }) => {
+  await openAbout(page, 768);
+  await page.addStyleTag({ content: "html { font-size: 20px }" });
+  await oneLine(page);
+});
 
 // A line that wraps must not read as a new item (round 1): her lines carry no
 // bullets, so the space between two items has to be larger than the step

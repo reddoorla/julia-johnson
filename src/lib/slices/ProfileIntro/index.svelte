@@ -45,12 +45,10 @@
 
   <div class="@container flex flex-col gap-8 md:gap-12">
     {#if headlines.length}
-      <!-- The brand sheet's display step: 64px, 44px under 560px. The step up
-           also waits for a column of 30rem, where "Experiential Producer." fits
-           on one line at 64px: in the two-column layout from 768px the column
-           is 321px to 441px wide, and at 64px each title broke in two, so the
-           three titles read as six equal lines. -->
-      <div class="font-heading text-display-sm text-balance min-[35rem]:@min-[30rem]:text-display">
+      <!-- The brand sheet's display step (64px, 44px under 560px), sized to
+           the column it sits in so each title holds one line: see
+           `.headlines` below. -->
+      <div class="headlines font-heading text-balance">
         {#each headlines as line, i (i)}
           <p>{line}</p>
         {/each}
@@ -105,6 +103,27 @@
 </ContentBand>
 
 <style>
+  /* Her three titles on the display step, never wider than their column.
+     "Experiential Producer.", the longest, is 7.22 times its font size wide
+     in Instrument Serif, so 13.4% of the column (13.4cqi) leaves about 3% to
+     spare. Fixed steps broke a title in two twice in review: 64px in the
+     321px to 441px column of the two-column layout (768 to 1100), and 44px
+     in the 320px column of a 360px phone. The sheet's steps stay the caps,
+     44px under 560px and 64px above, so it is never set larger than the
+     sheet. The floor, 1.75rem (28px), only guards a column under 210px
+     and stays over the serif's 24px; it is in rem so it grows with a
+     reader's default size, which is why it must sit under 13.4cqi. */
+  .headlines {
+    font-size: clamp(1.75rem, 13.4cqi, var(--text-display-sm));
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+  }
+  @media (min-width: 35rem) {
+    .headlines {
+      font-size: clamp(1.75rem, 13.4cqi, var(--text-display));
+    }
+  }
+
   /* Her lists are lines, not bullets: one rhythm for a panel's lines, whether
      she typed them as paragraphs (Experience) or list items (Things I love).
      A line that wraps sits on a 1.4 leading and the next line 8px further on,

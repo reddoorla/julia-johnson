@@ -89,9 +89,9 @@
      brand/2026-12-01-julia-johnson-brand-sheet/). Each step is a `text-*`
      utility carrying its own leading, tracking and weight. Only the steps a
      page uses are here; the rest join as pages adopt them. The sheet steps
-     display down to 44px below 560px wide: that is `display-sm`, switched
-     with `min-[35rem]:` because this file's `--screen-sm` is a v3 name that
-     v4 never reads (its `sm:` is 640px; reddoorla/julia-johnson#20).
+     display down to 44px below 560px wide: that is `display-sm`. Switch it
+     at 35rem, not `sm:`: this file's `--screen-sm` is a v3 name that v4
+     never reads (its `sm:` is 640px; reddoorla/julia-johnson#20).
      Instrument Serif is never set under 24px; nothing is set under 13px. */
   --text-display: 4rem;
   --text-display--line-height: 1;
