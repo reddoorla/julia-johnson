@@ -131,8 +131,9 @@
       root().setAttribute(INTRO_ATTR, INTRO_STATE.closing);
       await wait(FADE_MS);
       // A second Escape closed it during the fade, and the visitor may have
-      // moved on since: nothing left to do here (round 6).
-      if (!open) return;
+      // moved on since: nothing left to do here (round 6). The dialog's own
+      // state, not `open`, which waits for the close event (round 7).
+      if (!dialogEl?.open) return;
     }
     dialogEl?.close();
     focusTop();
@@ -146,8 +147,10 @@
    *  later: a Tab in between started from the old place (rounds 4 and 5),
    *  or, reset only in onclose, had its focus taken back (round 6). First
    *  in dismiss() straight after close(), and in oncancel's `!e.cancelable`
-   *  branch for the second Escape the browser closes on its own; onclose is
-   *  the backstop, and only when focus is lost. */
+   *  branch, for the second Escape the browser would close on its own, after
+   *  closing it there first (round 7); onclose is the backstop, and only when
+   *  focus is lost. Never while the dialog is modal: the page is inert then,
+   *  and focus() does nothing. */
   function focusTop() {
     const body = document.body;
     body.tabIndex = -1;
@@ -172,9 +175,13 @@
   // so a second one quickly after closes the lightbox at once.
   function oncancel(e: Event) {
     if (!e.cancelable) {
-      // The browser will close it now, its close event a task later: stop
-      // the reel and move focus here, so a Tab in between is not lost.
+      // The browser would close it now, its close event a task later. Close
+      // it here first and then move focus: while the dialog is modal the
+      // page is inert, so focus() did nothing, and a Tab before the close
+      // event reached the footer (round 7). The browser's own close then
+      // finds it closed already.
       videoEl?.pause();
+      dialogEl?.close();
       focusTop();
       return;
     }

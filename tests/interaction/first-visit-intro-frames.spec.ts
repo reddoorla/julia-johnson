@@ -288,7 +288,8 @@ async function asDay(page: Page) {
     try {
       localStorage.setItem("jj-theme", "day");
     } catch {
-      // Storage blocked: the page is Night, and the checks below are moot.
+      // Storage blocked: no intro starts, and the checks below fail, which
+      // is the safe way round.
     }
   });
 }
@@ -297,13 +298,15 @@ type Frame = { cover: boolean; box: number | null; red: number };
 
 /** Per frame from now: is the cover up, how opaque is the lightbox (null once
  *  it has closed), and how dark is the canvas (its red channel: Night 31, Day's
- *  white 255). Stops on its own a little after the lightbox has gone. */
+ *  white 255). Stops on its own ten frames after the lightbox, once seen open,
+ *  has gone. */
 async function watchClose(page: Page) {
   await page.evaluate(() => {
     const w = window as unknown as { __c: Frame[] };
     w.__c = [];
     (window as unknown as { __cDone: boolean }).__cDone = false;
     let after = 0;
+    let seen = false;
     const tick = () => {
       const c = document.querySelector("[data-intro-cover]");
       const d = document.querySelector<HTMLDialogElement>("dialog");
@@ -316,7 +319,8 @@ async function watchClose(page: Page) {
         box: d?.open ? +getComputedStyle(d).opacity : null,
         red: Number(/\d+/.exec(bg)?.[0] ?? 255),
       });
-      if (!d?.open) after += 1;
+      if (d?.open) seen = true;
+      else if (seen) after += 1;
       if (after < 10) requestAnimationFrame(tick);
       else (window as unknown as { __cDone: boolean }).__cDone = true;
     };
@@ -358,8 +362,10 @@ test("closing during the fade-in never shows the page beside a dark canvas", asy
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await asDay(page);
   await page.goto("/");
-  // In the first frame the lightbox is open, well inside its 450ms fade-in:
-  // start watching and press ✕ there, rather than racing the fade from here.
+  await watchClose(page);
+  // In the first frame the lightbox is open, well inside its 450ms fade-in,
+  // read the state and press ✕ in the same frame, rather than racing the fade
+  // from here.
   const state = await page.evaluate(
     (attr) =>
       new Promise<string | null>((done) => {
@@ -368,6 +374,7 @@ test("closing during the fade-in never shows the page beside a dark canvas", asy
           const x = d?.querySelector<HTMLButtonElement>('button[aria-label="Close"]');
           if (!d?.open || !x) return requestAnimationFrame(tick);
           const at = document.documentElement.getAttribute(attr);
+          x.click();
           done(at);
         };
         requestAnimationFrame(tick);
@@ -375,10 +382,6 @@ test("closing during the fade-in never shows the page beside a dark canvas", asy
     INTRO_ATTR,
   );
   expect(state).toBe("mark");
-  await watchClose(page);
-  await page.evaluate(() =>
-    document.querySelector<HTMLButtonElement>('dialog button[aria-label="Close"]')!.click(),
-  );
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const frames = await closeFrames(page);
   expect(frames.some((f) => f.box === null)).toBe(true);
@@ -421,12 +424,35 @@ test("two Escapes then a Tab: the first close, still fading, does not take focus
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.keyboard.press("Tab");
-  const focused = () => page.evaluate(() => document.activeElement?.tagName ?? null);
-  const at = await focused();
-  expect(at).not.toBe("BODY");
-  // Past the first close's 450ms fade.
+  const skip = page.getByRole("link", { name: "Skip to main content" });
+  await expect(skip).toBeFocused();
+  // Past the first close's 450ms fade, focus is still where the Tab put it.
   await page.waitForTimeout(800);
-  expect(await focused()).toBe(at);
+  await expect(skip).toBeFocused();
+});
+
+test("two Escapes and a Tab straight after: the Tab still starts at the top of the page", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await reachReel(page);
+  await expect
+    .poll(() => page.getByRole("dialog").evaluate((d) => +getComputedStyle(d).opacity))
+    .toBe(1);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(50);
+  // The second Escape, which the browser closes on its own, and a Tab sent
+  // back to back, so the Tab lands before the dialog's close event (round 7:
+  // with a reset the browser ignored, it reached the footer).
+  const cdp = await page.context().newCDPSession(page);
+  const key = (key: string, code: string, vk: number) =>
+    (["keyDown", "keyUp"] as const).map((type) =>
+      cdp.send("Input.dispatchKeyEvent", { type, key, code, windowsVirtualKeyCode: vk }),
+    );
+  await Promise.all([...key("Escape", "Escape", 27), ...key("Tab", "Tab", 9)]);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
 });
 
 async function reachReel(page: Page) {
