@@ -70,8 +70,9 @@
     phonePair: (t) => t.ratio >= 1.2,
   };
   // Two videos share a row rather than stack as two bands. A band that would
-  // leave the story's last video alone (a band, a pair, then one: four
-  // landscapes) gives way, and the four run as two pairs.
+  // leave the story's last landscape alone (a band, a pair, then one: four
+  // landscapes) gives way, and the four run as two pairs. A lone portrait
+  // keeps its row, where it stands at the cap (WWE 2K).
   const marked = $derived(
     tiles.map((t, i) => ({ ...t, feature: i === 0 && t.ratio > 1 && tiles.length !== 2 })),
   );
@@ -79,7 +80,9 @@
   const rest = $derived(wall ? marked.slice(SHOWN) : []);
   const leavesOneAlone = (rows: Row<Tile>[]) => {
     const [prev, last] = rows.slice(-2);
-    return rows.length > 2 && !prev.feature && last.items.length === 1;
+    return (
+      rows.length > 2 && !prev.feature && last.items.length === 1 && last.items[0].item.ratio > 1
+    );
   };
   const shownRows = $derived.by(() => {
     if (wall) return packRows(shown, grid);
