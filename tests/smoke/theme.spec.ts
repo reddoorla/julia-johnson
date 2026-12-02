@@ -107,8 +107,9 @@ test.describe("the theme toggle", () => {
   );
 
   // The a11y gate (`pnpm test:a11y`) audits Night. This audits Day on the same
-  // routes, the same tags, plus the two places Day keeps black: the photo
-  // viewer and, at 390, the open menu.
+  // routes, the same tags, plus a hovered footer link (the footer stays black
+  // and its links turn muted on hover) and, at 390, the open menu. The photo
+  // viewer has its own test below.
   test("every page is AA in Day", { tag: "@smoke" }, async ({ page }) => {
     test.setTimeout(5 * 60_000);
     await storeDay(page);
@@ -118,9 +119,17 @@ test.describe("the theme toggle", () => {
       await page.addStyleTag({
         content: "*,*::before,*::after{transition:none!important;animation:none!important;}",
       });
-      const { violations } = await axe(page).withTags(tags).analyze();
+      const { violations, incomplete } = await axe(page).withTags(tags).analyze();
       for (const v of violations)
         found.push(`${where} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+      // axe files text the same colour as its ground (1:1) as "incomplete",
+      // not a violation, in case it is hidden on purpose. A theme swap that
+      // misses a `text-white` makes exactly that, so it fails here.
+      const contrast = incomplete.find((v) => v.id === "color-contrast")?.nodes ?? [];
+      for (const n of contrast) {
+        const keys = n.any.map((c) => (c.data as { messageKey?: string } | null)?.messageKey);
+        if (keys.includes("equalRatio")) found.push(`${where} 1:1 text: ${n.target.join(" ")}`);
+      }
     };
     for (const path of pkg.reddoor.a11yRoutes) {
       const response = await page.goto(path);
@@ -129,14 +138,9 @@ test.describe("the theme toggle", () => {
       await audit(path);
     }
 
-    await page.goto("/nairobi");
-    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-    await page
-      .getByRole("button", { name: /^Open larger:/ })
-      .first()
-      .click();
-    await expect(page.getByRole("dialog", { name: "Photo viewer" })).toBeVisible();
-    await audit("/nairobi, viewer open");
+    await page.goto("/privacy");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Privacy Policy" }).hover();
+    await audit("/privacy, a footer link hovered");
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
@@ -147,4 +151,49 @@ test.describe("the theme toggle", () => {
 
     expect(found).toEqual([]);
   });
+
+  // The viewer is black in both themes. No photo has a caption yet, and the
+  // caption is the viewer's one muted text, so one is written into /nairobi's
+  // page data (as photo-viewer-fit.spec.ts does; the rewrite needs the CSP
+  // bypassed, since it changes a page kit hashed).
+  test(
+    "the photo viewer stays Night on a Day page, caption included",
+    { tag: "@smoke" },
+    async ({ browser }) => {
+      const context = await browser.newContext({ bypassCSP: true });
+      const page = await context.newPage();
+      await storeDay(page);
+      const caption = "Nairobi on the trail above the dry wash, an hour before sunset.";
+      await page.route("**/nairobi", async (route) => {
+        const res = await route.fetch();
+        const body = (await res.text()).replaceAll(
+          "caption:null",
+          `caption:${JSON.stringify(caption)}`,
+        );
+        await route.fulfill({ response: res, body });
+      });
+      await page.goto("/nairobi");
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      expect(await theme(page)).toBe("day");
+      const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+      await expect(async () => {
+        await page
+          .getByRole("button", { name: /^Open larger:/ })
+          .first()
+          .click();
+        await expect(viewer).toBeVisible({ timeout: 1000 });
+      }).toPass({ timeout: 20_000 });
+      await expect(viewer.getByText(caption)).toBeVisible();
+      await page.addStyleTag({
+        content: "*,*::before,*::after{transition:none!important;animation:none!important;}",
+      });
+      const { violations } = await axe(page)
+        .include(".photo-viewer")
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      const found = violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" "))}`);
+      expect(found).toEqual([]);
+      await context.close();
+    },
+  );
 });
