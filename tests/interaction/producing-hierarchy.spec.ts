@@ -122,3 +122,44 @@ test("/producing: each card's accessible name in Chrome is her title as written"
   const links = nodes.filter((n) => n.role?.value === "link").map((n) => n.name?.value ?? "");
   for (const t of titles) expect(links).toContain(t);
 });
+
+// Round 1: at 320 with a 20px or 24px browser default, two columns of
+// Previous and Next ran their roles into each other ("EXPERIENTIALCOMMERCIAL").
+// They stack below sm now.
+test("a case study at 320 with a 24px default: Previous and Next do not overprint", async ({
+  browser,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 900 } });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Page.setFontSizes", { fontSizes: { standard: 24, fixed: 24 } });
+  await ready(page, "/producing/borderlands");
+  // The TEXT's boxes, not the links': overflowing text spills past its link.
+  const overlap = await page.evaluate(() => {
+    const nav = document.querySelector('nav[aria-label="More case studies"]')!;
+    const boxes = (a: Element | null) =>
+      a
+        ? [...a.querySelectorAll("span")]
+            .filter((s) => !s.querySelector("span") && s.getClientRects().length)
+            .flatMap((s) => {
+              const range = document.createRange();
+              range.selectNodeContents(s);
+              return [...range.getClientRects()];
+            })
+        : [];
+    const prev = boxes(nav.querySelector('a[rel="prev"]'));
+    const next = boxes(nav.querySelector('a[rel="next"]'));
+    let worst = 0;
+    for (const a of prev)
+      for (const b of next) {
+        const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (x > 0 && y > 0) worst = Math.max(worst, Math.min(x, y));
+      }
+    return { worst, both: prev.length > 0 && next.length > 0 };
+  });
+  expect(overlap.both).toBe(true);
+  expect(overlap.worst).toBe(0);
+  await ctx.close();
+});

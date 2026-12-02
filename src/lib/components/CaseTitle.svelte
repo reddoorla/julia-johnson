@@ -15,6 +15,6 @@
 
 <span class="block {nameClass}">{parts.name}</span>{#if parts.role}<span class="sr-only">
     {parts.separator}
-  </span><span class="mt-2 block font-body text-label text-ink-muted">
+  </span><span class="mt-2 block font-body text-label break-words text-ink-muted">
     {parts.role}
   </span>{/if}

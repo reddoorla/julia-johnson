@@ -47,7 +47,7 @@
      is not in the grid's order (no Previous or Next). -->
 <nav aria-label="More case studies" class="border-t border-white/30">
   {#if data.prev || data.next}
-    <ul class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-8 md:px-8 md:py-12">
+    <ul class="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 sm:gap-4 px-5 py-8 md:px-8 md:py-12">
       <li>
         {#if data.prev}
           <a
@@ -68,12 +68,12 @@
           </a>
         {/if}
       </li>
-      <li class="text-right">
+      <li class="sm:text-right">
         {#if data.next}
           <a
             href={data.next.href}
             rel="next"
-            class="group flex flex-col items-end gap-2"
+            class="group flex flex-col gap-2 sm:items-end"
             data-testid="case-next"
           >
             <span class="flex items-center gap-2 text-ui text-ink-muted">
