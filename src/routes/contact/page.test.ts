@@ -56,9 +56,16 @@ describe("the contact page's submit button", () => {
     expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(button.matches(":disabled")).toBe(false);
 
-    // The response is still on its way: settling has begun, but update() has
-    // not returned. The button must still be busy, and a second click must
-    // be cancelled, so the message is sent once.
+    // A second click while the request is in flight is cancelled.
+    const inFlight = vi.fn();
+    await act(() => {
+      enhanced.submit!({ cancel: inFlight });
+    });
+    expect(inFlight).toHaveBeenCalledOnce();
+
+    // The response is in, and update() is applying it but has not returned:
+    // the button must still be busy, and a click now is cancelled too, so
+    // the message is sent once.
     let respond!: () => void;
     let settled!: Promise<void>;
     await act(() => {

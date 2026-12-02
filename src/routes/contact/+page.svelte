@@ -90,9 +90,11 @@
             }
             // The refusal is drawn just above the button. With the button at
             // the screen's bottom edge (a thumb scrolls just far enough), it
-            // would push the focused button off screen and cut the refusal
+            // would push the button off screen and cut the refusal
             // mid-sentence. "nearest" scrolls only as far as needed; the site's
-            // reduced-motion rule makes it instant.
+            // reduced-motion rule makes it instant. Focus does not move: after
+            // Enter in a field, the field may scroll out of view, which is
+            // the price of showing the refusal.
             if (result.type === "failure") {
               await tick();
               sendButton?.scrollIntoView({ block: "nearest" });
