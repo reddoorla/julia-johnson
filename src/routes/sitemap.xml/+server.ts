@@ -11,13 +11,13 @@ export const prerender = false;
 /** Indexable routes that exist in the FILESYSTEM rather than in Prismic.
  *
  *  Everything below is discovered by querying the CMS, which structurally
- *  cannot see a hard-coded route. (The starter's /contact form lived here; this
- *  site has no form, so the route and its entry are gone.) Emitted even on an
+ *  cannot see a hard-coded route, so /contact (the starter's form, restored by
+ *  the design pass) is listed here. Emitted even on an
  *  un-wired placeholder clone, because the route exists there too.
  *
  *  Only genuinely public, indexable routes belong here — never /dev/*, the
  *  slice simulator or /preview (see NOINDEX_PREFIXES in $lib/seo). */
-const staticRoutes = () => (PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH]);
+const staticRoutes = () => ["/contact", ...(PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH])];
 
 export const GET: RequestHandler = async ({ fetch, url }) => {
   const origin = url.origin;

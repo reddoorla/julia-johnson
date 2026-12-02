@@ -74,14 +74,14 @@ export default { csp: { directives: { ...base } } };`,
   });
 });
 
-// Julia's site, not the bare starter any more: no form (the /contact route is
-// gone), the YouTube player its lite embeds load, and Vimeo trimmed from the
+// Julia's site, not the bare starter any more: the /contact form (restored by
+// the design pass, ask 7), the YouTube player its lite embeds load, and Vimeo trimmed from the
 // CSP because nothing uses it.
 describe("the site itself", () => {
-  it("lists Netlify and the YouTube its CSP admits, and no form, Vimeo, GA4 or fonts it never loads", async () => {
+  it("lists the form, Netlify and the YouTube its CSP admits, and no Vimeo, GA4 or fonts it never loads", async () => {
     const starter = join(dirname(fileURLToPath(import.meta.url)), "..");
     expect(await collectBuildServices(starter)).toEqual({
-      forms: false,
+      forms: true,
       newsletter: false,
       ga4: false,
       netlify: true,

@@ -105,5 +105,6 @@ export const smokeRoutes: SmokeRoute[] = [
       }
     : { path: "/", name: "home", hydrationMarker: HYDRATED },
   { path: "/privacy", name: "privacy policy", hydrationMarker: HYDRATED },
+  { path: "/contact", name: "contact form", hydrationMarker: HYDRATED },
   ...(isPlaceholderRepo ? [] : SITE_ROUTES),
 ];
