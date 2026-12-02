@@ -27,10 +27,13 @@
 }
 
 @theme {
-  --screen-sm: 560px;
-  --screen-md: 768px;
-  --screen-lg: 1024px;
-  --screen-xl: 1340px;
+  /* `sm:` is the brand sheet's 560px step. These were v3 `--screen-*`
+     names, which v4 never read, so `sm:` was 640px
+     (reddoorla/julia-johnson#20). md (48rem) and lg (64rem) are v4's
+     defaults, and xl stays v4's 80rem: the 1340px the starter named was
+     never in effect. Only ContentWidth's edge-fade constant still assumes
+     it (reddoorla/julia-johnson#31). */
+  --breakpoint-sm: 35rem;
 
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -104,9 +107,8 @@
      leading, tracking and weight, as a `text-*` utility or, for the display
      steps, as variables the About headlines read. Only the steps a
      page uses are here; the rest join as pages adopt them. The sheet steps
-     display down to 44px below 560px wide: that is `display-sm`. Switch it
-     at 35rem, not `sm:`: this file's `--screen-sm` is a v3 name that v4
-     never reads (its `sm:` is 640px; reddoorla/julia-johnson#20).
+     display down to 44px below 560px wide: that is `display-sm`, switched
+     at `sm:` (35rem).
      Instrument Serif is never set under 24px; nothing is set under 13px. */
   --text-display: 4rem;
   --text-display--line-height: 1;
