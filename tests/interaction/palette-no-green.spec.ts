@@ -4,9 +4,10 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 // Her colours are white, black and the Nairobi photos' (the operator,
 // 2026-12-01: "I would kill the green in the footer, white black and nairobi
 // are her colors"). This scans what each page paints, every element's text,
-// background, border, fill, stroke and outline colour, for a green. A colour
-// on a page is a design value, so this is scaffold tier: if a human brings a
-// green back on purpose, this test is what changes.
+// background, four border sides, fill, stroke and outline colour (not
+// pseudo-elements or shadows), for a green. A colour on a page is a design
+// value, so this is scaffold tier: if a human brings a green back on
+// purpose, this test is what changes.
 const isGreen = (rgba: number[]) => {
   const [r, g, b, a] = rgba;
   if (a === 0) return false;
@@ -41,12 +42,16 @@ for (const path of ["/", "/producing", "/about", "/nairobi", "/privacy"]) {
       };
       const out: { el: string; prop: string; rgba: number[] }[] = [];
       for (const el of document.querySelectorAll("body *")) {
+        // Not painted: hidden itself or inside a hidden ancestor.
+        if (!el.checkVisibility({ visibilityProperty: true })) continue;
         const cs = getComputedStyle(el);
-        if (cs.display === "none" || cs.visibility === "hidden") continue;
         for (const prop of [
           "color",
           "backgroundColor",
           "borderTopColor",
+          "borderRightColor",
+          "borderBottomColor",
+          "borderLeftColor",
           "fill",
           "stroke",
           "outlineColor",

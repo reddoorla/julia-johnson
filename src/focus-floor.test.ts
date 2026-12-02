@@ -81,10 +81,9 @@ describe("the keyboard-focus floor", () => {
     expect(style, "the floor's outline has no style, so it draws nothing").toBeDefined();
     expect(["none", "hidden"]).not.toContain(style);
     // Julia's site paints three grounds (white nav, black page and footer,
-    // the surface band),
-    // so its ring is currentColor: the element's own text colour,
-    // which theme-contrast.test.ts holds to AA on its ground. A fixed token
-    // ring was invisible on most of them. The @smoke test "every focus
+    // the surface band), so its ring is currentColor: the element's own
+    // text colour, which theme-contrast.test.ts holds to AA on its ground. A
+    // fixed token ring was invisible on most of them. The @smoke test "every focus
     // ring contrasts with its ground" measures the drawn ring on real pages.
     const ringDecl = [
       ...floor.matchAll(
