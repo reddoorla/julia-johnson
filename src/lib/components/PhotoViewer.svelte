@@ -149,6 +149,7 @@
   aria-describedby={statusId}
   tabindex="-1"
   data-dismiss
+  data-theme="night"
   class="photo-viewer z-[100] m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-black p-0 text-white backdrop:bg-transparent"
 >
   <!-- Rendered only while open: an <img> inside a closed <dialog> still

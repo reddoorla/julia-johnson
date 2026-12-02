@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import adapter from "@sveltejs/adapter-netlify";
@@ -81,6 +82,21 @@ const originOf = (value) => {
   }
 };
 export const productionOrigin = originOf(process.env.URL) ?? null;
+
+// The theme script in app.html (`<script id="theme-init">`) sets Day on <html>
+// before first paint. script-src has no 'unsafe-inline' and kit nonces only
+// its own scripts, so it is allowed by its hash, computed here from the file
+// rather than transcribed: an edit to the script changes the hash with it. No
+// script there means no hash, and a build that would ship a blocked script.
+const appHtml = readFileSync(new URL("./src/app.html", import.meta.url), "utf-8");
+const themeScript = appHtml.match(/<script id="theme-init">([\s\S]*?)<\/script>/);
+if (!themeScript) {
+  throw new Error(
+    'src/app.html has no <script id="theme-init">; the theme cannot be set before paint.',
+  );
+}
+/** @type {`sha256-${string}`} */
+export const THEME_SCRIPT_HASH = `sha256-${createHash("sha256").update(themeScript[1].replaceAll("\r\n", "\n")).digest("base64")}`;
 
 // SvelteKit 3 refuses `svelte.config.js` (`config_file_unsupported`): its
 // configuration is passed to the `sveltekit(...)` plugin in vite.config.ts,
@@ -195,6 +211,8 @@ const config = {
         // workaround.
         "unsafe-hashes",
         SVELTE_EVENT_REPLAY_HASH,
+        // The theme script in app.html, by its computed hash (above).
+        THEME_SCRIPT_HASH,
         // Cloudflare Turnstile contact-form widget (enable via PUBLIC_TURNSTILE_SITE_KEY).
         "https://challenges.cloudflare.com",
         // The first-visit intro's pre-paint script (src/lib/intro/first-visit-script.js).

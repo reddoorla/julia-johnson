@@ -3,7 +3,6 @@
   import { enhance } from "$app/forms";
   import Field from "$lib/components/Field.svelte";
   import TurnstileWidget from "$lib/components/TurnstileWidget.svelte";
-  import PrivacyNotice from "$lib/components/PrivacyNotice.svelte";
   import type { ActionData, PageData } from "./$types";
 
   let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -35,7 +34,7 @@
   false and the form is shown disabled under a note.
 
   Her page is black; the form sits on a white panel, the reel's white frame
-  again, so the shared Field and PrivacyNotice keep the contrast they were
+  again, so the shared Field keeps the contrast they were
   drawn for. The page is not a <main>: the layout's <main> wraps it.
 -->
 <div class="mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
@@ -44,14 +43,17 @@
     <p class="mt-4 text-body text-ink-muted">
       Or email <a
         href={`mailto:${data.contactEmail}`}
-        class="text-white underline underline-offset-4 [overflow-wrap:anywhere] hover:text-sandstone"
+        class="text-ink underline underline-offset-4 [overflow-wrap:anywhere] hover:text-link"
       >
         {data.contactEmail}
       </a>.
     </p>
   {/if}
 
-  <div class="mt-8 bg-white p-5 text-black md:p-8">
+  <!-- A white panel in both themes, so its controls are drawn light:
+       under Night's `color-scheme: dark` an autofilled field would take
+       white text on a pale blue (about 1.9:1, round 1). -->
+  <div class="mt-8 border border-line bg-white p-5 text-black [color-scheme:light] md:p-8">
     <!-- One-and-done: on success the form unmounts. -->
     {#if form?.success}
       <!-- tabindex=-1 so the effect above can move focus here; role=status
@@ -144,15 +146,14 @@
           <TurnstileWidget />
         </fieldset>
 
-        <!-- Outside the dimmed fieldset: the notice's link stays at full
-             contrast, and the button is disabled on its own while the form
-             cannot send. While sending it stays focusable (aria-disabled, not
+        <!-- Outside the dimmed fieldset: the button is disabled on its own
+             while the form cannot send. (The privacy line that sat here was
+             removed at the operator's word; the footer links the policy.) While sending it stays focusable (aria-disabled, not
              disabled, so focus is not dropped to <body> if the send fails),
              keeps label and ground at full strength and says so (aria-busy, a
              wait cursor). The site's focus ring takes the text colour, white
              here on a white panel, so the button draws its own in black. -->
         <div class="mt-4 space-y-4">
-          <PrivacyNotice />
           <!-- Next to the button, where focus stays after a failed send, so the
                refusal is on screen (at the top of the panel it was scrolled
                out of view on a short phone), and outside the dimmed fieldset

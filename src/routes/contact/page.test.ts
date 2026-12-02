@@ -163,11 +163,12 @@ describe("the contact page's confirmation", () => {
   });
 });
 
-describe("the contact form's privacy notice", () => {
-  it("sits inside the form and links to the privacy page", () => {
+describe("the contact form's privacy line", () => {
+  // Removed at the operator's word (2026-12-02); the footer links the policy.
+  it("is not in the form", () => {
     const { container } = render(ContactPage, props());
-    const link = container.querySelector("form [data-testid='privacy-notice'] a");
-    expect(link?.getAttribute("href")).toBe("/privacy");
+    expect(container.querySelector("[data-testid='privacy-notice']")).toBeNull();
+    expect(container.querySelector('form a[href="/privacy"]')).toBeNull();
   });
 });
 
@@ -201,7 +202,7 @@ describe("the contact page before the ingest variables are set", () => {
     for (const c of controls) expect((c as HTMLInputElement).matches(":disabled")).toBe(false);
   });
 
-  it("shows a refused send at full strength, after the privacy notice and just before the button, outside the dimmed fieldset", () => {
+  it("shows a refused send at full strength, after every field and just before the button, outside the dimmed fieldset", () => {
     for (const configured of [true, false]) {
       const { getByRole } = render(ContactPage, props({ error: "Refused." }, configured));
       const alert = getByRole("alert");
@@ -215,8 +216,6 @@ describe("the contact page before the ingest variables are set", () => {
       for (const f of fields)
         expect(f.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(alert.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-      const notice = document.querySelector("form [data-testid='privacy-notice']")!;
-      expect(notice.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       cleanup();
     }
   });

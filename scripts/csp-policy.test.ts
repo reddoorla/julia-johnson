@@ -66,6 +66,26 @@ describe("the template's Content-Security-Policy", () => {
   });
 });
 
+// The theme script in app.html sets Day before first paint. Hashed here
+// independently of the config, from the file as it is, so a stale or missing
+// hash fails in milliseconds; tests/smoke/theme.spec.ts proves the browser runs it.
+describe("the theme script under this site's policy", () => {
+  const html = readFileSync(new URL("../src/app.html", import.meta.url), "utf8");
+  const body = html.match(/<script id="theme-init">([\s\S]*?)<\/script>/)?.[1];
+
+  it("is in app.html", () => {
+    expect(body).toBeTruthy();
+  });
+
+  it("is allowed by its exact hash", async () => {
+    const { createHash } = await import("node:crypto");
+    const hash = `sha256-${createHash("sha256")
+      .update((body ?? "").replaceAll("\r\n", "\n"))
+      .digest("base64")}`;
+    expect(scriptSrc).toContain(hash);
+  });
+});
+
 describe("the Prismic toolbar under this site's policy", () => {
   const directives = config.csp?.directives ?? {};
   const prismicConfig = JSON.parse(
