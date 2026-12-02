@@ -75,7 +75,9 @@ describe("the contact page before the ingest variables are set", () => {
   // form must not look like it takes messages it would refuse.
   it("says the form is not taking messages, offers the email, and disables every control", () => {
     const { container, getByRole } = render(ContactPage, props(null, false));
-    expect(getByRole("status").textContent).toMatch(/isn.t taking messages/);
+    expect(getByRole("status").textContent?.replace(/\s+/g, " ").trim()).toBe(
+      "This form isn't taking messages yet. Please email julia@example.com instead.",
+    );
     expect(getByRole("status").querySelector("a")?.getAttribute("href")).toBe(
       "mailto:julia@example.com",
     );

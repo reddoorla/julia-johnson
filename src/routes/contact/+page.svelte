@@ -67,10 +67,9 @@
           class="mb-6 border-l-4 border-coat pl-4 text-body"
           data-testid="form-unavailable"
         >
-          This form isn't taking messages yet.{#if data.contactEmail}
-            Please email <a href={`mailto:${data.contactEmail}`} class="underline">
-              {data.contactEmail}
-            </a> instead.{/if}
+          This form isn't taking messages yet.{#if data.contactEmail}{" "}Please email
+            <a href={`mailto:${data.contactEmail}`} class="underline">{data.contactEmail}</a>
+            instead.{/if}
         </p>
       {/if}
       <form
@@ -83,7 +82,8 @@
           };
         }}
       >
-        <fieldset disabled={!data.ingestConfigured} class="space-y-4">
+        <!-- Dimmed while it cannot send: a disabled form should look it. -->
+        <fieldset disabled={!data.ingestConfigured} class="space-y-4 disabled:opacity-50">
           <legend class="sr-only">Send a message</legend>
           {#if form?.error}
             <p role="alert" class="border-l-4 border-red-700 pl-4 text-body text-red-800">
