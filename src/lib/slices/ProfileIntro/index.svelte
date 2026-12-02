@@ -164,7 +164,7 @@
      drops to the muted ink. */
   .profile-panel :global(p + ul) {
     padding-left: 1rem;
-    border-left: 1px solid color-mix(in srgb, var(--color-white) 30%, transparent);
+    border-left: 1px solid color-mix(in srgb, var(--color-ink) 30%, transparent);
     color: var(--color-ink-muted);
   }
   .profile-panel :global(ul + p) {

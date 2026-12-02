@@ -87,7 +87,7 @@ if (!themeScript) {
   );
 }
 /** @type {`sha256-${string}`} */
-export const THEME_SCRIPT_HASH = `sha256-${createHash("sha256").update(themeScript[1]).digest("base64")}`;
+export const THEME_SCRIPT_HASH = `sha256-${createHash("sha256").update(themeScript[1].replaceAll("\r\n", "\n")).digest("base64")}`;
 
 // SvelteKit 3 refuses `svelte.config.js` (`config_file_unsupported`): its
 // configuration is passed to the `sveltekit(...)` plugin in vite.config.ts,

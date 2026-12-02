@@ -65,7 +65,7 @@ describe("the theme script under this site's policy", () => {
   it("is allowed by its exact hash", async () => {
     const { createHash } = await import("node:crypto");
     const hash = `sha256-${createHash("sha256")
-      .update(body ?? "")
+      .update((body ?? "").replaceAll("\r\n", "\n"))
       .digest("base64")}`;
     expect(scriptSrc).toContain(hash);
   });

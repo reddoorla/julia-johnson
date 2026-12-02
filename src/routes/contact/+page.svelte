@@ -51,7 +51,10 @@
     </p>
   {/if}
 
-  <div class="mt-8 border border-line bg-white p-5 text-black md:p-8">
+  <!-- A white panel in both themes, so its controls are drawn light:
+       under Night's `color-scheme: dark` an autofilled field would take
+       white text on a pale blue (about 1.9:1, round 1). -->
+  <div class="mt-8 border border-line bg-white p-5 text-black [color-scheme:light] md:p-8">
     <!-- One-and-done: on success the form unmounts. -->
     {#if form?.success}
       <!-- tabindex=-1 so the effect above can move focus here; role=status

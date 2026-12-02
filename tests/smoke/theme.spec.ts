@@ -74,21 +74,84 @@ test.describe("the theme toggle", () => {
 
   // The head script, not hydration, must set Day: with the app's own scripts
   // refused, nothing but app.html's inline script can write the attribute, and
-  // it runs only if the CSP allows it.
+  // it runs only if the CSP allows it. /about is prerendered (the policy is a
+  // <meta>); /contact is server-rendered (a header with a nonce).
+  for (const path of ["/about", "/contact"]) {
+    test(
+      `a stored Day is on <html> before any app script runs, under the CSP (${path})`,
+      { tag: "@smoke" },
+      async ({ page }) => {
+        const refused: string[] = [];
+        page.on("console", (m) => {
+          if (/Content Security Policy/i.test(m.text())) refused.push(m.text());
+        });
+        await page.route(/\/(_app|src|node_modules|@vite|@fs|@id|\.svelte-kit)\//, (r) =>
+          r.abort(),
+        );
+        await storeDay(page);
+        await page.goto(path);
+        await expect(page.locator(HYDRATED)).not.toBeAttached();
+        expect(await theme(page)).toBe("day");
+        // And the toggle already says so, before hydration.
+        await expect(page.locator("[data-theme-toggle]").first()).toHaveAttribute(
+          "aria-pressed",
+          "true",
+        );
+        expect(refused).toEqual([]);
+      },
+    );
+  }
+
+  // Round 1: each toggle kept its own state, so the bar's (mounted, hidden
+  // below lg) still said Night after the menu's chose Day, and its first
+  // press did nothing. A tablet turned across 1024 does exactly this.
   test(
-    "a stored Day is on <html> before any app script runs, under the CSP",
+    "the bar's toggle follows a choice made in the menu",
     { tag: "@smoke" },
     async ({ page }) => {
-      const refused: string[] = [];
-      page.on("console", (m) => {
-        if (/Content Security Policy/i.test(m.text())) refused.push(m.text());
-      });
-      await page.route(/\/(_app|src|node_modules|@vite|@fs|@id|\.svelte-kit)\//, (r) => r.abort());
-      await storeDay(page);
+      await page.setViewportSize({ width: 768, height: 1024 });
       await page.goto("/about");
-      await expect(page.locator(HYDRATED)).not.toBeAttached();
-      expect(await theme(page)).toBe("day");
-      expect(refused).toEqual([]);
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      await page.getByRole("button", { name: "Open menu" }).click();
+      const menu = page.getByRole("dialog", { name: "Menu" });
+      await menu.getByRole("button", { name: "Light theme" }).click();
+      await menu.getByRole("button", { name: "Close menu" }).click();
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const bar = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
+      await expect(bar).toHaveAttribute("aria-pressed", "true");
+      await bar.click();
+      expect(await theme(page)).toBe("night");
+      await expect(bar).toHaveAttribute("aria-pressed", "false");
+    },
+  );
+
+  test("a choice made in another tab reaches this one", { tag: "@smoke" }, async ({ context }) => {
+    const [first, second] = [await context.newPage(), await context.newPage()];
+    for (const p of [first, second]) {
+      await p.setViewportSize({ width: 1280, height: 800 });
+      await p.goto("/about");
+      await expect(p.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    }
+    await first.getByRole("navigation").getByRole("button", { name: "Light theme" }).click();
+    await expect.poll(() => theme(second)).toBe("day");
+    await expect(
+      second.getByRole("navigation").getByRole("button", { name: "Light theme" }),
+    ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  // The contact form sits on a white panel in both themes. Its controls must
+  // be drawn light even on Night, whose page is `color-scheme: dark`, or an
+  // autofilled field takes white text on pale blue (round 1).
+  test(
+    "the contact panel keeps light form controls on Night",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/contact");
+      expect(await theme(page)).not.toBe("day");
+      const scheme = await page
+        .getByRole("textbox", { name: /Name/ })
+        .evaluate((el) => getComputedStyle(el).colorScheme);
+      expect(scheme).toBe("light");
     },
   );
 

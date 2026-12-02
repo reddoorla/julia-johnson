@@ -119,7 +119,7 @@
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-line bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
     <a href="/" class="flex items-center text-lg font-bold">
       {#if logo}

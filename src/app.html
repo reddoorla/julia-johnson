@@ -57,7 +57,7 @@
     </noscript>
     %sveltekit.head%
     <!-- Day before first paint (app.css `[data-theme="day"]`). A visitor's
-         choice is in localStorage under "jj-theme" ($lib/theme.ts); this sets
+         choice is in localStorage under "jj-theme" ($lib/theme.svelte.ts); this sets
          it on <html> while the head is still parsing, so a Day page never
          paints Night first. With no choice, or no script, the page is Night.
          It sits after %sveltekit.head% so that on prerendered pages the CSP
@@ -66,8 +66,15 @@
          so editing the script cannot leave a stale hash behind. -->
     <script id="theme-init">
       try {
-        if (localStorage.getItem("jj-theme") === "day")
+        if (localStorage.getItem("jj-theme") === "day") {
           document.documentElement.dataset.theme = "day";
+          // The toggles render "not pressed" on the server; say pressed
+          // before hydration too, so a Day page never announces Night.
+          document.addEventListener("DOMContentLoaded", () => {
+            for (const button of document.querySelectorAll("[data-theme-toggle]"))
+              button.setAttribute("aria-pressed", "true");
+          });
+        }
       } catch {}
     </script>
   </head>
