@@ -69,12 +69,15 @@ test.describe("with her content", () => {
       ["About", "/about"],
       ["Producing", "/producing"],
       ["Nairobi", "/nairobi"],
+      // Contact took Email's place (design pass, ask 7); the mailto moved to
+      // the contact page as a secondary link.
+      ["Contact", "/contact"],
     ]) {
       await nav.getByRole("link", { name, exact: true }).click();
       await expect(page).toHaveURL(path);
       await expect(page.getByRole("main")).not.toBeEmpty();
     }
-    await expect(nav.getByRole("link", { name: "Email", exact: true })).toHaveAttribute(
+    await expect(page.getByRole("main").getByRole("link", { name: /@/ }).first()).toHaveAttribute(
       "href",
       /^mailto:/,
     );
