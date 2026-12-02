@@ -126,41 +126,12 @@
   let releasedOnDark = false;
   function onpointerdown(e: PointerEvent) {
     pressedOnDark = dismissable(e.target);
-    revealOnSettle = false;
   }
   function onpointerup(e: PointerEvent) {
     releasedOnDark = dismissable(e.target);
   }
   function onclick(e: MouseEvent) {
     if (pressedOnDark && releasedOnDark && dismissable(e.target)) open = false;
-  }
-
-  // A focus change during a keyboard scroll: Chromium animates the scroll, and
-  // a Shift+Tab within ~120ms of an ArrowDown left Previous under the short
-  // screen's band, because the running scroll overrode the focus scroll that
-  // honours `scroll-padding-top` (review round 6). So for a second after a
-  // focus change, every `scrollend` reveals the focused control: Chromium
-  // fires one mid-animation, so a single reveal missed at a 60-110ms gap,
-  // and a flag with no expiry snapped back a later screen reader or
-  // find-in-page scroll to the caption (round 7). The visitor's own
-  // scrolling (a key, a wheel, a press) cancels it, or the first such
-  // scroll would be pulled back toward the focused control. No test turns
-  // that cancel red.
-  let revealOnSettle = false;
-  const scrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
-  let revealUntil = 0;
-  function onfocusin() {
-    revealOnSettle = true;
-    revealUntil = performance.now() + 1000;
-  }
-  function ondialogkeydown(e: KeyboardEvent) {
-    if (scrollKeys.has(e.key)) revealOnSettle = false;
-  }
-  function onscrollend() {
-    if (!revealOnSettle || performance.now() > revealUntil) return;
-    const a = document.activeElement;
-    if (a instanceof HTMLElement && a !== dialogEl && dialogEl?.contains(a))
-      a.scrollIntoView({ block: "nearest" });
   }
 
   // The live region speaks the photo's description with its number: focus
@@ -185,10 +156,6 @@
   {onclick}
   {onpointerdown}
   {onpointerup}
-  {onfocusin}
-  {onscrollend}
-  onkeydown={ondialogkeydown}
-  onwheel={() => (revealOnSettle = false)}
   aria-label={label}
   aria-describedby={statusId}
   tabindex="-1"

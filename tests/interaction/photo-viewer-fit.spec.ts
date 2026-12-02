@@ -217,27 +217,10 @@ test.describe("on a short screen with a caption, 320×200", () => {
     expect([...seen].sort()).toEqual(["Close", "Next photo", "Previous photo"]);
   });
 
-  // Round 6: a Shift+Tab with no gap; round 7: one 80ms after, when Chromium
-  // has already fired a mid-animation scrollend.
-  for (const gap of [0, 80]) {
-    test(`/nairobi: Shift+Tab ${gap}ms after an arrow-key scroll still lands clear of the band`, async ({
-      page,
-    }) => {
-      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-      const viewer = await openWithCaption(page);
-      for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
-      if (gap) await page.waitForTimeout(gap);
-      await page.keyboard.press("Shift+Tab");
-      await settle(viewer);
-      const f = await focused(page);
-      expect(f.name).toBe("Previous photo");
-      expect(f.top, "Previous is under the band").toBeGreaterThanOrEqual(f.bandFoot - 1);
-    });
-  }
-
-  // Round 7: the reveal outlived its focus change, so a later scroll that is
-  // not a key, wheel or press (a screen reader's cursor, find in page) was
-  // pulled back and the caption left the screen.
+  // Rounds 6 to 8 tried revealing a focused arrow when a keyboard scroll
+  // settled; each version pulled back a later scroll from no key or press (a
+  // screen reader's cursor, find in page), and the mechanism was removed. This
+  // case guards against any such snap-back coming back.
   test("/nairobi: a later scroll to the caption, from no key or press, stays put", async ({
     page,
   }) => {
