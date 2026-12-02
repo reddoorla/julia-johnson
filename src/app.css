@@ -492,3 +492,37 @@ main > section.hero-band:first-child {
     filter: blur(0.5px);
   }
 }
+
+/* The page swap (src/lib/utils/pageSwap.ts): on a client navigation the
+   browser snapshots the page, and the root, which is the content, cross-fades.
+   The nav and the footer are named, so they are snapshotted apart from the
+   root and never fade: the nav sits still, and the footer is simply where the
+   incoming page puts it. TransitionOverlay's full-screen black wash, which
+   covered the nav too, is what this replaced. Under reduced motion no view
+   transition starts at all (the swap is instant), so nothing here needs a
+   reduced-motion opt-out. */
+[data-swap-keep="nav"] {
+  view-transition-name: site-nav;
+}
+
+[data-swap-keep="footer"] {
+  view-transition-name: site-footer;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-group(site-nav),
+::view-transition-group(site-footer),
+::view-transition-new(site-nav),
+::view-transition-new(site-footer) {
+  animation: none;
+}
+
+::view-transition-old(site-nav),
+::view-transition-old(site-footer) {
+  display: none;
+}

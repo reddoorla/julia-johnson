@@ -18,7 +18,11 @@ import { createRawSnippet } from "svelte";
 // layout's whole tree to mount (onMount), which a write during init would not.
 // Console errors on a smoke route are what catch a broken page.
 
-vi.mock("$app/navigation", () => ({ afterNavigate: vi.fn(), beforeNavigate: vi.fn() }));
+vi.mock("$app/navigation", () => ({
+  afterNavigate: vi.fn(),
+  beforeNavigate: vi.fn(),
+  onNavigate: vi.fn(),
+}));
 vi.mock("$app/state", () => ({
   page: { data: {}, url: new URL("https://example.com/"), params: {}, status: 200 },
 }));

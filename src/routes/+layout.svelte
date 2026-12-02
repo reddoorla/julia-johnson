@@ -1,17 +1,18 @@
 <script lang="ts">
   import PrismicPreview from "$lib/components/PrismicPreview.svelte";
   import { page } from "$app/state";
-  import { afterNavigate, beforeNavigate } from "$app/navigation";
+  import { afterNavigate, beforeNavigate, onNavigate } from "$app/navigation";
   import { onMount } from "svelte";
   import { repositoryName } from "$lib/prismicio";
   import "../app.css";
   import Seo from "$lib/components/Seo.svelte";
   import { composeTitle, DEFAULT_OG_IMAGE, isNoindexPage, NOINDEX_ENFORCED } from "$lib/seo";
-  import TransitionOverlay from "$lib/components/TransitionOverlay.svelte";
   import Nav from "$lib/components/Nav.svelte";
   import Footer from "$lib/components/Footer.svelte";
   import { loadSiteConfig, footerColumns } from "$lib/site-config";
   import { disableSmoothScroll, restoreSmoothScroll } from "$lib/utils/instantNavScroll";
+  import { browserSwapEnv, crossFadePageSwap } from "$lib/utils/pageSwap";
+  import { prefersReducedMotion } from "$lib/transitions";
 
   let { data, children } = $props();
 
@@ -24,6 +25,12 @@
   // instantly instead of gliding under app.css's smooth-scroll. See the util.
   beforeNavigate(disableSmoothScroll);
   afterNavigate(restoreSmoothScroll);
+
+  // The page swap: the content cross-fades and the nav and footer stay put
+  // (src/lib/utils/pageSwap.ts). It replaced TransitionOverlay's full-screen
+  // black wash, which covered the nav too, so every page change read as the
+  // whole site redrawing.
+  onNavigate((navigation) => crossFadePageSwap(navigation, browserSwapEnv(prefersReducedMotion())));
 
   // Evidence that script has taken the page over, for tests/smoke/routes.ts
   // (reddoor-maintenance#947): only a mounted root layout writes it, so it is
@@ -70,7 +77,6 @@
     text={siteConfig.footer.text}
   />
 </div>
-<TransitionOverlay />
 {#if data.isPreviewSession}
   <PrismicPreview {repositoryName} />
 {/if}

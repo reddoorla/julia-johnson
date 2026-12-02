@@ -2,6 +2,8 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Menu from "@lucide/svelte/icons/menu";
   import X from "@lucide/svelte/icons/x";
+  import { afterNavigate } from "$app/navigation";
+  import { tick } from "svelte";
   import { trapFocus } from "$lib/actions/trapFocus";
   import { fade } from "$lib/transitions";
   import type { NavItem } from "$lib/site-config";
@@ -39,11 +41,49 @@
   // route falls back to the site-config `items`/`logo` dropdown nav.
   const useNavLinks = $derived(navLinks.length > 0);
 
-  const openMenu = () => (isMenuOpen = true);
+  const openMenu = () => {
+    closedForNavigation = false;
+    isMenuOpen = true;
+  };
   const closeMenu = () => {
     isMenuOpen = false;
     openMobileIndex = null;
   };
+
+  // A menu link that leaves the page keeps the menu up until the new page is
+  // in, and the menu closes in the same update (afterNavigate below). The page
+  // swap (src/lib/utils/pageSwap.ts) then cross-fades from the menu straight
+  // to the new page. Closed on the tap instead, the menu vanished in one frame
+  // (its fade is local to an inner {#if}, so it never plays) and the OLD page
+  // showed before the swap began: measured at 390, white menu, then 2 frames
+  // of the old page, then the fade. A tap that will not navigate here (the
+  // page already showing, or a modifier for a new tab) closes at once, as it
+  // always did.
+  let closedForNavigation = false;
+  const closeForLink = (event: MouseEvent) => {
+    const link = event.currentTarget as HTMLAnchorElement;
+    const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (newTab || link.origin !== location.origin || link.pathname === location.pathname) {
+      closeMenu();
+    }
+  };
+
+  afterNavigate(async () => {
+    if (!isMenuOpen) return;
+    const hadFocus = document.getElementById(MENU_ID)?.contains(document.activeElement) ?? false;
+    closedForNavigation = true;
+    closeMenu();
+    // SvelteKit resets focus to the top of the new page only when focus is
+    // on <body>, and here it was on the tapped link, inside the menu. Do the
+    // same reset it would have (its reset_focus): <body>, so the next Tab
+    // reaches the skip link, not the trigger.
+    if (!hadFocus) return;
+    await tick();
+    const body = document.body;
+    body.tabIndex = -1;
+    body.focus({ preventScroll: true });
+    body.removeAttribute("tabindex");
+  });
 
   /** The overlay's id, so the trigger and the Close can both point at it. The
    *  trigger unmounts while the menu is open and the overlay renders its own
@@ -89,7 +129,10 @@
 {#if useNavLinks}
   <!-- navLinks (per-route override) chrome: inline links on desktop,
        focus-trapped full-screen menu on mobile. -->
-  <nav class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4">
+  <nav
+    data-swap-keep="nav"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4"
+  >
     <a href="/" class="text-lg font-bold">Logo</a>
 
     <div class="hidden items-center gap-8 lg:flex">
@@ -118,6 +161,7 @@
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
+    data-swap-keep="nav"
     class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
     <a href="/" class="flex items-center text-lg font-bold">
@@ -215,7 +259,10 @@
       id={MENU_ID}
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{
+        onEscape: closeMenu,
+        restoreFocus: () => (closedForNavigation ? null : openButtonEl),
+      }}
     >
       <button
         type="button"
@@ -232,7 +279,7 @@
       </button>
 
       {#each navLinks as link (link.href)}
-        <a href={link.href} class="px-4 py-3" onclick={closeMenu}>{link.text}</a>
+        <a href={link.href} class="px-4 py-3" onclick={closeForLink}>{link.text}</a>
       {/each}
     </div>
   {:else}
@@ -243,7 +290,10 @@
       id={MENU_ID}
       class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{
+        onEscape: closeMenu,
+        restoreFocus: () => (closedForNavigation ? null : openButtonEl),
+      }}
     >
       <button
         type="button"
@@ -275,7 +325,7 @@
             {#if openMobileIndex === i}
               {#each item.children as child, ci (ci)}
                 {#if child.href}
-                  <a href={child.href} class="px-4 py-2 opacity-80" onclick={closeMenu}>
+                  <a href={child.href} class="px-4 py-2 opacity-80" onclick={closeForLink}>
                     {child.label}
                   </a>
                 {:else}
@@ -285,7 +335,7 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-2 font-heading text-4xl" onclick={closeMenu}>
+          <a href={item.href} class="px-4 py-2 font-heading text-4xl" onclick={closeForLink}>
             {item.label}
           </a>
         {:else}
