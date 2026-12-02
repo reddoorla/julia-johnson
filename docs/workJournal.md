@@ -1074,3 +1074,11 @@ The phone's 72svh cap is untested, because no thumbnail is portrait. That gap, a
 - no seams in Night, in Day, or under forced colours.
 
 `pnpm verify`: 63 tests and 0 axe violations. R2 and R9: 7 of 7 PASS on the preview. Checked on staging at 390 at 12:32pm PT: all seven case studies' hero boxes match their images (1.778, or 1.5 for Mass Reveal), and every h1 is on the first screen. At 1280 and 1920, the h1 positions are unchanged.
+
+## 2026-12-02 — Amazon MGM drops its scrolling "television series" marquee (content, Prismic release "Amazon MGM: drop the "television series" marquee")
+
+**The operator's word, on staging: "kill the scrolling television series bit … it screams squarespace".** The scrolling band was a `marquee` slice between Amazon MGM's carousel and its photo grid, holding only the words "television series". The words are not lost: they are already the page's role line under the h1 ("Television Series"). The change is content only, made in Prismic release `axCQlxEAAPqPg54D` (https://julia-johnson.prismic.io/builder/upcoming/axCQlxEAAPqPg54D), published at about 1:43pm PT. The release takes out that one slice; the diff shows nothing else changed. The carousel now runs straight into the key-art grid.
+
+**No other document uses the marquee:** all 11 published documents were checked. The `Marquee` slice's code and model stay. Deleting a model is the operator's call in the Prismic dashboard, and the code costs nothing while unused.
+
+**Staging does not rebuild on a Prismic publish.** No webhook connects Prismic to the staging build hook (left as the operator's decision 4 in the staging-check entry above). Eight minutes after the publish, staging still served the marquee, so this entry's own merge is what rebuilds staging.
