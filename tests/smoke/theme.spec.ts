@@ -178,6 +178,11 @@ test.describe("the theme toggle", () => {
   test("every page is AA in Day", { tag: "@smoke" }, async ({ page }) => {
     test.setTimeout(5 * 60_000);
     await storeDay(page);
+    // Home, not the first-visit intro over it: a fresh browser landing on "/"
+    // has the page hidden under the intro's cover, and axe skips hidden nodes,
+    // so the audit of "/" saw only the cover (reddoorla/julia-johnson#51
+    // review, round 4). The intro has its own tests.
+    await asReturningVisitor(page);
     const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
     const found: string[] = [];
     const audit = async (where: string) => {
@@ -200,6 +205,8 @@ test.describe("the theme toggle", () => {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
       expect(await theme(page), path).toBe("day");
+      // Positive evidence the page itself is what gets audited: no intro on it.
+      await expect(page.locator("html"), path).not.toHaveAttribute("data-intro", /.*/);
       await audit(path);
     }
 
@@ -208,7 +215,6 @@ test.describe("the theme toggle", () => {
     await audit("/privacy, a footer link hovered");
 
     await page.setViewportSize({ width: 390, height: 844 });
-    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     await page.getByRole("button", { name: "Open menu" }).click();

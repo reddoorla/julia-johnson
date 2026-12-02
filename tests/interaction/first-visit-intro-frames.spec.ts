@@ -183,7 +183,7 @@ test("before the app has loaded, the page under the cover is out of reach too", 
   // nothing has run onMount yet. In a build the entry is under
   // _app/immutable/entry/; under `vite dev`, which the suite runs, it is
   // .svelte-kit/generated/dev/client/app.js and kit's runtime entry.js
-  // (round 3: the first pattern matched only the build, so in the suite the
+  // (reddoorla/julia-johnson#51 review, round 3: the first pattern matched only the build, so in the suite the
   // app hydrated and this case proved nothing).
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));

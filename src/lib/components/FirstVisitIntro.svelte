@@ -124,20 +124,21 @@
     dialogEl?.close();
   }
 
-  async function onclose() {
+  function onclose() {
     videoEl?.pause();
-    open = false;
-    closing = false;
-    root().removeAttribute(INTRO_ATTR);
     // Back to the top of the page, as a page load leaves it: the dialog gave
     // focus back to <body>, and Chrome then started the next Tab where the
     // dialog had been, at the end of <main>, so it reached the footer first
-    // (round 1). The same reset SvelteKit does on a navigation.
-    await tick();
+    // (round 1). The same reset SvelteKit does on a navigation, done before
+    // the lightbox unmounts: after a tick, a Tab pressed at once still started
+    // from the old place (round 4).
     const body = document.body;
     body.tabIndex = -1;
     body.focus({ preventScroll: true });
     body.removeAttribute("tabindex");
+    open = false;
+    closing = false;
+    root().removeAttribute(INTRO_ATTR);
   }
 
   // Escape: fade like every other way out, rather than the dialog's instant

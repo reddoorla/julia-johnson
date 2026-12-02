@@ -127,6 +127,22 @@ test.describe("with her content", () => {
     await expect(page).toHaveURL("/producing");
   });
 
+  // The shared a11y gate (`pnpm test:a11y`) opens every route in a fresh
+  // browser, so on "/" it audits the first-visit intro, with the page hidden
+  // under it. Home itself, as a returning visitor sees it, is audited here
+  // (reddoorla/julia-johnson#51 review, round 4).
+  test("home, as a returning visitor sees it, passes axe", { tag: "@smoke" }, async ({ page }) => {
+    await asReturningVisitor(page);
+    await page.goto("/");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    // Positive evidence the page itself is what gets audited: no intro on it.
+    await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+    const { violations } = await axe(page)
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+  });
+
   test("the mobile menu passes axe when open", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await asReturningVisitor(page);
