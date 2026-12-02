@@ -28,16 +28,19 @@
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
-  contentClass="grid max-w-7xl gap-8 px-5 pt-8 pb-12 md:grid-cols-2 md:gap-12 md:px-8 md:py-24 lg:gap-16"
+  contentClass="grid max-w-7xl gap-8 px-5 pt-8 pb-12 md:gap-12 md:px-8 md:py-24 lg:grid-cols-2 lg:gap-16"
 >
   {#if isFilled.image(slice.primary.photo)}
     <!-- Full width at 390: on Squarespace this photo shrank to a 216px
-         postage stamp in dark gutters (defect 1). -->
-    <div class="md:sticky md:top-28 md:self-start">
+         postage stamp in dark gutters (defect 1). One column until lg (the UX
+         pass): from 768 to 1023 a half-width column was 321 to 448px wide,
+         which held her titles to 43 to 60px. The photo is landscape, so full
+         width there is 704 to 959px by about two thirds of that. -->
+    <div class="lg:sticky lg:top-28 lg:self-start">
       <PrismicImage
         field={slice.primary.photo}
         widths={[480, 800, 1200, 1600]}
-        sizes="(min-width: 768px) 50vw, 100vw"
+        sizes="(min-width: 1024px) 50vw, 100vw"
         class="h-auto w-full"
       />
     </div>
@@ -108,7 +111,8 @@
      size wide in Instrument Serif, so 13.4% of the column (13.4cqi) leaves
      1 to 2% to spare (3.4px of 303 at 358, the tightest measured). Fixed
      steps broke a title in two twice in review: 64px in the 321px to 441px
-     column of the two-column layout (768 to 1100), and 44px in the 305px
+     column of the two-column layout (768 to 1100, before the UX pass
+     moved the two columns to lg), and 44px in the 305px
      column of a 360px phone. The sheet's steps stay the caps, 44px under
      560px and 64px above at the 16px default; they are in rem, so they
      grow with a reader's default like the rest of the type. The floor,
@@ -124,6 +128,13 @@
     line-height: var(--text-display--line-height);
     letter-spacing: var(--text-display--letter-spacing);
   }
+  /* A little air between titles, so a title that wraps (a large browser
+     default on a narrow phone) does not sit at the same pitch as the break
+     between two titles (reddoorla/julia-johnson#22). */
+  .headlines p + p {
+    margin-top: 0.15em;
+  }
+  /* `sm:`, 35rem: the sheet's step from 44 to 64px. */
   @media (min-width: 35rem) {
     .headlines {
       font-size: clamp(1.75rem, 13.4cqi, var(--text-display));

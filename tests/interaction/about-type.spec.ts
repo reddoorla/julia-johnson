@@ -79,6 +79,20 @@ for (const width of [320, 360, 390, 766, 768, 1024, 1280]) {
   });
 }
 
+// The UX pass (d): About is one column until lg, so from 560 to 1023 the
+// titles keep the full 64px step. In the old two-column layout the right-hand
+// column was 321 to 448px there, and the titles dipped to 43px at 768.
+for (const width of [560, 640, 768, 900, 1023]) {
+  test(`/about at ${width}: the headlines hold the 64px display step`, async ({ page }) => {
+    await openAbout(page, width);
+    await page.evaluate(() => document.fonts.ready);
+    const size = await page
+      .getByText("Experiential Producer.", { exact: true })
+      .evaluate((el) => getComputedStyle(el).fontSize);
+    expect(px(size)).toBe(64);
+  });
+}
+
 // A reader's larger default font size (round 3). A root style would move rem
 // but not the rem media queries, which read the browser's default, so the
 // default itself is set, through Chromium's DevTools protocol.
@@ -188,4 +202,32 @@ test("/about at 760: a panel keeps a measure near 68 characters", async ({ page 
     return el.getBoundingClientRect().width / charWidth;
   });
   expect(perLine).toBeLessThanOrEqual(70);
+});
+
+// reddoorla/julia-johnson#22: when a title wraps (a 24px default on a 320px
+// phone), the step from its last line to the next title must be larger than
+// the step between its own lines, so a wrapped line does not read as a new
+// title.
+test("/about at 320 with a 24px default: titles sit further apart than a wrapped title's lines", async ({
+  page,
+  browserName,
+}) => {
+  await withDefaultFontSize(page, browserName, 24);
+  await openAbout(page, 320);
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.locator(".headlines").evaluate((el) => {
+    const rows = [...el.querySelectorAll("p")].map((p) => {
+      const range = document.createRange();
+      range.selectNodeContents(p);
+      return [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
+    });
+    const wrapped = rows.findIndex((r, i) => r.length > 1 && i < rows.length - 1);
+    if (wrapped < 0) return { rows, wrapStep: 0, titleStep: 0 };
+    const r = rows[wrapped];
+    return { rows, wrapStep: r[1] - r[0], titleStep: rows[wrapped + 1][0] - r[r.length - 1] };
+  });
+  // Positive evidence that a title wrapped, so this cannot pass on one-line
+  // titles.
+  expect(m.wrapStep, JSON.stringify(m)).toBeGreaterThan(0);
+  expect(m.titleStep - m.wrapStep, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
 });
