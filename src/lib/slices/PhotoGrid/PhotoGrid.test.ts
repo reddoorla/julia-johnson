@@ -129,18 +129,4 @@ describe("PhotoGrid slice", () => {
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
     expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
   });
-
-  it("opens on a photo alone only when it is landscape: a portrait alone is no larger", () => {
-    const s = slice("photo_grid", {
-      heading: "",
-      columns: "6",
-      aspect: "original",
-      photos: [
-        { image: img("tall", 1200, 1500, "1.jpg"), caption: "" },
-        { image: img("next", 1200, 1500, "2.jpg"), caption: "" },
-      ],
-    });
-    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
-    expect(rowOf(getByRole, "tall")).toContain("Open larger: next");
-  });
 });

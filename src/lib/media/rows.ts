@@ -67,10 +67,40 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     turn++;
   };
 
+  // The open row is about to close for good (a feature follows, or the items
+  // end). A lone item, or a short row, would read as left behind, so it joins
+  // the row before when that fits, or else borrows from it until the two are
+  // even (four and one become three and two). A lone landscape may join a
+  // row up to a quarter past maxSum (two landscapes and one: a row a little
+  // shorter, rather than one left behind). A lone portrait keeps its own row,
+  // where it stands at the cap rather than shrinking beside two landscapes.
+  const settle = () => {
+    const prev = rows.at(-1);
+    const lone = current.length === 1 && current[0].item.ratio > 1;
+    const short = current.length === 1 || total(current) < target() / 2;
+    if (!current.length || !short || !prev || prev.feature) return flush();
+    if (
+      prev.items.length + current.length <= o.maxPerRow &&
+      prev.sum + total(current) <= o.maxSum * (lone ? 1.25 : 1)
+    ) {
+      prev.items.push(...current);
+      prev.sum = total(prev.items);
+      current = [];
+      return;
+    }
+    while (
+      prev.items.length > current.length + 1 &&
+      total(current) + prev.items.at(-1)!.item.ratio <= o.maxSum
+    )
+      current.unshift(prev.items.pop()!);
+    prev.sum = total(prev.items);
+    flush();
+  };
+
   items.forEach((item, index) => {
     const placed = { item, index, solo: false };
     if (item.feature) {
-      flush();
+      settle();
       rows.push({ items: [placed], lines: [], sum: item.ratio, feature: true });
       return;
     }
@@ -78,34 +108,7 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     current.push(placed);
     if (current.length >= o.maxPerRow || total(current) >= target()) flush();
   });
-
-  // A short last row joins the one before it, when that row has room: one
-  // lone photo after a full row reads as left behind.
-  if (current.length) {
-    const prev = rows.at(-1);
-    const short = total(current) < target() / 2;
-    if (
-      short &&
-      prev &&
-      !prev.feature &&
-      prev.items.length + current.length <= o.maxPerRow &&
-      prev.sum + total(current) <= o.maxSum
-    ) {
-      prev.items.push(...current);
-      prev.sum = total(prev.items);
-      current = [];
-    } else if (short && prev && !prev.feature) {
-      // Too full to join: borrow from the row before until the two are even
-      // (four and one become three and two), so nothing is left behind.
-      while (
-        prev.items.length > current.length + 1 &&
-        total(current) + prev.items.at(-1)!.item.ratio <= o.maxSum
-      )
-        current.unshift(prev.items.pop()!);
-      prev.sum = total(prev.items);
-      flush();
-    } else flush();
-  }
+  settle();
 
   // Phones: two neighbours that may pair share a line; anything else, and
   // every feature, takes a line of its own.

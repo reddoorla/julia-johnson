@@ -5,7 +5,7 @@
   import LiteYouTube from "$lib/components/LiteYouTube.svelte";
   import MediaRows from "$lib/components/MediaRows.svelte";
   import NativeVideo from "$lib/components/NativeVideo.svelte";
-  import { packRows, ratioOf, type PackOptions } from "$lib/media/rows";
+  import { packRows, ratioOf, type PackOptions, type Row } from "$lib/media/rows";
   import { embedYoutubeId, videoUrl } from "$lib/media/video";
   import { imgix } from "$lib/utils/image";
 
@@ -69,13 +69,27 @@
     maxSum: 5.4,
     phonePair: (t) => t.ratio >= 1.2,
   };
-  // Two videos share a row rather than stack as two bands.
+  // Two videos share a row rather than stack as two bands. A band that would
+  // leave the story's last video alone (a band, a pair, then one: four
+  // landscapes) gives way, and the four run as two pairs.
   const marked = $derived(
-    tiles.map((t, i) => ({ ...t, feature: i === 0 && t.ratio >= 1 && tiles.length !== 2 })),
+    tiles.map((t, i) => ({ ...t, feature: i === 0 && t.ratio > 1 && tiles.length !== 2 })),
   );
   const shown = $derived(wall ? marked.slice(0, SHOWN) : marked);
   const rest = $derived(wall ? marked.slice(SHOWN) : []);
-  const shownRows = $derived(packRows(shown, wall ? grid : story));
+  const leavesOneAlone = (rows: Row<Tile>[]) => {
+    const [prev, last] = rows.slice(-2);
+    return rows.length > 2 && !prev.feature && last.items.length === 1;
+  };
+  const shownRows = $derived.by(() => {
+    if (wall) return packRows(shown, grid);
+    const banded = packRows(shown, story);
+    if (!banded[0]?.feature || !leavesOneAlone(banded)) return banded;
+    return packRows(
+      shown.map((t) => ({ ...t, feature: false })),
+      story,
+    );
+  });
   const restRows = $derived(packRows(rest, grid));
 </script>
 

@@ -3,7 +3,7 @@
   import type { Placed, Row, RowItem } from "$lib/media/rows";
 
   // Lays out rows from $lib/media/rows. On a wide screen a row is one line, and
-  // each item's flex-grow is its aspect ratio, so the row's items share one
+  // each item's flex-grow is proportional to its aspect ratio, so the row's items share one
   // height. A row never stands taller than `cap`: past it, the row narrows
   // and centres. On a phone a row is a stack of its `lines`: one item, or a
   // pair at one height.

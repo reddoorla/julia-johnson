@@ -22,7 +22,7 @@
         "columns": {
           "type": "Select",
           "config": {
-            "label": "Columns on wide screens",
+            "label": "Columns (unused: each video takes its own shape, in rows)",
             "options": ["1", "2", "3", "4"],
             "default_value": "2"
           }
@@ -45,7 +45,7 @@
                 "config": {
                   "label": "Video file",
                   "allowTargetBlank": true,
-                  "placeholder": "Upload to the Media Library, or paste the file's web address (https://\u2026/video.mp4)"
+                  "placeholder": "Upload to the Media Library, or paste the file's web address (https://…/video.mp4)"
                 }
               },
               "embed": {

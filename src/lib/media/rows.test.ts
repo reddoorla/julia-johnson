@@ -98,6 +98,36 @@ describe("packRows", () => {
     ]);
   });
 
+  // PhotoGrid's own options (review round 1 found a lone landscape survived).
+  const gallery = { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: opts.phonePair };
+
+  it("leaves no lone landscape at the end: seven 3:2 photos after a feature", () => {
+    const rows = packRows(
+      [photo(1.5, true), ...Array.from({ length: 6 }, () => photo(1.5))],
+      gallery,
+    );
+    expect(rows.at(-1)!.items.length).toBeGreaterThan(1);
+  });
+
+  it("evens out four and one when the one is a landscape", () => {
+    const ratios = [0.667, 1.5, 0.8, 1.5, 1.5, 0.667, 0.667, 1.5];
+    const rows = packRows(
+      ratios.map((r) => photo(r)),
+      gallery,
+    );
+    expect(rows.every((r) => r.items.length > 1)).toBe(true);
+  });
+
+  it("leaves no lone photo just before an editor's feature", () => {
+    const rows = packRows([photo(1.5), photo(1.5), photo(1.5), photo(1.5, true)], gallery);
+    expect(rows.filter((r) => !r.feature).every((r) => r.items.length > 1)).toBe(true);
+  });
+
+  it("lets a lone landscape join two others, a little past maxSum", () => {
+    const rows = packRows([photo(1.78), photo(1.5), photo(1.78)], { ...gallery, targets: [2.8] });
+    expect(shape(rows)).toEqual([[0, 1, 2]]);
+  });
+
   it("pairs portraits on a phone and gives landscapes and features their own line", () => {
     const rows = packRows([photo(0.8, true), photo(0.8), photo(0.8), photo(1.5), photo(0.8)], {
       ...opts,

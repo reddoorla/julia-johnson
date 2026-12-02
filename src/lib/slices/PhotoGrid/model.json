@@ -22,7 +22,7 @@
         "columns": {
           "type": "Select",
           "config": {
-            "label": "Columns on wide screens",
+            "label": "Columns on wide screens (cropped grids only)",
             "options": ["2", "3", "4", "6"],
             "default_value": "3"
           }

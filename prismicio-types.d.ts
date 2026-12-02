@@ -963,7 +963,7 @@ export interface PhotoGridSliceDefaultPrimary {
 	heading: prismic.KeyTextField;
 	
 	/**
-	 * Columns on wide screens field in *PhotoGrid → Default → Primary*
+	 * Columns on wide screens (cropped grids only) field in *PhotoGrid → Default → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -1623,7 +1623,7 @@ export interface VideoGridSliceDefaultPrimary {
 	heading: prismic.KeyTextField;
 	
 	/**
-	 * Columns on wide screens field in *VideoGrid → Default → Primary*
+	 * Columns (unused: each video takes its own shape, in rows) field in *VideoGrid → Default → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*

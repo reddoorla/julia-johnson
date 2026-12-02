@@ -4,7 +4,7 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import MediaRows from "$lib/components/MediaRows.svelte";
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
-  import { packRows, ratioOf } from "$lib/media/rows";
+  import { packRows, ratioOf, type Placed, type Row } from "$lib/media/rows";
   import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
@@ -19,7 +19,11 @@
     "4": "grid-cols-2 md:grid-cols-4",
     "6": "grid-cols-2 md:grid-cols-4 xl:grid-cols-6",
   } as const;
-  const columns = $derived(columnClasses[slice.primary.columns ?? "3"] ?? columnClasses["3"]);
+  // One cropped photo is a banner across the content width, as before (e).
+  const single = $derived(photos.length === 1);
+  const columns = $derived(
+    single ? "grid-cols-1" : (columnClasses[slice.primary.columns ?? "3"] ?? columnClasses["3"]),
+  );
   const aspectClasses = {
     original: "",
     portrait: "aspect-[4/5]",
@@ -28,7 +32,11 @@
   } as const;
   const aspect = $derived(aspectClasses[slice.primary.aspect ?? "original"] ?? "");
   const gridSizes = $derived(
-    slice.primary.columns === "2" ? "50vw" : "(min-width: 768px) 25vw, 50vw",
+    single
+      ? "(min-width: 1280px) 1216px, 100vw"
+      : slice.primary.columns === "2"
+        ? "50vw"
+        : "(min-width: 768px) 25vw, 50vw",
   );
 
   // "original" keeps each photo's own shape, in justified rows: the photos in
@@ -50,9 +58,17 @@
   );
   // The share of the screen a photo takes, for the browser's pick from srcset.
   // 1216px is the content width at max-w-7xl less its gutters.
-  const rowSizes = (ratio: number, sum: number, solo: boolean) =>
-    `(min-width: 1280px) ${Math.ceil((1216 * ratio) / sum)}px, ` +
-    `(min-width: 768px) ${Math.ceil((100 * ratio) / sum)}vw, ${solo ? 100 : 50}vw`;
+  // On a phone a pair splits its line by ratio too.
+  const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
+    const { ratio } = placed.item;
+    const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
+    const lineSum = line.reduce((s, p) => s + p.item.ratio, 0);
+    return (
+      `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
+      `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
+      `${Math.ceil((100 * ratio) / lineSum)}vw`
+    );
+  };
 
   // The viewer (defect 5: on Squarespace nothing opened a photo larger).
   // PhotoViewer is a full-screen native <dialog>: focus containment, Escape
@@ -111,7 +127,7 @@
     {:else}
       <MediaRows {rows}>
         {#snippet cell(placed, row)}
-          {@render opener(placed.index, rowSizes(placed.item.ratio, row.sum, placed.solo), "")}
+          {@render opener(placed.index, rowSizes(placed, row), "")}
         {/snippet}
       </MediaRows>
     {/if}
