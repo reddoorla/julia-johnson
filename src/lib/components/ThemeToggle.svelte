@@ -17,9 +17,9 @@
   // The state lives in $lib/theme.svelte.ts, shared by every toggle. The
   // server cannot know the visitor's choice, so it renders Night; the head
   // script in app.html puts Day on <html> and on these buttons' aria-pressed
-  // before hydration, and syncTheme reads it once mounted. The glyph and the
-  // switch do not wait for any of that: CSS draws them from <html>'s
-  // attribute, so a Day page never shows Night's first.
+  // before hydration, and syncTheme reads it once mounted. The switch's knob
+  // does not wait for any of that: CSS places it from <html>'s attribute, so
+  // a Day page never shows Night's first.
   onMount(syncTheme);
 
   // The bar's switch sits between two small glyphs, so it packs tighter.
