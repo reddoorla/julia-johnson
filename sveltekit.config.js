@@ -5,9 +5,11 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { SVELTE_EVENT_REPLAY_HASH } from "@reddoorla/maintenance/configs/svelte";
 import { FIRST_VISIT_SCRIPT } from "./src/lib/intro/first-visit-script.js";
 
-/** The first-visit intro's inline script, allowed by its own hash: computed
- *  here from the text hooks.server.ts injects, so the two cannot drift. */
-/** @type {`sha256-${string}`} */
+/**
+ * The first-visit intro's inline script, allowed by its own hash: computed
+ * here from the text hooks.server.ts injects, so the two cannot drift.
+ * @type {`sha256-${string}`}
+ */
 export const FIRST_VISIT_SCRIPT_HASH = `sha256-${createHash("sha256").update(FIRST_VISIT_SCRIPT).digest("base64")}`;
 
 const prismicConfig = JSON.parse(

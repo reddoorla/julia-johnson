@@ -1,5 +1,9 @@
+/**
+ * The first-visit intro's pre-paint decision: the inline <head> script, its
+ * storage key and its states, for FirstVisitIntro.svelte, hooks.server.ts and
+ * the CSP's hash.
+ */
 // @ts-check
-// The first-visit intro's decision, made in <head> before the first paint.
 //
 // The intro (FirstVisitIntro.svelte) covers the home page with the JJ mark and
 // then opens her reel in a lightbox. Decided after hydration, the visitor would
@@ -21,6 +25,13 @@
 /** localStorage key that remembers the intro was shown in this browser. */
 export const INTRO_SEEN_KEY = "jj-intro-seen";
 
+/** The attribute on <html> that shows the cover. */
+export const INTRO_ATTR = "data-intro";
+
+/** Its values: set by the head script; the app has taken over and shows the
+ *  mark; the lightbox is in and the cover can go. */
+export const INTRO_STATE = /** @type {const} */ ({ marked: "", mark: "mark", reel: "reel" });
+
 /** How long the pre-paint cover waits for the app before lifting itself. */
 export const INTRO_FAILSAFE_MS = 6000;
 
@@ -28,8 +39,8 @@ export const INTRO_FAILSAFE_MS = 6000;
 export const FIRST_VISIT_SCRIPT =
   "(function(){try{var d=document.documentElement;" +
   `if(location.pathname!=="/"||localStorage.getItem("${INTRO_SEEN_KEY}"))return;` +
-  'd.setAttribute("data-intro","");' +
-  'setTimeout(function(){if(d.getAttribute("data-intro")==="")d.removeAttribute("data-intro")},' +
+  `d.setAttribute("${INTRO_ATTR}","${INTRO_STATE.marked}");` +
+  `setTimeout(function(){if(d.getAttribute("${INTRO_ATTR}")==="${INTRO_STATE.marked}")d.removeAttribute("${INTRO_ATTR}")},` +
   `${INTRO_FAILSAFE_MS})` +
   "}catch(e){}})()";
 

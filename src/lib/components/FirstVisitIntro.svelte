@@ -1,22 +1,20 @@
-<!--
-  FirstVisitIntro — the first visit to the home page opens on the JJ mark, then
-  on her reel in a lightbox: the reel's first frame and one Play button outside
-  the frame. Play plays it in place, with sound, and becomes Pause; the video
-  has no native controls. A click outside, Escape or the ✕ fades back to the
-  site as it is (the home page is unchanged under it, the reel in its frame).
-
-  Who sees it is decided before the first paint, in <head>
-  (src/lib/intro/first-visit-script.js): the home page as the first page, in a
-  browser that has not seen it. The cover below is server-rendered and shown by
-  CSS only for `html[data-intro]`. Without JavaScript the attribute is never
-  set, so the site shows as it is. Reduced motion: the mark still, no movement,
-  then the lightbox, which also opens and closes without a fade.
-
-  The lightbox is a native <dialog> like PhotoViewer: showModal() makes the
-  page behind inert and gives Escape; the scroll lock is the shared one
-  ($lib/utils/scrollLock); a press and a release on the dark close it.
--->
 <script lang="ts">
+  // The first visit to the home page opens on the JJ mark, then
+  // on her reel in a lightbox: the reel's first frame and one Play button outside
+  // the frame. Play plays it in place, with sound, and becomes Pause; the video
+  // has no native controls. A click outside, Escape or the ✕ fades back to the
+  // site as it is (the home page is unchanged under it, the reel in its frame).
+  //
+  // Who sees it is decided before the first paint, in <head>
+  // (src/lib/intro/first-visit-script.js): the home page as the first page, in a
+  // browser that has not seen it. The cover below is server-rendered and shown by
+  // CSS only for `html[data-intro]`. Without JavaScript the attribute is never
+  // set, so the site shows as it is. Reduced motion: the mark still, no movement,
+  // then the lightbox, which also opens and closes without a fade.
+  //
+  // The lightbox is a native <dialog> like PhotoViewer: showModal() makes the
+  // page behind inert and gives Escape; the scroll lock is the shared one
+  // ($lib/utils/scrollLock); a press and a release on the dark close it.
   import type { ImageField } from "@prismicio/client";
   import X from "@lucide/svelte/icons/x";
   import Play from "@lucide/svelte/icons/play";
@@ -25,7 +23,8 @@
   import { imgix } from "$lib/utils/image";
   import { lockScroll } from "$lib/utils/scrollLock";
   import { prefersReducedMotion } from "$lib/transitions";
-  import { INTRO_SEEN_KEY } from "$lib/intro/first-visit-script.js";
+  import { darkDismiss } from "$lib/utils/darkDismiss";
+  import { INTRO_ATTR, INTRO_SEEN_KEY, INTRO_STATE } from "$lib/intro/first-visit-script.js";
 
   interface Props {
     /** The reel's playable URL. */
@@ -40,6 +39,8 @@
 
   /** How long the mark shows, counted from the page's start, before the reel. */
   const MARK_MS = 1500;
+  /** The mark's own fade and rise. */
+  const MARK_IN_MS = 800;
   /** The lightbox's fade in and out (none under reduced motion). */
   const FADE_MS = 450;
 
@@ -53,37 +54,51 @@
   let reduced = $state(false);
 
   const root = () => document.documentElement;
+  /** Everything the app renders (app.html's wrapper around the body). */
+  const app = () => document.querySelector<HTMLElement>("body > div");
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-  /** The lightbox's fade-in has ended, or, failing an animationend, a little after it should have. */
+  /** The lightbox's fade-in has ended, it has closed, or, failing both, a little
+   *  after the fade should have ended. */
   const fadedIn = (el: HTMLElement | undefined) =>
     new Promise<void>((done) => {
       if (!el) return done();
       const finish = () => {
         clearTimeout(fallback);
         el.removeEventListener("animationend", onEnd);
+        el.removeEventListener("close", finish);
         done();
       };
       // Its own fade only: an animationend bubbling up from inside is not it.
       const onEnd = (e: AnimationEvent) => e.target === el && finish();
       const fallback = setTimeout(finish, FADE_MS + 250);
       el.addEventListener("animationend", onEnd);
+      el.addEventListener("close", finish);
     });
 
   onMount(() => {
     // Only a page the head script marked; the empty value is its own, and
     // a cover it has already lifted (the app took too long) stays lifted.
-    if (root().getAttribute("data-intro") !== "") return;
-    root().setAttribute("data-intro", "mark");
+    if (root().getAttribute(INTRO_ATTR) !== INTRO_STATE.marked) return;
+    root().setAttribute(INTRO_ATTR, INTRO_STATE.mark);
+    // Under the mark the page is hidden but was live: Tab reached the skip
+    // link (drawn over the cover) and the nav's links, unseen, and a screen
+    // reader read the page it could not see (round 1). Inert until the reel.
+    app()?.setAttribute("inert", "");
     try {
       localStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
-      // Site data blocked: the intro shows this once and may show again.
+      // Storage refused the write (a full quota): the intro may show again.
+      // Storage blocked outright never gets here: the head script's read
+      // throws first, and no intro starts.
     }
     reduced = prefersReducedMotion();
     let cancelled = false;
     void (async () => {
       await wait(Math.max(300, MARK_MS - performance.now()));
       if (cancelled) return;
+      // The modal makes the page inert from here; a dialog inside an inert
+      // subtree would be inert too.
+      app()?.removeAttribute("inert");
       open = true;
       await tick();
       dialogEl?.showModal();
@@ -92,12 +107,15 @@
       // own end, not a timer of the same length: a timer fired a frame early
       // (one frame of the site through a 99.75% lightbox, at 1280×720).
       if (!reduced) await fadedIn(dialogEl);
-      if (cancelled) return;
-      root().setAttribute("data-intro", "reel");
+      // Closed during the fade-in (a second Escape cannot be held back): it
+      // has already cleared the attribute, so leave it cleared (round 1).
+      if (cancelled || !open) return;
+      root().setAttribute(INTRO_ATTR, INTRO_STATE.reel);
     })();
     return () => {
       cancelled = true;
-      root().removeAttribute("data-intro");
+      app()?.removeAttribute("inert");
+      root().removeAttribute(INTRO_ATTR);
     };
   });
 
@@ -116,14 +134,25 @@
     dialogEl?.close();
   }
 
-  function onclose() {
+  async function onclose() {
     videoEl?.pause();
     open = false;
     closing = false;
-    root().removeAttribute("data-intro");
+    root().removeAttribute(INTRO_ATTR);
+    // Back to the top of the page, as a page load leaves it: the dialog gave
+    // focus back to <body>, and Chrome then started the next Tab where the
+    // dialog had been, at the end of <main>, so it reached the footer first
+    // (round 1). The same reset SvelteKit does on a navigation.
+    await tick();
+    const body = document.body;
+    body.tabIndex = -1;
+    body.focus({ preventScroll: true });
+    body.removeAttribute("tabindex");
   }
 
-  // Escape: fade like every other way out, rather than the dialog's instant close.
+  // Escape: fade like every other way out, rather than the dialog's instant
+  // close. Chrome lets a page hold back only one Escape per user activation,
+  // so a second one quickly after closes the lightbox at once.
   function oncancel(e: Event) {
     e.preventDefault();
     void dismiss();
@@ -136,24 +165,14 @@
     else v.pause();
   }
 
-  // Both the press and the release must land on the dark, as in PhotoViewer:
-  // a slip off the video's or the button's edge must not close the lightbox.
-  const onDark = (t: EventTarget | null) =>
-    t instanceof HTMLElement && t.hasAttribute("data-dismiss");
-  let pressedOnDark = false;
-  function onpointerdown(e: PointerEvent) {
-    pressedOnDark = onDark(e.target);
-  }
-  function onclick(e: MouseEvent) {
-    if (pressedOnDark && onDark(e.target)) void dismiss();
-    pressedOnDark = false;
-  }
+  // The dark closes it: press and release both on it (PhotoViewer's rule).
+  const { onpointerdown, onpointerup, onclick } = darkDismiss(() => void dismiss());
 </script>
 
 <!-- The cover: the page's own Night ground and the JJ mark, over everything
      (nav included) until the lightbox has faded in over it. Decorative: the
      mark repeats the nav's wordmark, and the lightbox is what is announced. -->
-<div class="intro-cover" aria-hidden="true" data-intro-cover>
+<div class="intro-cover" aria-hidden="true" data-intro-cover style:--intro-mark-in="{MARK_IN_MS}ms">
   <img class="intro-mark" src="/brand/monogram-display-on-dark.svg" alt="" />
 </div>
 
@@ -172,6 +191,8 @@
     {oncancel}
     {onclick}
     {onpointerdown}
+    {onpointerup}
+    style:--intro-fade="{FADE_MS}ms"
   >
     <div
       class="flex h-full flex-col items-center justify-center gap-5 px-5 pt-16 pb-8 md:gap-6"
@@ -196,7 +217,6 @@
         preload={posterUrl ? "none" : "metadata"}
         playsinline
         crossorigin="anonymous"
-        aria-label={title}
         onplay={() => (playing = true)}
         onpause={() => (playing = false)}
         onended={() => (playing = false)}
@@ -246,7 +266,7 @@
   .intro-mark {
     width: clamp(5.5rem, 24vw, 9rem);
     height: auto;
-    animation: intro-mark-in 800ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
+    animation: intro-mark-in var(--intro-mark-in) cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
   }
 
   @keyframes intro-mark-in {
@@ -267,11 +287,11 @@
   }
 
   .intro-lightbox[open] {
-    animation: intro-fade-in 450ms ease-out;
+    animation: intro-fade-in var(--intro-fade) ease-out;
   }
 
   .intro-lightbox {
-    transition: opacity 450ms ease-in;
+    transition: opacity var(--intro-fade) ease-in;
   }
 
   .intro-lightbox--closing {
@@ -281,6 +301,15 @@
   @keyframes intro-fade-in {
     from {
       opacity: 0;
+    }
+  }
+
+  /* A light forced-colours theme repaints the cover's ground white but leaves
+     the <img>'s white ink, so the mark vanished (round 1); the footer's JJ
+     has the same rule. */
+  @media (forced-colors: active) and (prefers-color-scheme: light) {
+    .intro-mark {
+      filter: invert(1);
     }
   }
 

@@ -42,9 +42,13 @@ describe("the template's Content-Security-Policy", () => {
   // hooks.server.ts injects into <head>. On a route whose policy is a header
   // with a nonce, an unlisted inline script is dropped silently, so the
   // policy must carry the hash of exactly the text that is injected.
-  it("allows the first-visit intro's inline script by the hash of its exact text", () => {
+  it("allows the first-visit intro's inline script by the hash of its exact text", async () => {
     const hash = `sha256-${createHash("sha256").update(FIRST_VISIT_SCRIPT).digest("base64")}`;
     expect(scriptSrc).toContain(hash);
+    const { FIRST_VISIT_SCRIPT_HASH } = (await import("../sveltekit.config.js")) as {
+      FIRST_VISIT_SCRIPT_HASH: string;
+    };
+    expect(FIRST_VISIT_SCRIPT_HASH).toBe(hash);
   });
 
   it("never pairs that with 'unsafe-inline'", () => {

@@ -217,19 +217,26 @@ test("/about passes axe with every section open", { tag: "@smoke" }, async ({ pa
 // palette's names before the brand sheet).
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
-  for (const path of [
-    "/",
-    "/about",
-    "/nairobi",
-    "/producing/amazon-mgm-studios",
-    "/producing/adidab",
-  ]) {
-    test(`${path}: every focus ring contrasts with its ground`, async ({ page }) => {
+  for (const [path, firstVisit] of [
+    ["/", true],
+    ["/", false],
+    ["/about", false],
+    ["/nairobi", false],
+    ["/producing/amazon-mgm-studios", false],
+    ["/producing/adidab", false],
+  ] as const) {
+    const label =
+      path === "/" ? (firstVisit ? "/ (first visit, the intro)" : "/ (returning)") : path;
+    test(`${label}: every focus ring contrasts with its ground`, async ({ page }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
       await page.setViewportSize({ width: 390, height: 844 });
-      await asReturningVisitor(page);
+      if (!firstVisit) await asReturningVisitor(page);
       await page.goto(path);
       await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      // On a first visit, measure the intro's own controls (Play, ✕) once its
+      // lightbox is up.
+      if (firstVisit)
+        await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
       const faint: string[] = [];
       for (let i = 0; i < 60; i++) {
         await page.keyboard.press("Tab");

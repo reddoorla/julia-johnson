@@ -119,7 +119,8 @@ export async function asReturningVisitor(page: import("@playwright/test").Page):
     try {
       localStorage.setItem(key, "1");
     } catch {
-      // Site data blocked: nothing to do; the intro will show.
+      // Site data blocked: the head script cannot read the flag either, so
+      // no intro starts.
     }
   }, INTRO_SEEN_KEY);
 }

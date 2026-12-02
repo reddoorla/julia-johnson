@@ -7,8 +7,9 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
 // A visitor would call each of these a bug: an intro that comes back every
 // visit, or on a page that is not home; a reel with the browser's controls or
 // no way to pause; a lightbox that cannot be left by a click outside, Escape
-// or a visible close; focus left outside the dialog; a page covered for good
-// when the app fails to load; and, without JavaScript, anything but the site.
+// or a visible close; focus left outside the dialog, or lost after it; and,
+// without JavaScript, anything but the site. What is timed (the mark, the
+// fades, the failsafe) is in tests/interaction/first-visit-intro-*.spec.ts.
 
 const lightbox = (page: Page) => page.getByRole("dialog");
 const cover = (page: Page) => page.locator("[data-intro-cover]");
@@ -22,11 +23,10 @@ test.describe("the first-visit intro", () => {
   test.skip(isPlaceholderRepo, "needs her home page and its reel");
 
   test(
-    "opens on the mark, then the reel with Play focused outside the frame, and no native controls",
+    "opens the reel with Play focused outside the frame, and no native controls",
     { tag: "@smoke" },
     async ({ page }) => {
       await page.goto("/");
-      await expect(cover(page)).toBeVisible();
       await expect(lightbox(page)).toBeVisible({ timeout: HYDRATION_TIMEOUT });
       const play = lightbox(page).getByRole("button", { name: "Play" });
       await expect(play).toBeFocused();
@@ -54,7 +54,7 @@ test.describe("the first-visit intro", () => {
   );
 
   test(
-    "a click outside the reel closes it, stops it, and leaves the home page as it is",
+    "a click outside the reel closes it and leaves the home page as it is",
     { tag: "@smoke" },
     async ({ page }) => {
       await reachLightbox(page);
@@ -81,6 +81,18 @@ test.describe("the first-visit intro", () => {
     });
   }
 
+  test(
+    "after it closes, the next Tab starts at the top of the page",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await reachLightbox(page);
+      await page.keyboard.press("Escape");
+      await expect(lightbox(page)).toHaveCount(0);
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+    },
+  );
+
   test("a return visit has no intro", { tag: "@smoke" }, async ({ page }) => {
     await reachLightbox(page);
     await page.keyboard.press("Escape");
@@ -104,30 +116,6 @@ test.describe("the first-visit intro", () => {
       await expect(page).toHaveURL(/\/$/);
       await expect(cover(page)).toBeHidden();
       await expect(lightbox(page)).toHaveCount(0);
-    },
-  );
-
-  test("with reduced motion the mark does not move", { tag: "@smoke" }, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await expect(cover(page)).toBeVisible();
-    const running = await cover(page)
-      .locator("img")
-      .evaluate((img) => img.getAnimations().length);
-    expect(running).toBe(0);
-    await expect(lightbox(page)).toBeVisible({ timeout: HYDRATION_TIMEOUT });
-  });
-
-  test(
-    "if the app never loads, the cover lifts and the site shows",
-    { tag: "@smoke" },
-    async ({ page }) => {
-      // Every module the app is built from, refused: the head script runs,
-      // nothing takes the cover over.
-      await page.route(/\/(_app|node_modules|src|@vite|@fs|\.svelte-kit)\//, (r) => r.abort());
-      await page.goto("/");
-      await expect(cover(page)).toBeVisible();
-      await expect(cover(page)).toBeHidden({ timeout: 10_000 });
     },
   );
 });

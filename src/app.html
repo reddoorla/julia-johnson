@@ -44,7 +44,11 @@
          HTTP header carrying a nonce, and the script is silently dropped. A
          guard that is live on some routes and dead on others is worse than no
          guard. style-src already allows inline styles, so this half works
-         identically everywhere and needs no CSP hash to maintain. -->
+         identically everywhere and needs no CSP hash to maintain. An inline
+         script CAN live on every route when the policy carries its hash: the
+         first-visit intro's does (src/lib/intro/first-visit-script.js), its
+         hash computed from its own text in sveltekit.config.js. The reveal
+         keeps its style because a style needs nothing at all. -->
     <noscript>
       <style>
         [data-reveal] {

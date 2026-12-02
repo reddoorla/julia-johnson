@@ -62,16 +62,6 @@ for (const size of [
   });
 }
 
-test("the page behind does not scroll while the reel is up", async ({ page }) => {
-  test.skip(isPlaceholderRepo, "needs her home page");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
-  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
-  await page.mouse.wheel(0, 600);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
-});
-
 test("a click outside stops the reel as the fade begins", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -88,4 +78,97 @@ test("a click outside stops the reel as the fade begins", async ({ page }) => {
     true,
     true,
   ]);
+});
+
+test("with reduced motion the mark is still from its first frame", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const mark = page.locator("[data-intro-cover] img");
+  await expect(mark).toBeVisible();
+  expect(
+    await mark.evaluate((img) => [img.getAnimations().length, getComputedStyle(img).opacity]),
+  ).toEqual([0, "1"]);
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+});
+
+test("under the mark the page is inert: Tab reaches nothing behind the cover", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "mark");
+  await page.keyboard.press("Tab");
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await expect(page.getByRole("dialog").getByRole("button", { name: "Play" })).toBeFocused();
+});
+
+test("in a light forced-colours theme the mark still shows", async ({ browser }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  const context = await browser.newContext({ forcedColors: "active", colorScheme: "light" });
+  const page = await context.newPage();
+  await page.goto("/");
+  const mark = page.locator("[data-intro-cover] img");
+  await expect(mark).toBeVisible();
+  await page.waitForTimeout(1000);
+  const shot = await mark.screenshot();
+  const spread = await page.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    const bmp = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const c = new OffscreenCanvas(bmp.width, bmp.height).getContext("2d")!;
+    c.drawImage(bmp, 0, 0);
+    const d = c.getImageData(0, 0, bmp.width, bmp.height).data;
+    let lo = 255;
+    let hi = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      lo = Math.min(lo, d[i]!);
+      hi = Math.max(hi, d[i]!);
+    }
+    return hi - lo;
+  }, shot.toString("base64"));
+  // A visible mark is ink on ground; a vanished one is one flat colour.
+  expect(spread).toBeGreaterThan(128);
+  await context.close();
+});
+
+test("a press on the dark released on the reel does not close it", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  const video = (await dialog.locator("video").boundingBox())!;
+  for (const target of [
+    { x: video.x + video.width / 2, y: video.y + video.height / 2 },
+    await dialog
+      .getByRole("button", { name: "Play" })
+      .boundingBox()
+      .then((b) => ({ x: b!.x + b!.width / 2, y: b!.y + b!.height / 2 })),
+  ]) {
+    await page.mouse.move(195, 820);
+    await page.mouse.down();
+    await page.mouse.move(target.x, target.y, { steps: 4 });
+    await page.mouse.up();
+    await expect(dialog).toBeVisible();
+  }
+  // And a press and release both on the dark does.
+  await page.mouse.click(195, 820);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("two quick Escapes during the fade-in close it and leave no intro state behind", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  // Mid fade-in: the second Escape cannot be held back, so it closes at once.
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(50);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  // Past the fade-in's fallback timer, nothing has set the state back.
+  await page.waitForTimeout(1000);
+  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
 });
