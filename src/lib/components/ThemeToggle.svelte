@@ -5,9 +5,9 @@
   import { setTheme, syncTheme, themeState } from "$lib/theme.svelte";
 
   interface Props {
-    /** `icon` is the nav bar's 44px glyph button; `text` is the phone menu's
-     *  labelled row with a switch. Both are one toggle button named "Light
-     *  theme". */
+    /** `icon` is the nav bar's switch, a moon and a sun at its ends; `text`
+     *  is the phone menu's labelled row with the same switch. Both are one
+     *  toggle button named "Light theme". */
     variant?: "icon" | "text";
     class?: string;
   }
@@ -22,6 +22,9 @@
   // attribute, so a Day page never shows Night's first.
   onMount(syncTheme);
 
+  // The bar's switch sits between two small glyphs, so it packs tighter.
+  const spacing = $derived(variant === "icon" ? "gap-1.5 px-2" : "gap-3");
+
   const toggle = () => setTheme(themeState.day ? "night" : "day");
 </script>
 
@@ -35,13 +38,15 @@
   aria-pressed={themeState.day}
   aria-label={variant === "icon" ? "Light theme" : undefined}
   onclick={toggle}
-  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-3 {passedClasses}"
+  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center {spacing} {passedClasses}"
 >
   {#if variant === "icon"}
-    <!-- The bar's glyph shows where the button goes: a sun on Night, a moon
-         on Day. -->
-    <span class="glyph-to-day inline-flex" aria-hidden="true"><Sun size={20} /></span>
-    <span class="glyph-to-night inline-flex" aria-hidden="true"><Moon size={20} /></span>
+    <!-- The bar's switch (the operator, 2026-12-02: "make it a switch rather
+         than just as sun/moon"): the menu row's switch, between a moon for
+         Night and a sun for Day, so the knob points at the theme it shows. -->
+    <Moon size={16} aria-hidden="true" />
+    <span class="switch" data-testid="theme-switch" aria-hidden="true"><span></span></span>
+    <Sun size={16} aria-hidden="true" />
   {:else}
     <!-- The menu's row says what it is and shows its state: the sun beside
          its label, and a switch that is on in Day. -->
@@ -52,15 +57,6 @@
 </button>
 
 <style>
-  .glyph-to-night {
-    display: none;
-  }
-  :global([data-theme="day"]) .glyph-to-day {
-    display: none;
-  }
-  :global([data-theme="day"]) .glyph-to-night {
-    display: inline-flex;
-  }
   /* A 36×20 track in the text colour's outline; its knob sits left and
      hollow on Night, right and filled on Day. The track's border is the
      current text colour, so it reads at the text's contrast (1.4.11). */

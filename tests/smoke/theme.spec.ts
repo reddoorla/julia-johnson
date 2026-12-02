@@ -59,6 +59,16 @@ test.describe("the theme toggle", () => {
     },
   );
 
+  // The operator, 2026-12-02: "for the dark light make it a switch rather
+  // than just as sun/moon".
+  test("the bar's toggle is a switch", { tag: "@smoke" }, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/about");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const toggle = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
+    await expect(toggle.getByTestId("theme-switch")).toBeVisible();
+  });
+
   test("the phone menu carries the toggle too", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/about");

@@ -48,6 +48,15 @@ describe("ThemeToggle", () => {
     expect(getByTestId("theme-switch").getAttribute("aria-hidden")).toBe("true");
   });
 
+  // The operator, 2026-12-02: "for the dark light make it a switch rather
+  // than just as sun/moon". The bar's toggle draws the menu row's switch.
+  it("the bar shows its state with a switch too, hidden from the name", () => {
+    const { getByRole, getByTestId } = render(ThemeToggle);
+    const button = getByRole("button", { name: "Light theme" });
+    expect(button.contains(getByTestId("theme-switch"))).toBe(true);
+    expect(getByTestId("theme-switch").getAttribute("aria-hidden")).toBe("true");
+  });
+
   it("two toggles share one state", async () => {
     const one = render(ThemeToggle);
     const two = render(ThemeToggle, { variant: "text" });

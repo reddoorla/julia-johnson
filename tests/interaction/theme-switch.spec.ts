@@ -1,0 +1,102 @@
+import { expect, test, type Locator } from "@playwright/test";
+import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+
+// Scaffold tier: geometry and computed colours for the theme switch (the
+// operator, 2026-12-02: "for the dark light make it a switch rather than just
+// as sun/moon"). The bar at 1280 and the menu row at 390 draw one switch: its
+// knob sits left on Night and right, filled, on Day, and its track is 3:1 on
+// the ground behind it in both themes (WCAG 1.4.11, which axe does not
+// measure).
+test.skip(isPlaceholderRepo, "her nav needs the wired repository");
+
+type Rgba = [number, number, number, number];
+const over = (top: Rgba, under: Rgba): Rgba => [
+  ...([0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])) as [number, number, number]),
+  1,
+];
+const lum = ([r, g, b]: Rgba) =>
+  [r, g, b]
+    .map((c) => c / 255)
+    .map((s) => (s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a: Rgba, b: Rgba) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** The track's border, the knob's fill and the ground behind the switch,
+ *  each in sRGB (a canvas converts oklab and the like). */
+const colours = (track: Locator) =>
+  track.evaluate((el) => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const rgba = (css: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = css;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+      return [r, g, b, a / 255];
+    };
+    // The grounds behind the switch, nearest first, down to the first opaque
+    // one; the nav's is translucent (white at 95% over Night's body), so they
+    // are composited from the bottom up.
+    const layers: number[][] = [];
+    for (let n: Element | null = el.parentElement; n; n = n.parentElement) {
+      const bg = rgba(getComputedStyle(n).backgroundColor);
+      if (bg[3] > 0) layers.push(bg);
+      if (bg[3] === 1) break;
+    }
+    let ground = [255, 255, 255, 1];
+    for (const top of layers.reverse())
+      ground = [0, 1, 2].map((i) => top[i] * top[3] + ground[i] * (1 - top[3])).concat(1);
+    const s = getComputedStyle(el);
+    return {
+      // The border's own alpha, times any opacity on the track itself.
+      track: ((c) => [c[0], c[1], c[2], c[3] * Number(s.opacity)])(rgba(s.borderTopColor)),
+      knob: rgba(getComputedStyle(el.firstElementChild!).backgroundColor),
+      ground,
+    };
+  }) as Promise<{ track: Rgba; knob: Rgba; ground: Rgba }>;
+
+const where = [
+  { name: "the bar at 1280", width: 1280, height: 800, menu: false },
+  { name: "the menu row at 390", width: 390, height: 844, menu: true },
+];
+
+for (const w of where) {
+  for (const theme of ["night", "day"] as const) {
+    test(`${w.name}: the switch shows ${theme}, at 3:1`, async ({ page }) => {
+      if (theme === "day") await page.addInitScript(() => localStorage.setItem("jj-theme", "day"));
+      await page.setViewportSize({ width: w.width, height: w.height });
+      await page.goto("/about");
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      await page.addStyleTag({
+        content: "*,*::before,*::after{transition:none!important;animation:none!important;}",
+      });
+      let scope = page.getByRole("navigation");
+      if (w.menu) {
+        await page.getByRole("button", { name: "Open menu" }).click();
+        scope = page.getByRole("dialog", { name: "Menu" });
+      }
+      const button = scope.getByRole("button", { name: "Light theme" });
+      const track = button.getByTestId("theme-switch");
+      await expect(track).toBeVisible();
+
+      const box = (await track.boundingBox())!;
+      const knob = (await track.locator("> span").boundingBox())!;
+      const knobMid = knob.x + knob.width / 2 - box.x;
+      if (theme === "night") expect(knobMid).toBeLessThan(box.width / 2);
+      else expect(knobMid).toBeGreaterThan(box.width / 2);
+
+      // The button is a 44px target whatever the switch's size.
+      const target = (await button.boundingBox())!;
+      expect(target.height).toBeGreaterThanOrEqual(44);
+      expect(target.width).toBeGreaterThanOrEqual(44);
+
+      const c = await colours(track);
+      expect(ratio(over(c.track, c.ground), c.ground)).toBeGreaterThanOrEqual(3);
+      if (theme === "day")
+        expect(ratio(over(c.knob, c.ground), c.ground)).toBeGreaterThanOrEqual(3);
+      else expect(c.knob[3]).toBe(0);
+    });
+  }
+}
