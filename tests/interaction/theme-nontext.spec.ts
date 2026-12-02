@@ -47,7 +47,6 @@ for (const theme of ["night", "day"] as const) {
         rgba(getComputedStyle(document.body).backgroundColor),
       ];
     })) as [Rgba, Rgba];
-    const g = ground;
-    expect(ratio(over(fill, g), g)).toBeGreaterThanOrEqual(3);
+    expect(ratio(over(fill, ground), ground)).toBeGreaterThanOrEqual(3);
   });
 }

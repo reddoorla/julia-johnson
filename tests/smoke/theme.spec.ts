@@ -148,6 +148,8 @@ test.describe("the theme toggle", () => {
     async ({ page }) => {
       await page.goto("/contact");
       expect(await theme(page)).not.toBe("day");
+      // Playwright cannot trigger autofill, so the mechanism stands in for
+      // what a visitor would see: autofill's colours follow the field's scheme.
       const scheme = await page
         .getByRole("textbox", { name: /Name/ })
         .evaluate((el) => getComputedStyle(el).colorScheme);

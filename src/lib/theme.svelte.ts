@@ -42,7 +42,9 @@ export function setTheme(theme: Theme): void {
 export function syncTheme(): () => void {
   themeState.day = currentTheme() === "day";
   const onStorage = (event: StorageEvent) => {
-    if (event.key === THEME_KEY) apply(event.newValue === "day" ? "day" : "night");
+    // A null key is localStorage.clear(): the choice is gone, so Night.
+    if (event.key === THEME_KEY || event.key === null)
+      apply(event.newValue === "day" ? "day" : "night");
   };
   window.addEventListener("storage", onStorage);
   return () => window.removeEventListener("storage", onStorage);

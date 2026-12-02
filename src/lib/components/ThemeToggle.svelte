@@ -74,8 +74,9 @@
   }
   .switch > span {
     position: absolute;
-    top: 2px;
-    left: 2px;
+    top: 50%;
+    left: 0.125rem;
+    translate: 0 -50%;
     width: 0.75rem;
     height: 0.75rem;
     border: 2px solid currentColor;
@@ -83,7 +84,15 @@
   }
   :global([data-theme="day"]) .switch > span {
     left: auto;
-    right: 2px;
+    right: 0.125rem;
     background: currentColor;
+  }
+  /* Forced colours repaint a currentColor background to the canvas, so the
+     on knob would look hollow; draw it in the text colour (round 2). */
+  @media (forced-colors: active) {
+    :global([data-theme="day"]) .switch > span {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 </style>
