@@ -105,6 +105,16 @@ describe("ThemeToggle", () => {
     await new Promise((done) => setTimeout(done));
     await fireEvent.click(button, { detail: 1 });
     expect(theme()).toBe("day");
+    // The keyboard during a press on an end (detail 0) toggles.
+    await fireEvent.pointerDown(getByTestId("theme-day"));
+    await fireEvent.click(button, { detail: 0 });
+    expect(theme()).toBe("night");
+    // A click uses up the press: the next click on the button itself toggles.
+    await fireEvent.pointerDown(getByTestId("theme-night"));
+    await fireEvent.click(button, { detail: 1 });
+    expect(theme()).toBe("night");
+    await fireEvent.click(button, { detail: 1 });
+    expect(theme()).toBe("day");
   });
 
   it("two toggles share one state", async () => {
