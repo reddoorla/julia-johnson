@@ -85,6 +85,31 @@
   --font-heading: "Instrument Serif", ui-serif, Georgia, serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
+  /* Her type scale, from the approved brand sheet's tokens.json (workspace
+     brand/2026-12-01-julia-johnson-brand-sheet/). Each step is a `text-*`
+     utility carrying its own leading, tracking and weight. Only the steps a
+     page uses are here; the rest join as pages adopt them. The sheet steps the
+     serif down below 560px wide: those are the `-sm` sizes, switched with
+     `min-[35rem]:` because this file's `--screen-sm` is a v3 name that v4
+     never reads (its `sm:` is 640px; reddoorla/julia-johnson#20).
+     Instrument Serif is never set under 24px; nothing is set under 13px. */
+  --text-display: 4rem;
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.015em;
+  --text-display-sm: 2.75rem;
+  --text-display-sm--line-height: 1;
+  --text-display-sm--letter-spacing: -0.015em;
+  --text-quote: 2.125rem;
+  --text-quote--line-height: 1.15;
+  --text-quote-sm: 1.75rem;
+  --text-quote-sm--line-height: 1.15;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.3;
+  --text-label--letter-spacing: 0.08em;
+  --text-label--font-weight: 500;
+
   /* Easings are `--ease-*`, the one namespace v4 builds `ease-*` from. This
      was `--transition-fast-slow`, a v3 name: `ease-fast-slow` compiled to
      nothing, and `--transition-in-expo` / `-out-expo` sat beside it read by
