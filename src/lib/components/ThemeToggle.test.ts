@@ -48,29 +48,35 @@ describe("ThemeToggle", () => {
     expect(getByTestId("theme-switch").getAttribute("aria-hidden")).toBe("true");
   });
 
-  // The operator, 2026-12-02: "for the dark light make it a switch rather
-  // than just as sun/moon". The bar's toggle draws the menu row's switch.
-  it("the bar draws a switch too, hidden from the name", () => {
-    const { getByRole, getByTestId } = render(ThemeToggle);
+  // Whatever the bar draws (a switch since #63), it is decoration: the name
+  // is the label alone, and nothing inside the button is read out.
+  it("the bar's drawing is hidden from its name", () => {
+    const { getByRole } = render(ThemeToggle);
     const button = getByRole("button", { name: "Light theme" });
-    expect(button.contains(getByTestId("theme-switch"))).toBe(true);
-    expect(getByTestId("theme-switch").getAttribute("aria-hidden")).toBe("true");
+    for (const child of button.children)
+      expect(child.getAttribute("aria-hidden"), child.outerHTML).toBe("true");
   });
 
-  // Round 1: the moon and sun are the switch's end labels, so a press on one
-  // shows its own theme rather than flipping to the other.
-  it("a press on the bar's moon or sun shows that theme", async () => {
+  // #63: the moon and sun are the switch's end labels, so a pointer press
+  // beside the track shows that side's theme; on the track, it toggles; the
+  // keyboard (no pointer, `detail` 0) toggles. jsdom lays nothing out, so the
+  // track's edges are given.
+  it("a pointer press beside the track shows that side's theme", async () => {
     const { getByRole, getByTestId } = render(ThemeToggle);
     const button = getByRole("button", { name: "Light theme" });
-    await fireEvent.click(getByTestId("theme-night"));
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    getByTestId("theme-switch").getBoundingClientRect = () =>
+      ({ left: 100, right: 136, top: 0, bottom: 20 }) as DOMRect;
+    const press = (clientX: number, detail = 1) => fireEvent.click(button, { clientX, detail });
+    await press(90);
     expect(document.documentElement.dataset.theme).toBe("night");
-    await fireEvent.click(getByTestId("theme-day"));
+    await press(150);
     expect(button.getAttribute("aria-pressed")).toBe("true");
-    await fireEvent.click(getByTestId("theme-day"));
+    await press(150);
     expect(document.documentElement.dataset.theme).toBe("day");
-    await fireEvent.click(getByTestId("theme-switch"));
+    await press(118);
     expect(document.documentElement.dataset.theme).toBe("night");
+    await press(90, 0);
+    expect(document.documentElement.dataset.theme).toBe("day");
   });
 
   it("two toggles share one state", async () => {

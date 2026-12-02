@@ -109,8 +109,10 @@ for (const w of where) {
   }
 }
 
-// The knob follows a press, not only a stored theme: a press on the track
-// toggles, and a press on the sun or moon shows that end's theme.
+// The knob follows a press, not only a stored theme. A pointer press beside
+// the track, anywhere in that part of the button and not only on the glyph,
+// shows that side's theme (#63, round 2: a press 2px above the moon turned
+// Day on); a press on the track toggles.
 test("the bar's knob follows a press", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/about");
@@ -122,12 +124,28 @@ test("the bar's knob follows a press", async ({ page }) => {
     const knob = (await track.locator("> span").boundingBox())!;
     return knob.x + knob.width / 2 - box.x < box.width / 2 ? "left" : "right";
   };
-  await button.getByTestId("theme-night").click();
-  expect(await side()).toBe("left");
+  const b = (await button.boundingBox())!;
+  const t = (await track.boundingBox())!;
+  // Points in the button but off the glyphs: its top-left and bottom-right
+  // corners, and the gaps beside the track.
+  const nearMoon = [
+    { x: 2, y: 2 },
+    { x: t.x - b.x - 2, y: b.height / 2 },
+  ];
+  const nearSun = [
+    { x: b.width - 2, y: b.height - 2 },
+    { x: t.x + t.width - b.x + 2, y: b.height / 2 },
+  ];
+  for (const position of nearMoon) {
+    await button.click({ position });
+    expect(await side(), JSON.stringify(position)).toBe("left");
+  }
   await track.click();
   expect(await side()).toBe("right");
-  await button.getByTestId("theme-day").click();
-  expect(await side()).toBe("right");
+  for (const position of nearSun) {
+    await button.click({ position });
+    expect(await side(), JSON.stringify(position)).toBe("right");
+  }
   await button.getByTestId("theme-night").click();
   expect(await side()).toBe("left");
 });

@@ -25,13 +25,18 @@
   // The bar's switch sits between two small glyphs, so it packs tighter.
   const spacing = $derived(variant === "icon" ? "gap-1.5 px-2" : "gap-3");
 
-  // A press anywhere toggles, except on the bar's moon or sun: those are the
-  // switch's end labels, so a press on one shows its own theme (round 1: a
-  // press on the moon to make sure of Night turned Day on). The keyboard's
-  // Enter and Space land on the button itself, so they toggle.
+  let track: HTMLElement | undefined = $state();
+
+  // The bar's moon and sun are the switch's end labels, so a pointer press on
+  // either side of the track shows that side's theme, anywhere in that part
+  // of the 44px button, not only on the 16px glyph (#63, rounds 1 and 2: a
+  // press on or just beside the moon to make sure of Night turned Day on). A
+  // press on the track toggles. Keyboard and assistive-tech activation has no
+  // pointer position (`detail` 0), so it toggles.
   const toggle = (event: MouseEvent) => {
-    const end = (event.target as Element).closest<HTMLElement>("[data-theme-end]");
-    if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
+    const edges = event.detail > 0 ? track?.getBoundingClientRect() : undefined;
+    if (edges && event.clientX < edges.left) setTheme("night");
+    else if (edges && event.clientX > edges.right) setTheme("day");
     else setTheme(themeState.day ? "night" : "day");
   };
 </script>
@@ -52,11 +57,13 @@
     <!-- The bar's switch (the operator, 2026-12-02: "make it a switch rather
          than just as sun/moon"): the menu row's switch, between a moon for
          Night and a sun for Day, so the knob points at the theme it shows. -->
-    <span class="inline-flex" data-theme-end="night" data-testid="theme-night" aria-hidden="true">
+    <span class="inline-flex" data-testid="theme-night" aria-hidden="true">
       <Moon size={16} />
     </span>
-    <span class="switch" data-testid="theme-switch" aria-hidden="true"><span></span></span>
-    <span class="inline-flex" data-theme-end="day" data-testid="theme-day" aria-hidden="true">
+    <span bind:this={track} class="switch" data-testid="theme-switch" aria-hidden="true">
+      <span></span>
+    </span>
+    <span class="inline-flex" data-testid="theme-day" aria-hidden="true">
       <Sun size={16} />
     </span>
   {:else}
@@ -96,9 +103,9 @@
     background: currentColor;
   }
   /* Forced colours repaint a currentColor background to the canvas, so the
-     on knob would look hollow; draw it in the text colour (round 2). Its ring
-     too, or it keeps the author's ink and vanishes on a dark canvas (#63,
-     round 1). */
+     on knob would look hollow; draw it in the text colour (#45, round 2). Its
+     ring too, or it keeps the author's ink and vanishes on a dark canvas
+     (#63, round 1). */
   @media (forced-colors: active) {
     :global([data-theme="day"]) .switch > span {
       forced-color-adjust: none;
