@@ -1,3 +1,4 @@
+import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test, type Page } from "@playwright/test";
 import pkg from "../../package.json" with { type: "json" };
 import { axe } from "../interaction/axe";
@@ -206,7 +207,7 @@ test.describe("the theme toggle", () => {
       expect(response?.status(), path).toBe(200);
       expect(await theme(page), path).toBe("day");
       // Positive evidence the page itself is what gets audited: no intro on it.
-      await expect(page.locator("html"), path).not.toHaveAttribute("data-intro", /.*/);
+      await expect(page.locator("html"), path).not.toHaveAttribute(INTRO_ATTR, /.*/);
       await audit(path);
     }
 

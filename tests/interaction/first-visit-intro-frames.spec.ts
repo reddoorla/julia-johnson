@@ -1,3 +1,4 @@
+import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test, type Page } from "@playwright/test";
 import { isPlaceholderRepo, HYDRATION_TIMEOUT } from "../smoke/routes";
 
@@ -172,7 +173,7 @@ test("two quick Escapes during the fade-in close it and leave no intro state beh
   await expect(dialog).toHaveCount(0);
   // Past the fade-in's fallback timer, nothing has set the state back.
   await page.waitForTimeout(1000);
-  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+  await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
 });
 
 test("before the app has loaded, the page under the cover is out of reach too", async ({
@@ -183,8 +184,9 @@ test("before the app has loaded, the page under the cover is out of reach too", 
   // nothing has run onMount yet. In a build the entry is under
   // _app/immutable/entry/; under `vite dev`, which the suite runs, it is
   // .svelte-kit/generated/dev/client/app.js and kit's runtime entry.js
-  // (reddoorla/julia-johnson#51 review, round 3: the first pattern matched only the build, so in the suite the
-  // app hydrated and this case proved nothing).
+  // (reddoorla/julia-johnson#51 review, round 3: the first pattern matched
+  // only the build, so in the suite the app hydrated and this case proved
+  // nothing).
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
   let holding = 0;
@@ -231,6 +233,49 @@ test("in Day, the canvas around the intro is Night too: no light stripe at the s
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
   expect(await canvas()).toBe("rgb(31, 30, 26)");
   await page.keyboard.press("Escape");
-  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
-  expect(await canvas()).not.toBe("rgb(31, 30, 26)");
+  await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
+  await expect.poll(canvas).not.toBe("rgb(31, 30, 26)");
+});
+
+test("in Day, as the lightbox fades out, the canvas fades to the page's white with it", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("jj-theme", "day");
+    } catch {
+      // Storage blocked: the page is Night, and the check below is moot.
+    }
+  });
+  await page.goto("/");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await expect.poll(() => dialog.evaluate((d) => +getComputedStyle(d).opacity)).toBe(1);
+  // Per frame through the close: the lightbox's opacity, and how dark the
+  // canvas is (its red channel; Night's is 31, Day's white 255).
+  await page.evaluate(() => {
+    const w = window as unknown as { __fade: { box: number; red: number }[] };
+    w.__fade = [];
+    const tick = () => {
+      const d = document.querySelector("dialog");
+      if (!d?.open) return;
+      const bg = getComputedStyle(document.documentElement).backgroundColor;
+      const red = Number(/\d+/.exec(bg)?.[0] ?? 255);
+      w.__fade.push({ box: +getComputedStyle(d).opacity, red });
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  const fade = await page.evaluate(
+    () => (window as unknown as { __fade: { box: number; red: number }[] }).__fade,
+  );
+  // Once the lightbox is more than half gone, the canvas is past half way to
+  // white too: never a dark gutter beside a light page.
+  const late = fade.filter((f) => f.box < 0.5);
+  expect(late.length).toBeGreaterThan(0);
+  expect(late.filter((f) => f.red < 143)).toEqual([]);
 });

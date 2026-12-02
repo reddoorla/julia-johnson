@@ -29,8 +29,13 @@ export const INTRO_SEEN_KEY = "jj-intro-seen";
 export const INTRO_ATTR = "data-intro";
 
 /** Its values: set by the head script; the app has taken over and shows the
- *  mark; the lightbox is in and the cover can go. */
-export const INTRO_STATE = /** @type {const} */ ({ marked: "", mark: "mark", reel: "reel" });
+ *  mark; the lightbox is in and the cover can go; the lightbox is fading out. */
+export const INTRO_STATE = /** @type {const} */ ({
+  marked: "",
+  mark: "mark",
+  reel: "reel",
+  closing: "closing",
+});
 
 /** How long the pre-paint cover waits for the app before lifting itself. */
 export const INTRO_FAILSAFE_MS = 6000;

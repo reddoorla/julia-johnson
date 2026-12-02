@@ -78,6 +78,8 @@
     // a cover it has already lifted (the app took too long) stays lifted.
     if (root().getAttribute(INTRO_ATTR) !== INTRO_STATE.marked) return;
     root().setAttribute(INTRO_ATTR, INTRO_STATE.mark);
+    // One duration for the lightbox's fade and the canvas's, from the constant.
+    root().style.setProperty("--intro-fade", `${FADE_MS}ms`);
     try {
       localStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
@@ -100,12 +102,13 @@
       if (!reduced) await fadedIn(dialogEl);
       // Closed during the fade-in (a second Escape cannot be held back): it
       // has already cleared the attribute, so leave it cleared (round 1).
-      if (cancelled || !open) return;
+      if (cancelled || !open || closing) return;
       root().setAttribute(INTRO_ATTR, INTRO_STATE.reel);
     })();
     return () => {
       cancelled = true;
       root().removeAttribute(INTRO_ATTR);
+      root().style.removeProperty("--intro-fade");
     };
   });
 
@@ -119,32 +122,49 @@
     videoEl?.pause();
     if (!prefersReducedMotion()) {
       closing = true;
+      // The canvas fades to the page's ground with the lightbox (round 5).
+      root().setAttribute(INTRO_ATTR, INTRO_STATE.closing);
       await wait(FADE_MS);
     }
+    focusTop();
     dialogEl?.close();
   }
 
-  function onclose() {
-    videoEl?.pause();
-    // Back to the top of the page, as a page load leaves it: the dialog gave
-    // focus back to <body>, and Chrome then started the next Tab where the
-    // dialog had been, at the end of <main>, so it reached the footer first
-    // (round 1). The same reset SvelteKit does on a navigation, done before
-    // the lightbox unmounts: after a tick, a Tab pressed at once still started
-    // from the old place (round 4).
+  /** Back to the top of the page, as a page load leaves it: the dialog gave
+   *  focus back to <body>, and Chrome then started the next Tab where the
+   *  dialog had been, at the end of <main>, so it reached the footer first
+   *  (round 1). The same reset SvelteKit does on a navigation. Done before
+   *  close(), whose close event comes a task later, when the dialog has
+   *  already left the accessibility tree: a Tab in between started from the
+   *  old place (rounds 4 and 5). And again in onclose, for the second Escape
+   *  the browser closes on its own. */
+  function focusTop() {
     const body = document.body;
     body.tabIndex = -1;
     body.focus({ preventScroll: true });
     body.removeAttribute("tabindex");
+  }
+
+  function onclose() {
+    videoEl?.pause();
+    focusTop();
     open = false;
     closing = false;
     root().removeAttribute(INTRO_ATTR);
+    root().style.removeProperty("--intro-fade");
   }
 
   // Escape: fade like every other way out, rather than the dialog's instant
   // close. Chrome lets a page hold back only one Escape per user activation,
   // so a second one quickly after closes the lightbox at once.
   function oncancel(e: Event) {
+    if (!e.cancelable) {
+      // The browser will close it now, its close event a task later: stop
+      // the reel and move focus here, so a Tab in between is not lost.
+      videoEl?.pause();
+      focusTop();
+      return;
+    }
     e.preventDefault();
     void dismiss();
   }
@@ -190,7 +210,6 @@
     {onclick}
     {onpointerdown}
     {onpointerup}
-    style:--intro-fade="{FADE_MS}ms"
   >
     <div
       class="flex h-full flex-col items-center justify-center gap-5 px-5 pt-16 pb-8 md:gap-6"
@@ -261,8 +280,17 @@
      dark cover and lightbox (reddoorla/julia-johnson#51 review, round 4). Set
      by the head script's attribute, so it holds from the first paint. */
   :global(html[data-intro]) {
-    background: var(--color-black);
+    background-color: var(--color-black);
     color-scheme: dark;
+    transition: background-color var(--intro-fade) ease-in;
+  }
+
+  /* Fading out, the canvas goes to the page's own ground in step with the
+     lightbox: held dark to the end, Day's white page appeared beside a dark
+     15px gutter for the whole fade, then snapped (round 5). */
+  :global(html[data-intro="closing"]) {
+    background-color: var(--color-ground);
+    color-scheme: normal;
   }
 
   /* While the cover is up, from the first paint, the page under it is hidden
@@ -284,7 +312,8 @@
 
   /* Once the lightbox is in, the cover goes, so closing the lightbox fades
      straight to the site. */
-  :global(html[data-intro="reel"]) .intro-cover {
+  :global(html[data-intro="reel"]) .intro-cover,
+  :global(html[data-intro="closing"]) .intro-cover {
     display: none;
   }
 

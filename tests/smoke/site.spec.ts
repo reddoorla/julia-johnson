@@ -1,3 +1,4 @@
+import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test } from "@playwright/test";
 import { axe } from "../interaction/axe";
 import {
@@ -136,7 +137,7 @@ test.describe("with her content", () => {
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     // Positive evidence the page itself is what gets audited: no intro on it.
-    await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+    await expect(page.locator("html")).not.toHaveAttribute(INTRO_ATTR, /.*/);
     const { violations } = await axe(page)
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
