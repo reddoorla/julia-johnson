@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { enhance } from "$app/forms";
   import Field from "$lib/components/Field.svelte";
   import TurnstileWidget from "$lib/components/TurnstileWidget.svelte";
@@ -12,6 +13,7 @@
   let phone = $state("");
   let message = $state("");
   let submitting = $state(false);
+  let sendButton = $state<HTMLButtonElement | null>(null);
 
   /** Focused when the confirmation replaces the form. Without this, focus is
    *  left on a submit button that no longer exists, which drops it to <body> —
@@ -80,11 +82,20 @@
             return;
           }
           submitting = true;
-          return async ({ update }) => {
+          return async ({ result, update }) => {
             try {
               await update();
             } finally {
               submitting = false;
+            }
+            // The refusal is drawn just above the button. With the button at
+            // the screen's bottom edge (a thumb scrolls just far enough), it
+            // would push the focused button off screen and cut the refusal
+            // mid-sentence. "nearest" scrolls only as far as needed; the site's
+            // reduced-motion rule makes it instant.
+            if (result.type === "failure") {
+              await tick();
+              sendButton?.scrollIntoView({ block: "nearest" });
             }
           };
         }}
@@ -150,6 +161,7 @@
             </p>
           {/if}
           <button
+            bind:this={sendButton}
             type="submit"
             disabled={!data.ingestConfigured}
             aria-disabled={submitting ? "true" : undefined}

@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, cleanup, act } from "@testing-library/svelte";
 
-type Settle = (opts: { update: () => Promise<void> }) => Promise<void>;
+type Settle = (opts: { result: { type: string }; update: () => Promise<void> }) => Promise<void>;
+const failure = { type: "failure" };
+const success = { type: "success" };
 
 // `use:enhance`'s submit callback is captured so a case can drive the page
 // through its sending state without a network.
@@ -15,6 +17,9 @@ vi.mock("$app/forms", () => ({
 }));
 // No sitekey → TurnstileWidget renders nothing, as in dev and in CI.
 vi.mock("$app/env/public", () => ({ PUBLIC_TURNSTILE_SITE_KEY: undefined }));
+
+// jsdom has no layout, so no scrollIntoView; a failed send calls it.
+HTMLElement.prototype.scrollIntoView ??= () => {};
 
 const { default: ContactPage } = await import("./+page.svelte");
 
@@ -51,7 +56,18 @@ describe("the contact page's submit button", () => {
     expect(button.getAttribute("aria-disabled")).toBe("true");
     expect(button.matches(":disabled")).toBe(false);
 
-    // A second click while sending is cancelled, so the message is sent once.
+    // The response is still on its way: settling has begun, but update() has
+    // not returned. The button must still be busy, and a second click must
+    // be cancelled, so the message is sent once.
+    let respond!: () => void;
+    let settled!: Promise<void>;
+    await act(() => {
+      settled = settle({
+        result: failure,
+        update: () => new Promise<void>((resolve) => (respond = resolve)),
+      });
+    });
+    expect(button.getAttribute("aria-busy")).toBe("true");
     const cancel = vi.fn();
     await act(() => {
       enhanced.submit!({ cancel });
@@ -59,25 +75,32 @@ describe("the contact page's submit button", () => {
     expect(cancel).toHaveBeenCalledOnce();
 
     // An error response keeps the form mounted; the button must not stay dead.
-    await act(() => settle({ update: async () => {} }));
+    await act(async () => {
+      respond();
+      await settled;
+    });
     expect(button.getAttribute("aria-busy")).toBe("false");
     expect(button.getAttribute("aria-disabled")).toBeNull();
   });
 
-  it("comes back even if settling throws", async () => {
+  it("comes back even if settling throws, and lets the error through", async () => {
     const { container } = render(ContactPage, props());
     const button = container.querySelector('button[type="submit"]') as HTMLButtonElement;
     let settle!: Settle;
     await act(() => {
       settle = enhanced.submit!({ cancel: () => {} }) as Settle;
     });
-    await act(() =>
-      settle({
-        update: async () => {
-          throw new Error("boom");
-        },
-      }).catch(() => {}),
-    );
+    // Not swallowed: SvelteKit's own handling must still see the error.
+    await act(async () => {
+      await expect(
+        settle({
+          result: failure,
+          update: async () => {
+            throw new Error("boom");
+          },
+        }),
+      ).rejects.toThrow("boom");
+    });
     expect(button.getAttribute("aria-busy")).toBe("false");
     // And the next send is not refused as a duplicate.
     const cancel = vi.fn();
@@ -85,6 +108,38 @@ describe("the contact page's submit button", () => {
       enhanced.submit!({ cancel });
     });
     expect(cancel).not.toHaveBeenCalled();
+  });
+
+  // A failed send draws the refusal just above the button. With the button at
+  // the screen's bottom edge that pushes it, focused, off screen (review round
+  // 3); the page scrolls it back. Where it lands is a browser matter
+  // (tests/interaction/contact-reflow.spec.ts); this pins that it is asked.
+  it("brings the button back into view after a failed send, and only then", async () => {
+    const scroll = vi.fn();
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      const { container } = render(ContactPage, props());
+      const button = container.querySelector('button[type="submit"]') as HTMLButtonElement;
+      for (const [result, calls] of [
+        [success, 0],
+        [failure, 1],
+      ] as const) {
+        scroll.mockClear();
+        let settle!: Settle;
+        await act(() => {
+          settle = enhanced.submit!({ cancel: () => {} }) as Settle;
+        });
+        await act(() => settle({ result, update: async () => {} }));
+        expect(scroll).toHaveBeenCalledTimes(calls);
+        if (calls) {
+          expect(scroll.mock.contexts[0]).toBe(button);
+          expect(scroll).toHaveBeenCalledWith({ block: "nearest" });
+        }
+      }
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });
 
@@ -139,7 +194,7 @@ describe("the contact page before the ingest variables are set", () => {
     for (const c of controls) expect((c as HTMLInputElement).matches(":disabled")).toBe(false);
   });
 
-  it("shows a refused send at full strength, by the button, outside the dimmed fieldset", () => {
+  it("shows a refused send at full strength, after the privacy notice and just before the button, outside the dimmed fieldset", () => {
     for (const configured of [true, false]) {
       const { getByRole } = render(ContactPage, props({ error: "Refused." }, configured));
       const alert = getByRole("alert");
@@ -153,6 +208,8 @@ describe("the contact page before the ingest variables are set", () => {
       for (const f of fields)
         expect(f.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(alert.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const notice = document.querySelector("form [data-testid='privacy-notice']")!;
+      expect(notice.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       cleanup();
     }
   });
