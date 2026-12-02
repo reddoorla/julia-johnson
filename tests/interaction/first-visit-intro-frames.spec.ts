@@ -209,3 +209,28 @@ test("before the app has loaded, the page under the cover is out of reach too", 
   release();
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
 });
+
+test("in Day, the canvas around the intro is Night too: no light stripe at the scrollbar's gutter", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("jj-theme", "day");
+    } catch {
+      // Storage blocked: the page is Night, and the case below still holds.
+    }
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-intro", /.*/);
+  // The canvas paints the gutter a classic scrollbar reserves; Playwright
+  // hides scrollbars, so the canvas colour is read rather than the strip.
+  const canvas = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  expect(await canvas()).toBe("rgb(31, 30, 26)");
+  await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  expect(await canvas()).toBe("rgb(31, 30, 26)");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /.*/);
+  expect(await canvas()).not.toBe("rgb(31, 30, 26)");
+});

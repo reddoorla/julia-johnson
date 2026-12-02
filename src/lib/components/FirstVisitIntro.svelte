@@ -255,6 +255,16 @@
     display: flex;
   }
 
+  /* The canvas under the intro is her Night too. In Day the page's ground is
+     white, and with classic scrollbars the root's reserved gutter
+     (scrollbar-gutter: stable) showed it as a 15px white stripe beside the
+     dark cover and lightbox (reddoorla/julia-johnson#51 review, round 4). Set
+     by the head script's attribute, so it holds from the first paint. */
+  :global(html[data-intro]) {
+    background: var(--color-black);
+    color-scheme: dark;
+  }
+
   /* While the cover is up, from the first paint, the page under it is hidden
      from Tab and from screen readers. Round 1 found it live (Tab reached the
      skip link, drawn over the cover, and the nav's hidden links; a screen
