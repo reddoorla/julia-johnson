@@ -23,11 +23,6 @@
       .filter((t) => t.trim() !== ""),
   );
   const sections = $derived((slice.primary.sections ?? []).filter((s) => s.label));
-  // A section that holds one line is one of her one-liners (Musings: "Life is
-  // Schrödinger’s cat paradox"), set in the brand's italic quote style. A
-  // second line turns it back into a list, so the rule follows her content.
-  const isOneLiner = (body: Content.ProfileIntroSliceDefaultPrimarySectionsItem["body"]) =>
-    (body ?? []).length === 1;
 </script>
 
 <ContentBand
@@ -48,10 +43,14 @@
     </div>
   {/if}
 
-  <div class="flex flex-col gap-8 md:gap-12">
+  <div class="@container flex flex-col gap-8 md:gap-12">
     {#if headlines.length}
-      <!-- The brand sheet's display step: 64px, 44px under 560px. -->
-      <div class="font-heading text-display-sm min-[35rem]:text-display">
+      <!-- The brand sheet's display step: 64px, 44px under 560px. The step up
+           also waits for a column of 30rem, where "Experiential Producer." fits
+           on one line at 64px: in the two-column layout from 768px the column
+           is 321px to 441px wide, and at 64px each title broke in two, so the
+           three titles read as six equal lines. -->
+      <div class="font-heading text-display-sm text-balance min-[35rem]:@min-[30rem]:text-display">
         {#each headlines as line, i (i)}
           <p>{line}</p>
         {/each}
@@ -66,8 +65,8 @@
           {@const triggerId = `${uid}-trigger-${i}`}
           <div class="border-t border-bone/30">
             <!-- The sheet's label step, in the text family: the global h2 rule
-                 would set these tracked capitals in the serif at 14px, under
-                 the serif's 24px floor. -->
+                 would set these tracked capitals in the serif, far under the
+                 serif's 24px floor. -->
             <h2 class="font-body">
               <button
                 type="button"
@@ -92,12 +91,7 @@
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                class={[
-                  "profile-panel pb-6",
-                  isOneLiner(section.body)
-                    ? "one-liner font-heading text-quote-sm italic min-[35rem]:text-quote"
-                    : "max-w-[34em] text-body",
-                ]}
+                class="profile-panel max-w-[34em] pb-6 text-body"
                 transition:slide={{ duration: 300 }}
               >
                 <RichTextBody field={section.body} />
@@ -112,31 +106,30 @@
 
 <style>
   /* Her lists are lines, not bullets: one rhythm for a panel's lines, whether
-     she typed them as paragraphs (Experience) or list items (Things I love). */
+     she typed them as paragraphs (Experience) or list items (Things I love).
+     A line that wraps sits on a 1.4 leading and the next line 8px further on,
+     so a wrapped line never reads as a new item. Padding rather than margins,
+     so the two columns of a long list start level. */
   .profile-panel :global(ul) {
     list-style: none;
     padding: 0;
+  }
+  .profile-panel :global(p),
+  .profile-panel :global(li) {
+    line-height: 1.4;
+    padding-block: 0.25rem;
+    text-wrap: pretty;
   }
   /* A list under a paragraph is that paragraph's detail (Education: the
      school, then its two programmes), so it steps in under a hairline and
      drops to the muted ink. */
   .profile-panel :global(p + ul) {
-    margin-top: 0.25rem;
     padding-left: 1rem;
     border-left: 1px solid color-mix(in srgb, var(--color-bone) 30%, transparent);
     color: var(--color-bone-muted);
   }
-  /* Detail lines can wrap on a phone ("Film & TV Production, School of
-     Cinematic Arts" at 390), so they sit tighter and apart: a wrapped line
-     never reads as a new item. */
-  .profile-panel :global(p + ul > li) {
-    line-height: 1.4;
-  }
-  .profile-panel :global(p + ul > li + li) {
-    margin-top: 0.5rem;
-  }
   .profile-panel :global(ul + p) {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
   }
   /* A long list of short lines (Things I love: eleven) runs in two columns
      where the column is wide enough for both, so the panel is half as tall. */
