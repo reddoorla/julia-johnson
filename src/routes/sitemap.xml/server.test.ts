@@ -47,10 +47,10 @@ describe("GET /sitemap.xml", () => {
     expect(await body()).not.toContain("/privacy");
   });
 
-  // Julia's site has no form: the starter's /contact route was removed, and a
-  // sitemap entry for it would send crawlers to a 404.
-  it("does not list the removed /contact route", async () => {
-    expect(await body()).not.toContain("/contact");
+  // The design pass restored the starter's /contact form (ask 7); it exists
+  // only in the filesystem, so the CMS query cannot list it.
+  it("lists the filesystem-only /contact route", async () => {
+    expect(locs(await body()).some((loc) => loc.endsWith("/contact"))).toBe(true);
   });
 
   it("still emits a well-formed urlset with no Prismic documents", async () => {
@@ -113,6 +113,7 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
       "https://www.example.com/",
       "https://www.example.com/about",
       "https://www.example.com/producing/nba-2k-mart",
+      "https://www.example.com/contact",
     ]);
   });
 });

@@ -5,7 +5,7 @@
       { "label": "About", "href": "/about" },
       { "label": "Producing", "href": "/producing" },
       { "label": "Nairobi", "href": "/nairobi" },
-      { "label": "Email", "href": "mailto:juliacjohnson18@gmail.com" }
+      { "label": "Contact", "href": "/contact" }
     ]
   },
   "footer": {
