@@ -81,6 +81,23 @@ describe("packRows", () => {
     expect(shape(rows)).toEqual([[0], [1, 2], [3, 4], [5, 6], [7]]);
   });
 
+  it("evens out a lone last item that cannot join a full row", () => {
+    // Borderlands' five NYFW portraits: four fill a row, and the fifth would
+    // sit alone (Squarespace's orphan). The rows become three and two.
+    const rows = packRows(
+      Array.from({ length: 5 }, () => photo(0.8)),
+      {
+        ...opts,
+        maxPerRow: 4,
+        targets: [2.8],
+      },
+    );
+    expect(shape(rows)).toEqual([
+      [0, 1, 2],
+      [3, 4],
+    ]);
+  });
+
   it("pairs portraits on a phone and gives landscapes and features their own line", () => {
     const rows = packRows([photo(0.8, true), photo(0.8), photo(0.8), photo(1.5), photo(0.8)], {
       ...opts,
@@ -88,5 +105,7 @@ describe("packRows", () => {
     });
     const solo = rows.flatMap((r) => r.items.map((p) => p.solo));
     expect(solo).toEqual([true, false, false, true, true]);
+    const lines = rows.flatMap((r) => r.lines.map((l) => l.map((p) => p.index)));
+    expect(lines).toEqual([[0], [1, 2], [3], [4]]);
   });
 });

@@ -937,7 +937,7 @@ export interface PhotoGridSliceDefaultPrimaryPhotosItem {
 	caption: prismic.KeyTextField;
 	
 	/**
-	 * Size (auto: the first photo opens large) field in *PhotoGrid → Default → Primary → Photos*
+	 * Size (auto: a landscape first photo opens large) field in *PhotoGrid → Default → Primary → Photos*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*

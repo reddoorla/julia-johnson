@@ -24,6 +24,8 @@ export interface Placed<T> {
 
 export interface Row<T> {
   items: Placed<T>[];
+  /** The row as a phone shows it: lines of one item, or of a pair. */
+  lines: Placed<T>[][];
   /** The sum of the row's ratios: the row's width over its height. */
   sum: number;
   feature: boolean;
@@ -60,7 +62,7 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   const target = () => o.targets[turn % o.targets.length];
   const flush = () => {
     if (!current.length) return;
-    rows.push({ items: current, sum: total(current), feature: false });
+    rows.push({ items: current, lines: [], sum: total(current), feature: false });
     current = [];
     turn++;
   };
@@ -69,7 +71,7 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     const placed = { item, index, solo: false };
     if (item.feature) {
       flush();
-      rows.push({ items: [placed], sum: item.ratio, feature: true });
+      rows.push({ items: [placed], lines: [], sum: item.ratio, feature: true });
       return;
     }
     if (current.length && total(current) + item.ratio > o.maxSum) flush();
@@ -92,6 +94,16 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
       prev.items.push(...current);
       prev.sum = total(prev.items);
       current = [];
+    } else if (short && prev && !prev.feature) {
+      // Too full to join: borrow from the row before until the two are even
+      // (four and one become three and two), so nothing is left behind.
+      while (
+        prev.items.length > current.length + 1 &&
+        total(current) + prev.items.at(-1)!.item.ratio <= o.maxSum
+      )
+        current.unshift(prev.items.pop()!);
+      prev.sum = total(prev.items);
+      flush();
     } else flush();
   }
 
@@ -102,8 +114,12 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     for (let i = 0; i < list.length; i++) {
       const next = list[i + 1];
       if (!row.feature && next && o.phonePair(list[i].item) && o.phonePair(next.item)) {
+        row.lines.push([list[i], next]);
         i++;
-      } else list[i].solo = true;
+      } else {
+        list[i].solo = true;
+        row.lines.push([list[i]]);
+      }
     }
   }
   return rows;

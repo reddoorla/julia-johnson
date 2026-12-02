@@ -109,11 +109,13 @@ describe("PhotoGrid slice", () => {
       ],
     });
   // The items that share a row with the named photo, by their names.
-  const rowOf = (getByRole: (r: string, o: object) => HTMLElement, alt: string) =>
-    [
-      ...getByRole("button", { name: `Open larger: ${alt}` }).closest("[role=listitem]")!
-        .parentElement!.children,
-    ].map((c) => c.querySelector("button")!.getAttribute("aria-label"));
+  const rowOf = (getByRole: (r: string, o: object) => HTMLElement, alt: string) => {
+    // listitem → its phone line → its row
+    const item = getByRole("button", { name: `Open larger: ${alt}` }).closest("[role=listitem]")!;
+    return [...item.parentElement!.parentElement!.querySelectorAll("[role=listitem] button")].map(
+      (b) => b.getAttribute("aria-label"),
+    );
+  };
 
   it("opens an uncropped gallery on its first photo, alone and large, and keeps every photo", () => {
     const { getAllByRole, getByRole } = render(PhotoGrid, {
@@ -126,5 +128,19 @@ describe("PhotoGrid slice", () => {
   it("lets the editor turn the opening feature off", () => {
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
     expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
+  });
+
+  it("opens on a photo alone only when it is landscape: a portrait alone is no larger", () => {
+    const s = slice("photo_grid", {
+      heading: "",
+      columns: "6",
+      aspect: "original",
+      photos: [
+        { image: img("tall", 1200, 1500, "1.jpg"), caption: "" },
+        { image: img("next", 1200, 1500, "2.jpg"), caption: "" },
+      ],
+    });
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
+    expect(rowOf(getByRole, "tall")).toContain("Open larger: next");
   });
 });

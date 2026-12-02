@@ -35,13 +35,16 @@
   // a row share one height and take widths that follow their shapes, so
   // nothing is cropped and no column runs short. (The CSS-columns masonry this
   // replaced gave every photo the same weight and left ragged bottoms.) The
-  // story opens on one large photo: the first, unless the editor sets `size`.
+  // story opens on one large photo: the first, when it is landscape (a
+  // portrait alone stands no larger than in a row, only lonelier), unless the
+  // editor sets `size`.
   const rows = $derived(
     packRows(
-      photos.map((p, i) => ({
-        ratio: ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2),
-        feature: p.size === "feature" || (i === 0 && (p.size ?? "auto") === "auto"),
-      })),
+      photos.map((p, i) => {
+        const ratio = ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2);
+        const auto = (p.size ?? "auto") === "auto";
+        return { ratio, feature: p.size === "feature" || (i === 0 && auto && ratio > 1) };
+      }),
       { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: (p) => p.ratio < 1.2 },
     ),
   );

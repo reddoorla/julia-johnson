@@ -58,3 +58,22 @@ for (const size of [
     }
   });
 }
+
+// A lone portrait still stands at the cap. Flex grow factors that sum to under
+// 1 fill only that share of a line, so WWE 2K's one 1080×1920 video, alone in
+// its row, once rendered 203×360 in a 360px row instead of 360×640.
+test("/producing/wwe-2k at 1280×800: the lone portrait video stands at the 80svh cap", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/producing/wwe-2k");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const boxes = await page
+    .locator("main video")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+  const portraits = boxes.filter((b) => b.width < b.height);
+  expect(portraits).toHaveLength(1);
+  expect(portraits[0].height).toBeGreaterThan(800 * 0.8 - 2);
+  expect(portraits[0].height).toBeLessThanOrEqual(800 * 0.8 + 1);
+});

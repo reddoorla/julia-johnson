@@ -59,7 +59,7 @@
               "size": {
                 "type": "Select",
                 "config": {
-                  "label": "Size (auto: the first photo opens large)",
+                  "label": "Size (auto: a landscape first photo opens large)",
                   "options": ["auto", "feature", "standard"],
                   "default_value": "auto"
                 }
