@@ -363,9 +363,8 @@ test("closing during the fade-in never shows the page beside a dark canvas", asy
   await asDay(page);
   await page.goto("/");
   await watchClose(page);
-  // In the first frame the lightbox is open, well inside its 450ms fade-in,
-  // read the state and press ✕ in the same frame, rather than racing the fade
-  // from here.
+  // Read the state and press ✕ in the first frame the lightbox is open, well
+  // inside its 450ms fade-in, rather than racing the fade from here.
   const state = await page.evaluate(
     (attr) =>
       new Promise<string | null>((done) => {
