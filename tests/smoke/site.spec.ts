@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { axe } from "../interaction/axe";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, smokeRoutes } from "./routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  smokeRoutes,
+  asReturningVisitor,
+} from "./routes";
 
 // Julia Johnson's site: what a visitor would call a bug if it went missing.
 
@@ -62,6 +68,7 @@ test.describe("with her content", () => {
 
   test("the nav reaches all four pages", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     const nav = page.getByRole("navigation").first();
@@ -122,6 +129,7 @@ test.describe("with her content", () => {
 
   test("the mobile menu passes axe when open", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     await page.getByRole("button", { name: /open menu/i }).click();
@@ -219,6 +227,7 @@ test.describe("focus rings, as most visitors see them", () => {
     test(`${path}: every focus ring contrasts with its ground`, async ({ page }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
       await page.setViewportSize({ width: 390, height: 844 });
+      await asReturningVisitor(page);
       await page.goto(path);
       await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
       const faint: string[] = [];

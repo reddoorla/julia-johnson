@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  asReturningVisitor,
+} from "../smoke/routes";
 
 // The home page is one screen (the operator, 2026-12-01): nav, reel and
 // footer fit without a scroll. From md up the reel's frame takes its width
@@ -25,6 +30,7 @@ for (const size of [
   }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
     await page.setViewportSize(size);
+    await asReturningVisitor(page);
     await page.goto("/");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     // Positive evidence that the reel is on the page, so "fits" cannot pass

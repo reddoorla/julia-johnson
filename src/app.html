@@ -25,6 +25,9 @@
       crossorigin
     />
     <meta name="viewport" content="width=device-width" />
+    <!-- The first-visit intro's pre-paint decision, put here by hooks.server.ts
+         (src/lib/intro/first-visit-script.js), before anything paints. -->
+    <!-- first-visit-intro -->
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
          `[data-reveal]`). With scripting off this style applies and every
          revealed element paints normally; with scripting on the browser ignores

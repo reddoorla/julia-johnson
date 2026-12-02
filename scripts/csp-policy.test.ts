@@ -8,6 +8,8 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { SVELTE_EVENT_REPLAY_HASH } from "@reddoorla/maintenance/configs/svelte";
+import { createHash } from "node:crypto";
+import { FIRST_VISIT_SCRIPT } from "../src/lib/intro/first-visit-script.js";
 
 // The served policy is asserted where it is authored. Svelte 5 server-renders
 // `onload="this.__e=event"` (and onerror) on every element that takes an
@@ -36,6 +38,15 @@ describe("the template's Content-Security-Policy", () => {
   // 'unsafe-hashes' widens hash matching to event handlers and nothing else, so
   // only that one-liner is allowed. Paired with 'unsafe-inline' the guarantee
   // is gone — every injected inline script would run too.
+  // The first-visit intro decides before the first paint, in an inline script
+  // hooks.server.ts injects into <head>. On a route whose policy is a header
+  // with a nonce, an unlisted inline script is dropped silently, so the
+  // policy must carry the hash of exactly the text that is injected.
+  it("allows the first-visit intro's inline script by the hash of its exact text", () => {
+    const hash = `sha256-${createHash("sha256").update(FIRST_VISIT_SCRIPT).digest("base64")}`;
+    expect(scriptSrc).toContain(hash);
+  });
+
   it("never pairs that with 'unsafe-inline'", () => {
     expect(scriptSrc).not.toContain("unsafe-inline");
   });

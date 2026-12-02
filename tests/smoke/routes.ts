@@ -1,3 +1,4 @@
+import { INTRO_SEEN_KEY } from "../../src/lib/intro/first-visit-script.js";
 // Committed per-site smoke manifest. `tests/smoke/pages.spec.ts` iterates this
 // list, asserting each route returns its expected status and paints a hydration
 // marker with no console errors. This ships the SAFE DEFAULT every reddoor-starter
@@ -108,3 +109,17 @@ export const smokeRoutes: SmokeRoute[] = [
   { path: "/contact", name: "contact form", hydrationMarker: HYDRATED },
   ...(isPlaceholderRepo ? [] : SITE_ROUTES),
 ];
+
+/** A browser that has already seen the first-visit intro
+ *  (src/lib/components/FirstVisitIntro.svelte), for a test about the home page
+ *  itself rather than the intro: a fresh browser landing on `/` first sees the
+ *  intro's cover and lightbox over it. Call before `page.goto`. */
+export async function asReturningVisitor(page: import("@playwright/test").Page): Promise<void> {
+  await page.addInitScript((key) => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      // Site data blocked: nothing to do; the intro will show.
+    }
+  }, INTRO_SEEN_KEY);
+}
