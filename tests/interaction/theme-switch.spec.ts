@@ -96,10 +96,11 @@ for (const w of where) {
         expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
       }
 
-      // The button is a 44px target whatever the switch's size.
+      // The button is a 44px target whatever the switch's size. Firefox
+      // reports 2.75rem as 43.99999809px, so allow a hundredth of a pixel.
       const target = (await button.boundingBox())!;
-      expect(target.height).toBeGreaterThanOrEqual(44);
-      expect(target.width).toBeGreaterThanOrEqual(44);
+      expect(target.height).toBeGreaterThanOrEqual(43.99);
+      expect(target.width).toBeGreaterThanOrEqual(43.99);
 
       const c = await colours(track);
       expect(ratio(over(c.track, c.ground), c.ground)).toBeGreaterThanOrEqual(3);
