@@ -188,6 +188,7 @@ describe("letTapsThrough", () => {
       skipTransition: vi.fn(() => finish()),
     };
     letTapsThrough(transition);
+    settle.push(finish);
     const root = document.documentElement;
     const press = (init: MouseEventInit) => {
       window.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, ...init }));
@@ -200,7 +201,11 @@ describe("letTapsThrough", () => {
   }
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
+  // Settle every case's transition, so no case's listeners outlive it and
+  // hand a later case's click on.
+  const settle: (() => void)[] = [];
   afterEach(() => {
+    for (const finish of settle.splice(0)) finish();
     document.documentElement.removeAttribute("data-swap");
   });
 

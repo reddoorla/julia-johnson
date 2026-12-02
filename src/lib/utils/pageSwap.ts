@@ -15,7 +15,7 @@ import { shouldIntercept, type NavigationLike } from "./preNavIntercept";
  *
  * A swap that starts over a modal (the phone menu) fades the whole screen,
  * nav included: the menu covers the nav, and a held nav snapped on over the
- * still-opaque menu (round 1). `html[data-swap="whole"]` drops the nav's name
+ * still-opaque menu (julia-johnson#44 review, round 1). `html[data-swap="whole"]` drops the nav's name
  * for that one transition.
  *
  * Which navigations get it is `shouldIntercept`, the predicate the overlay used:
@@ -93,12 +93,12 @@ export function crossFadePageSwap(
 /**
  * During a view transition the browser hit-tests the whole screen as <html>,
  * so a tap on a link in the held nav was dropped for the length of the swap,
- * about 300ms (round 1; the old overlay let taps through). The nav is the one
+ * about 300ms (julia-johnson#44 review, round 1; the old overlay let taps through). The nav is the one
  * thing that looks the same on both pages, so a plain press on it ends the
  * swap at once, and the click it makes, which arrives on <html>, is handed to
  * the nav's control under the pointer.
  *
- * Nothing else is handed on (round 2). A press on the content would land on
+ * Nothing else is handed on (julia-johnson#44 review, round 2). A press on the content would land on
  * whatever the incoming page has there, which the visitor has not seen, so it
  * is left alone, as is any press during a whole-screen swap. A modified or
  * non-primary press is left alone too: `.click()` cannot carry Ctrl or Shift,

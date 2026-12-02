@@ -59,7 +59,7 @@
   // OLD page showed before the swap began: measured at 390, white menu, then 2
   // frames of the old page, then the fade. While the new page loads, the
   // tapped link shows it was taken (`pendingHref`, the menu `aria-busy`): on
-  // a slow load the menu otherwise sat unchanged and looked dead (round 1). A
+  // a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
   // tap that will not navigate here (the page already showing, a modifier or
   // `target` for a new tab, a download, another origin) closes at once, as it
   // always did.
@@ -312,7 +312,7 @@
         </span>
       </button>
       <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (round 2). -->
+           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
       <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
@@ -351,7 +351,7 @@
         </span>
       </button>
       <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (round 2). -->
+           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
       <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}

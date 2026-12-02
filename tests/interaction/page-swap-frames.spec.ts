@@ -152,7 +152,7 @@ test("a page change by the nav cross-fades, holding the nav", async ({ page }) =
   await expect.poll(() => swaps(page)).toEqual([{ menuOpen: false, swap: null }]);
 });
 
-test("through the phone menu the menu is held into a whole-screen fade, and shows the tapped link while the page loads", async ({
+test("through the phone menu the menu is held into a whole-screen fade, and names the page on its way while it loads", async ({
   page,
 }) => {
   test.skip(isPlaceholderRepo, "needs her pages");
