@@ -28,7 +28,7 @@
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
-  contentClass="grid max-w-7xl gap-8 px-5 py-8 md:grid-cols-2 md:gap-12 md:px-8 md:py-16 lg:gap-16"
+  contentClass="grid max-w-7xl gap-8 px-5 pt-8 pb-12 md:grid-cols-2 md:gap-12 md:px-8 md:py-24 lg:gap-16"
 >
   {#if isFilled.image(slice.primary.photo)}
     <!-- Full width at 390: on Squarespace this photo shrank to a 216px
@@ -43,9 +43,12 @@
     </div>
   {/if}
 
-  <div class="flex flex-col gap-8">
+  <div class="@container flex flex-col gap-8 md:gap-12">
     {#if headlines.length}
-      <div class="font-heading text-[clamp(2.5rem,8vw,4rem)] leading-none">
+      <!-- The brand sheet's display step (64px, 44px under 560px), sized to
+           the column it sits in so each title holds one line: see
+           `.headlines` below. -->
+      <div class="headlines font-heading text-balance">
         {#each headlines as line, i (i)}
           <p>{line}</p>
         {/each}
@@ -59,7 +62,10 @@
           {@const panelId = `${uid}-panel-${i}`}
           {@const triggerId = `${uid}-trigger-${i}`}
           <div class="border-t border-bone/30">
-            <h2>
+            <!-- The sheet's label step, in the text family: the global h2 rule
+                 would set these tracked capitals in the serif, far under the
+                 serif's 24px floor. -->
+            <h2 class="font-body">
               <button
                 type="button"
                 id={triggerId}
@@ -68,7 +74,7 @@
                 aria-controls={panelId}
                 onclick={() => toggle(i)}
               >
-                <span class="text-sm font-medium tracking-[0.2em] uppercase">{section.label}</span>
+                <span class="text-label uppercase">{section.label}</span>
                 <ChevronDown
                   class="shrink-0 stroke-rust transition-transform duration-300 {isOpen
                     ? 'rotate-180'
@@ -83,7 +89,7 @@
                 id={panelId}
                 role="region"
                 aria-labelledby={triggerId}
-                class="profile-panel pb-6 text-base md:text-lg"
+                class="profile-panel max-w-[34em] pb-6 text-body"
                 transition:slide={{ duration: 300 }}
               >
                 <RichTextBody field={section.body} />
@@ -97,14 +103,70 @@
 </ContentBand>
 
 <style>
-  .profile-panel :global(ul) {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+  /* Her three titles on the display step, never wider than their column.
+     "Experiential Producer.", the longest, is 7.2 to 7.3 times its font
+     size wide in Instrument Serif, so 13.4% of the column (13.4cqi) leaves
+     1 to 2% to spare (3.4px of 303 at 358, the tightest measured). Fixed
+     steps broke a title in two twice in review: 64px in the 321px to 441px
+     column of the two-column layout (768 to 1100), and 44px in the 305px
+     column of a 360px phone. The sheet's steps stay the caps, 44px under
+     560px and 64px above at the 16px default; they are in rem, so they
+     grow with a reader's default like the rest of the type. The floor,
+     1.75rem, stays over the serif's 24px. At the 16px default it is 28px
+     and binds only under a 210px column, so each title is one line. At a
+     larger default it binds sooner (42px at Chrome's 24px "Very large",
+     under a 313px column), and under about a 302px column, 320 to about
+     377 wide, a title wraps onto two lines that each fit: the reader's
+     size wins over the one-line design, on purpose. Dropping the floor
+     would set the titles smaller for that reader than at 16px. */
+  .headlines {
+    font-size: clamp(1.75rem, 13.4cqi, var(--text-display-sm));
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
   }
-  .profile-panel :global(p + p),
-  .profile-panel :global(p + ul),
+  @media (min-width: 35rem) {
+    .headlines {
+      font-size: clamp(1.75rem, 13.4cqi, var(--text-display));
+    }
+  }
+
+  /* Her lists are lines, not bullets: one rhythm for a panel's lines, whether
+     she typed them as paragraphs (Experience) or list items (Things I love).
+     A line that wraps sits on a 1.4 leading and the next line 8px further on,
+     so a wrapped line never reads as a new item. Padding rather than margins,
+     so the two columns of a long list start level. */
+  .profile-panel :global(ul) {
+    list-style: none;
+    padding: 0;
+  }
+  .profile-panel :global(p),
+  .profile-panel :global(li) {
+    /* Tighter than --text-body's 1.6 on purpose: the 8px between items is
+       what separates them, so the leading inside one stays close. */
+    line-height: 1.4;
+    padding-block: 0.25rem;
+    text-wrap: pretty;
+  }
+  /* A list under a paragraph is that paragraph's detail (Education: the
+     school, then its two programmes), so it steps in under a hairline and
+     drops to the muted ink. */
+  .profile-panel :global(p + ul) {
+    padding-left: 1rem;
+    border-left: 1px solid color-mix(in srgb, var(--color-bone) 30%, transparent);
+    color: var(--color-bone-muted);
+  }
   .profile-panel :global(ul + p) {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  /* A long list of short lines (Things I love: eleven) runs in two columns
+     where the column is wide enough for both, so the panel is half as tall. */
+  @media (min-width: 64rem) {
+    .profile-panel :global(ul:has(> li:nth-child(7))) {
+      columns: 2;
+      column-gap: 2rem;
+    }
+    .profile-panel :global(li) {
+      break-inside: avoid;
+    }
   }
 </style>

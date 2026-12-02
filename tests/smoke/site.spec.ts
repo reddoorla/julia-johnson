@@ -164,6 +164,25 @@ test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => 
   expect(unmeasured.flatMap((r) => r.nodes.map((n) => n.html))).toEqual([]);
 });
 
+// About's sections open on click, and the page-level axe audit loads the page
+// with every one closed, so the text inside them (the muted detail lines under
+// Education among it) is audited open here.
+test("/about passes axe with every section open", { tag: "@smoke" }, async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const triggers = page.locator("main button[aria-expanded]");
+  await expect(triggers.first()).toBeVisible();
+  for (const trigger of await triggers.all()) {
+    await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  }
+  const { violations, incomplete } = await axe(page).include("main").analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(" | ")}`)).toEqual([]);
+  const unmeasured = incomplete.filter((r) => r.id === "color-contrast");
+  expect(unmeasured.flatMap((r) => r.nodes.map((n) => n.html))).toEqual([]);
+});
+
 // R12 / WCAG 2.4.7: the keyboard ring must show on every ground the site
 // paints (bone nav, charcoal page, forest footer). The ring is drawn outside
 // the element, so it is measured against the first painted ancestor's ground.
