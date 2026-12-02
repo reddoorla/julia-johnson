@@ -93,4 +93,54 @@ describe("PhotoGrid slice", () => {
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
     expect(getByRole("button", { name: "Open larger: Photo 1 of 1" })).toBeTruthy();
   });
+
+  // "original" keeps each photo's shape in justified rows, and the story
+  // opens on one large photo unless the editor says otherwise.
+  const uncropped = (firstSize?: string) =>
+    slice("photo_grid", {
+      heading: "",
+      columns: "4",
+      aspect: "original",
+      photos: [
+        { image: img("first", 1600, 1067, "1.jpg"), caption: "", size: firstSize },
+        { image: img("second", 1200, 1500, "2.jpg"), caption: "" },
+        { image: img("third", 1200, 1500, "3.jpg"), caption: "" },
+        { image: img("fourth", 1600, 1067, "4.jpg"), caption: "" },
+      ],
+    });
+  // The items that share a row with the named photo, by their names.
+  const rowOf = (getByRole: (r: string, o: object) => HTMLElement, alt: string) => {
+    // listitem → its phone line → its row
+    const item = getByRole("button", { name: `Open larger: ${alt}` }).closest("[role=listitem]")!;
+    return [...item.parentElement!.parentElement!.querySelectorAll("[role=listitem] button")].map(
+      (b) => b.getAttribute("aria-label"),
+    );
+  };
+
+  it("opens an uncropped gallery on its first photo, alone and large, and keeps every photo", () => {
+    const { getAllByRole, getByRole } = render(PhotoGrid, {
+      props: { ...ctx, slice: uncropped() },
+    });
+    expect(getAllByRole("listitem")).toHaveLength(4);
+    expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
+  });
+
+  it("lets the editor turn the opening feature off", () => {
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
+    expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
+  });
+
+  it("lets two photos share a row rather than open on one and leave one", () => {
+    const s = slice("photo_grid", {
+      heading: "",
+      columns: "4",
+      aspect: "original",
+      photos: [
+        { image: img("wide", 1600, 1067, "1.jpg"), caption: "" },
+        { image: img("other", 1600, 1067, "2.jpg"), caption: "" },
+      ],
+    });
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
+    expect(rowOf(getByRole, "wide")).toContain("Open larger: other");
+  });
 });

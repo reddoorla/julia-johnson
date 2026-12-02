@@ -38,9 +38,10 @@ source. It is the fastest way to recognise what a thing does.
 | [`HeroBackgroundImage.svelte`](../src/lib/components/HeroBackgroundImage.svelte) | `image`, `altFallback`, `preload` | 8 | LCP-optimized hero image. Two constraints drive the markup: the browser must discover the image before hydration (hence the <link rel="preload"> in <svelte:head> — fixes Lighthouse "LCP request discovery"), and it must never download the full-resolution master (hence the imgix srcset ladder) |
 | [`Img.svelte`](../src/lib/components/Img.svelte) | `src` | 5 | Progressive-loading wrapper around @zerodevx/svelte-img: the image renders blurred (`.progressive-img` in app.css) and sharpens once the underlying <img> finishes — or fails — loading. `src` must be a vite-imagetools `?as=run` import; SvelteImg renders nothing for plain string URLs |
 | [`LandscapeModal.svelte`](../src/lib/components/LandscapeModal.svelte) | — | 3 | Orientation lockout — a primitive the template deliberately does NOT mount (tests/smoke/landscape.spec.ts fails if it is re-mounted), because an undismissable landscape overlay fails WCAG 2.1 SC 1.3.4 (Orientation) |
-| [`LiteYouTube.svelte`](../src/lib/components/LiteYouTube.svelte) | `id`, `title`, `poster` | 1 |  |
+| [`LiteYouTube.svelte`](../src/lib/components/LiteYouTube.svelte) | `id`, `title`, `poster`, `ratio` | 1 |  |
+| [`MediaRows.svelte`](../src/lib/components/MediaRows.svelte) | `rows`, `cell`, `cap` | — |  |
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `dialogClass`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
-| [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions` | 3 |  |
+| [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions`, `ratio` | 3 |  |
 | [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo` | 17 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
 | [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label` | 9 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
@@ -58,6 +59,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`VimeoBanner.svelte`](../src/lib/components/VimeoBanner.svelte) | `vimeoId`, `poster`, `alt` | 7 | Full-bleed background-video banner. A static poster sits underneath; the muted/looping Vimeo iframe is layered on top and only revealed while playback is actually progressing. iOS/iPadOS suspends muted background autoplay after firing an initial play, so we gate the reveal on a continuous playback-progress heartbeat (not a one-shot) and fall back to the poster if the beat stops. The iframe is created only after the visitor first engages with the page AND the banner nears the viewport, and never under prefers-reduced-motion (see the mount effect for why) |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
+| [`rows.ts`](../src/lib/media/rows.ts) | `ratioOf`, `packRows` | 18 | Justified rows for photos and videos: each item keeps its own shape, and the items in a row share one height. A row's items get widths in proportion to their aspect ratios (width / height), so nothing is cropped or letterboxed |
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
 | [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
@@ -80,4 +82,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 3 | Stop the document scrolling behind an open overlay, and return the undo |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-62 modules, 436 tests behind them.
+64 modules, 454 tests behind them.

@@ -33,8 +33,8 @@ const fixture = () =>
 
 describe("VideoGrid slice", () => {
   it("renders a native file as a click-to-play video and skips an empty row", () => {
-    const { container } = render(VideoGrid, { props: { ...ctx, slice: fixture() } });
-    expect(container.querySelectorAll("li")).toHaveLength(2);
+    const { container, getAllByRole } = render(VideoGrid, { props: { ...ctx, slice: fixture() } });
+    expect(getAllByRole("listitem")).toHaveLength(2);
     const video = container.querySelector("video")!;
     expect(video.getAttribute("aria-label")).toBe("ADIDAB spot 1");
     expect(video.getAttribute("preload")).toBe("none");
@@ -67,5 +67,109 @@ describe("VideoGrid slice", () => {
     const { container, queryByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
     expect(container.querySelector("video")).not.toBeNull();
     expect(queryByRole("button", { name: /^Play video:/ })).toBeNull();
+  });
+
+  // A video's frame takes the video's own shape, so a portrait is never
+  // pillarboxed in a 16:9 tile. The scaffold spec measures the rendered box.
+  const native = (title: string, poster: unknown, shape = "auto") => ({
+    title,
+    video: media(`https://julia-johnson.cdn.prismic.io/${title}.mp4`),
+    embed: {},
+    poster,
+    shape,
+  });
+  // The shape the gallery gives a video's frame: its list item's ratio. jsdom
+  // performs no layout; the scaffold spec measures the rendered box.
+  const ratioOf = (el: Element) =>
+    Number(
+      el
+        .closest("[role=listitem]")
+        ?.getAttribute("style")
+        ?.match(/--r:\s*([\d.]+)/)?.[1],
+    );
+
+  it("frames a portrait video at its poster's shape, and an editor's shape wins", () => {
+    const s = slice("video_grid", {
+      heading: "",
+      columns: "2",
+      videos: [
+        native("tall", img("", 1080, 1920)),
+        native("square-set", img("", 1920, 1080), "1:1"),
+      ],
+    });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const [tall, square] = container.querySelectorAll("video");
+    expect(ratioOf(tall)).toBeCloseTo(9 / 16, 4);
+    expect(ratioOf(square)).toBe(1);
+  });
+
+  it("frames a YouTube Short at 9:16 and other embeds at 16:9", () => {
+    const s = slice("video_grid", {
+      heading: "",
+      columns: "2",
+      videos: [
+        {
+          title: "Short",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/shorts/8zEfr-CXJt8"),
+          poster: {},
+        },
+        {
+          title: "Wide",
+          video: { link_type: "Any" },
+          embed: yt("https://youtu.be/8zEfr-CXJt8"),
+          poster: {},
+        },
+      ],
+    });
+    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const frame = (name: string) =>
+      getByRole("button", { name: `Play video: ${name}` }).parentElement!;
+    expect(ratioOf(frame("Short"))).toBeCloseTo(9 / 16, 4);
+    expect(ratioOf(frame("Wide"))).toBeCloseTo(16 / 9, 4);
+  });
+
+  it("folds a wall of ten or more videos under a native disclosure, keeping every video in order", () => {
+    const videos = Array.from({ length: 12 }, (_, i) =>
+      native(`film-${i + 1}`, img("", 1920, 1080)),
+    );
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const details = container.querySelector("details")!;
+    expect(details).not.toBeNull();
+    expect(details.open).toBe(false);
+    // Every video is kept, the folded ones come last in order, and the
+    // summary counts what it folds.
+    const names = [...container.querySelectorAll("video")].map((v) => v.getAttribute("aria-label"));
+    expect(names).toEqual(videos.map((v) => v.title));
+    const folded = details.querySelectorAll("video").length;
+    expect(folded).toBeGreaterThan(0);
+    expect(details.querySelector("summary")!.textContent).toContain(`Show ${folded} more videos`);
+    expect(names.slice(-folded)).toEqual(
+      [...details.querySelectorAll("video")].map((v) => v.getAttribute("aria-label")),
+    );
+  });
+
+  it("shows a short list whole, with no disclosure", () => {
+    const videos = Array.from({ length: 3 }, (_, i) => native(`v${i}`, img("", 1920, 1080)));
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    expect(container.querySelector("details")).toBeNull();
+    expect(container.querySelectorAll("video")).toHaveLength(3);
+  });
+
+  it("runs four landscapes as pairs: none alone at the end, no squeezed row of three", () => {
+    const videos = Array.from({ length: 4 }, (_, i) => native(`v${i}`, img("", 1920, 1080)));
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { getAllByRole } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    // listitem → its phone line → its row: count the items sharing each row
+    const rows = new Map<Element, number>();
+    for (const item of getAllByRole("listitem")) {
+      const row = item.parentElement!.parentElement!;
+      rows.set(row, (rows.get(row) ?? 0) + 1);
+    }
+    const counts = [...rows.values()];
+    expect(counts.at(-1)).toBeGreaterThan(1);
+    expect(Math.max(...counts)).toBeLessThan(3);
   });
 });

@@ -22,7 +22,7 @@
         "columns": {
           "type": "Select",
           "config": {
-            "label": "Columns on wide screens",
+            "label": "Columns on wide screens (cropped grids only)",
             "options": ["2", "3", "4", "6"],
             "default_value": "3"
           }
@@ -30,7 +30,7 @@
         "aspect": {
           "type": "Select",
           "config": {
-            "label": "Crop",
+            "label": "Crop (original keeps each photo's shape, in rows)",
             "options": ["original", "portrait", "landscape", "square"],
             "default_value": "original"
           }
@@ -54,6 +54,14 @@
                 "config": {
                   "label": "Caption",
                   "placeholder": ""
+                }
+              },
+              "size": {
+                "type": "Select",
+                "config": {
+                  "label": "Size (auto: a landscape first photo opens large)",
+                  "options": ["auto", "feature", "standard"],
+                  "default_value": "auto"
                 }
               }
             }

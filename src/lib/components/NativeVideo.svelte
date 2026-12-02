@@ -12,6 +12,7 @@
     title,
     poster,
     captions,
+    ratio,
     class: passedClasses = "",
   }: {
     src: string;
@@ -20,6 +21,9 @@
     poster?: ImageField | null;
     /** A WebVTT captions file (a .vtt URL), when the video has one. */
     captions?: string | null;
+    /** The video's width over height. Without it the frame is 16:9. A portrait
+     *  video in a 16:9 frame is pillarboxed, so pass its own shape. */
+    ratio?: number;
     class?: string;
   } = $props();
 
@@ -28,7 +32,8 @@
 
 <!-- svelte-ignore a11y_media_has_caption -->
 <video
-  class="block aspect-video w-full bg-black object-contain {passedClasses}"
+  class="block w-full bg-black object-contain {ratio ? '' : 'aspect-video'} {passedClasses}"
+  style:aspect-ratio={ratio}
   {src}
   poster={posterUrl}
   controls

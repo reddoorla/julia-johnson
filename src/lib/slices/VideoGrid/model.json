@@ -22,7 +22,7 @@
         "columns": {
           "type": "Select",
           "config": {
-            "label": "Columns on wide screens",
+            "label": "Columns (unused: each video takes its own shape, in rows)",
             "options": ["1", "2", "3", "4"],
             "default_value": "2"
           }
@@ -68,6 +68,14 @@
                   "label": "Captions (.vtt file)",
                   "select": "media",
                   "allowTargetBlank": false
+                }
+              },
+              "shape": {
+                "type": "Select",
+                "config": {
+                  "label": "Shape (auto: the poster's shape, else 16:9)",
+                  "options": ["auto", "16:9", "9:16", "4:5", "1:1"],
+                  "default_value": "auto"
                 }
               }
             }

@@ -935,6 +935,17 @@ export interface PhotoGridSliceDefaultPrimaryPhotosItem {
 	 * - **Documentation**: https://prismic.io/docs/fields/text
 	 */
 	caption: prismic.KeyTextField;
+	
+	/**
+	 * Size (auto: a landscape first photo opens large) field in *PhotoGrid → Default → Primary → Photos*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: auto
+	 * - **API ID Path**: photo_grid.default.primary.photos[].size
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	size: prismic.SelectField<"auto" | "feature" | "standard", "filled">;
 }
 
 /**
@@ -952,7 +963,7 @@ export interface PhotoGridSliceDefaultPrimary {
 	heading: prismic.KeyTextField;
 	
 	/**
-	 * Columns on wide screens field in *PhotoGrid → Default → Primary*
+	 * Columns on wide screens (cropped grids only) field in *PhotoGrid → Default → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -963,7 +974,7 @@ export interface PhotoGridSliceDefaultPrimary {
 	columns: prismic.SelectField<"2" | "3" | "4" | "6", "filled">;
 	
 	/**
-	 * Crop field in *PhotoGrid → Default → Primary*
+	 * Crop (original keeps each photo's shape, in rows) field in *PhotoGrid → Default → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*
@@ -1584,6 +1595,17 @@ export interface VideoGridSliceDefaultPrimaryVideosItem {
 	 * - **Documentation**: https://prismic.io/docs/fields/link-to-media
 	 */
 	captions: prismic.LinkToMediaField<prismic.FieldState, never>;
+	
+	/**
+	 * Shape (auto: the poster's shape, else 16:9) field in *VideoGrid → Default → Primary → Videos*
+	 *
+	 * - **Field Type**: Select
+	 * - **Placeholder**: *None*
+	 * - **Default Value**: auto
+	 * - **API ID Path**: video_grid.default.primary.videos[].shape
+	 * - **Documentation**: https://prismic.io/docs/fields/select
+	 */
+	shape: prismic.SelectField<"auto" | "16:9" | "9:16" | "4:5" | "1:1", "filled">;
 }
 
 /**
@@ -1601,7 +1623,7 @@ export interface VideoGridSliceDefaultPrimary {
 	heading: prismic.KeyTextField;
 	
 	/**
-	 * Columns on wide screens field in *VideoGrid → Default → Primary*
+	 * Columns (unused: each video takes its own shape, in rows) field in *VideoGrid → Default → Primary*
 	 *
 	 * - **Field Type**: Select
 	 * - **Placeholder**: *None*

@@ -2,33 +2,28 @@
   import { isFilled, type Content } from "@prismicio/client";
   import { PrismicImage, type SliceComponentProps } from "@prismicio/svelte";
   import ContentBand from "$lib/components/ContentBand.svelte";
+  import MediaRows from "$lib/components/MediaRows.svelte";
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
+  import { packRows, ratioOf, type Placed, type Row } from "$lib/media/rows";
   import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
 
   const photos = $derived((slice.primary.photos ?? []).filter((p) => isFilled.image(p.image)));
 
-  // Columns step up with the viewport and stop at the editor's choice: the
-  // 30-portrait Nairobi grid is 2 at 390, 4 at md and 6 at xl.
+  // A crop (portrait, landscape, square) makes an even grid. Its columns step
+  // up with the viewport and stop at the editor's choice.
   const columnClasses = {
     "2": "grid-cols-2",
     "3": "grid-cols-2 md:grid-cols-3",
     "4": "grid-cols-2 md:grid-cols-4",
     "6": "grid-cols-2 md:grid-cols-4 xl:grid-cols-6",
   } as const;
-  // "original" keeps each photo's own shape, so a grid row would be as tall as
-  // its tallest photo and leave gaps under the landscape ones (ADIDAB's mix of
-  // portraits and landscapes did). Those grids pack as CSS columns instead.
-  const masonryClasses = {
-    "2": "columns-2",
-    "3": "columns-2 md:columns-3",
-    "4": "columns-2 md:columns-4",
-    "6": "columns-2 md:columns-4 xl:columns-6",
-  } as const;
-  const choice = $derived(slice.primary.columns ?? "3");
-  const columns = $derived(columnClasses[choice] ?? columnClasses["3"]);
-  const masonry = $derived(masonryClasses[choice] ?? masonryClasses["3"]);
+  // One cropped photo is a banner across the content width, as before (e).
+  const single = $derived(photos.length === 1);
+  const columns = $derived(
+    single ? "grid-cols-1" : (columnClasses[slice.primary.columns ?? "3"] ?? columnClasses["3"]),
+  );
   const aspectClasses = {
     original: "",
     portrait: "aspect-[4/5]",
@@ -36,23 +31,46 @@
     square: "aspect-square",
   } as const;
   const aspect = $derived(aspectClasses[slice.primary.aspect ?? "original"] ?? "");
-  // One photo is a banner: it spans the content width whatever the columns say.
-  const single = $derived(photos.length === 1);
-  const listClass = $derived(
-    single
-      ? "grid grid-cols-1"
-      : aspect
-        ? `grid gap-2 md:gap-4 ${columns}`
-        : `gap-2 md:gap-4 ${masonry}`,
-  );
-  const itemClass = $derived(!single && !aspect ? "mb-2 break-inside-avoid md:mb-4" : "");
-  const sizes = $derived(
+  const gridSizes = $derived(
     single
       ? "(min-width: 1280px) 1216px, 100vw"
       : slice.primary.columns === "2"
         ? "50vw"
         : "(min-width: 768px) 25vw, 50vw",
   );
+
+  // "original" keeps each photo's own shape, in justified rows: the photos in
+  // a row share one height and take widths that follow their shapes, so
+  // nothing is cropped and no column runs short. (The CSS-columns masonry this
+  // replaced gave every photo the same weight and left ragged bottoms.) The
+  // story opens on one large photo: the first, when it is landscape (a
+  // portrait alone stands no larger than in a row, only lonelier), unless the
+  // editor sets `size`.
+  const rows = $derived(
+    packRows(
+      photos.map((p, i) => {
+        const ratio = ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2);
+        const auto = (p.size ?? "auto") === "auto";
+        // Two photos share a row rather than a band and one left over.
+        const opens = i === 0 && auto && ratio > 1 && photos.length !== 2;
+        return { ratio, feature: p.size === "feature" || opens };
+      }),
+      { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: (p) => p.ratio < 1.2 },
+    ),
+  );
+  // The share of the screen a photo takes, for the browser's pick from srcset.
+  // 1216px is the content width at max-w-7xl less its gutters.
+  // On a phone a pair splits its line by ratio too.
+  const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
+    const { ratio } = placed.item;
+    const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
+    const lineSum = line.reduce((s, p) => s + p.item.ratio, 0);
+    return (
+      `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
+      `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
+      `${Math.min(100, Math.ceil((100 * ratio) / lineSum))}vw`
+    );
+  };
 
   // The viewer (defect 5: on Squarespace nothing opened a photo larger).
   // PhotoViewer is a full-screen native <dialog>: focus containment, Escape
@@ -74,6 +92,25 @@
   );
 </script>
 
+{#snippet opener(i: number, sizes: string, fill: string)}
+  <button
+    type="button"
+    class="tile block h-full w-full cursor-zoom-in overflow-hidden bg-black/20 {fill}"
+    aria-label="Open larger: {altFor(i)}"
+    aria-haspopup="dialog"
+    onclick={() => show(i)}
+  >
+    <PrismicImage
+      field={photos[i].image}
+      alt=""
+      widths={[320, 480, 800, 1200, 1600, 2400]}
+      {sizes}
+      loading="lazy"
+      class="h-full w-full object-cover"
+    />
+  </button>
+{/snippet}
+
 {#if photos.length}
   <ContentBand
     sliceType={slice.slice_type}
@@ -83,29 +120,33 @@
     {#if slice.primary.heading}
       <h2 class="mb-6 font-heading text-3xl md:text-4xl">{slice.primary.heading}</h2>
     {/if}
-    <ul class={listClass}>
-      {#each photos as item, i (i)}
-        <li class={itemClass}>
-          <button
-            type="button"
-            class="block w-full cursor-zoom-in overflow-hidden bg-black/20 {aspect}"
-            aria-label="Open larger: {altFor(i)}"
-            aria-haspopup="dialog"
-            onclick={() => show(i)}
-          >
-            <PrismicImage
-              field={item.image}
-              alt=""
-              widths={[320, 480, 800, 1200, 1600, 2400]}
-              {sizes}
-              loading="lazy"
-              class="h-full w-full {aspect ? 'object-cover' : 'h-auto'}"
-            />
-          </button>
-        </li>
-      {/each}
-    </ul>
+    {#if aspect}
+      <ul class="grid gap-3 md:gap-4 {columns}">
+        {#each photos as _, i (i)}
+          <li>{@render opener(i, gridSizes, aspect)}</li>
+        {/each}
+      </ul>
+    {:else}
+      <MediaRows {rows}>
+        {#snippet cell(placed, row)}
+          {@render opener(placed.index, rowSizes(placed, row), "")}
+        {/snippet}
+      </MediaRows>
+    {/if}
   </ContentBand>
 
   <PhotoViewer photos={viewerPhotos} bind:open bind:index={current} />
 {/if}
+
+<style>
+  /* A tile leans in under the pointer, and only when motion is welcome. The
+     focus ring is the site's own (app.css), on the button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .tile :global(img) {
+      transition: transform 400ms var(--ease-fast-slow);
+    }
+    .tile:hover :global(img) {
+      transform: scale(1.03);
+    }
+  }
+</style>
