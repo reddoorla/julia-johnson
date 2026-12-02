@@ -96,7 +96,7 @@
                   "profile-panel pb-6",
                   isOneLiner(section.body)
                     ? "one-liner font-heading text-quote-sm italic min-[35rem]:text-quote"
-                    : "max-w-[68ch] text-body",
+                    : "max-w-[34em] text-body",
                 ]}
                 transition:slide={{ duration: 300 }}
               >

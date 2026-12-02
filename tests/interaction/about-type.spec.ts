@@ -72,17 +72,23 @@ test("/about at 1280: Things I love runs in two columns", async ({ page }) => {
   expect(lefts).toBe(2);
 });
 
-// R22: running text stops near 68 characters. At 720 the page is one column
-// and the panel is ~680px wide, so the cap is what holds the measure.
-test("/about at 720: a panel's lines stay within the measure", async ({ page }) => {
-  await openAbout(page, 720);
-  const { width, ch } = await page.getByRole("region", { name: "Experience" }).evaluate((el) => {
+// R22: running text stops near 68 characters a line (the brand sheet's body
+// step). Her panels hold short lines today, so the check sets her own
+// Experience lines on one unwrapped line inside the panel for an average
+// character width in its font, and divides the panel's width by it. At 760
+// the page is still one column and the panel's track is ~705px, 82 of her
+// characters, so the cap is what holds the measure. (A first cap of 68ch
+// never bound: a "0" in Instrument Sans is 11px at 17px, so 68ch is 748px.)
+test("/about at 760: a panel keeps a measure near 68 characters", async ({ page }) => {
+  await openAbout(page, 760);
+  const perLine = await page.getByRole("region", { name: "Experience" }).evaluate((el) => {
     const probe = document.createElement("span");
-    probe.textContent = "0".repeat(10);
+    probe.style.whiteSpace = "nowrap";
+    probe.textContent = [...el.querySelectorAll("p")].map((p) => p.textContent).join(" ");
     el.append(probe);
-    const ch = probe.getBoundingClientRect().width / 10;
+    const charWidth = probe.getBoundingClientRect().width / probe.textContent.length;
     probe.remove();
-    return { width: el.getBoundingClientRect().width, ch };
+    return el.getBoundingClientRect().width / charWidth;
   });
-  expect(width / ch).toBeLessThanOrEqual(70);
+  expect(perLine).toBeLessThanOrEqual(70);
 });
