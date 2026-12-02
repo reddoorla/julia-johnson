@@ -51,7 +51,9 @@
       photos.map((p, i) => {
         const ratio = ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2);
         const auto = (p.size ?? "auto") === "auto";
-        return { ratio, feature: p.size === "feature" || (i === 0 && auto && ratio > 1) };
+        // Two photos share a row rather than a band and one left over.
+        const opens = i === 0 && auto && ratio > 1 && photos.length !== 2;
+        return { ratio, feature: p.size === "feature" || opens };
       }),
       { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: (p) => p.ratio < 1.2 },
     ),
@@ -66,7 +68,7 @@
     return (
       `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
       `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
-      `${Math.ceil((100 * ratio) / lineSum)}vw`
+      `${Math.min(100, Math.ceil((100 * ratio) / lineSum))}vw`
     );
   };
 

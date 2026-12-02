@@ -129,7 +129,7 @@ describe("VideoGrid slice", () => {
     expect(ratioOf(frame("Wide"))).toBeCloseTo(16 / 9, 4);
   });
 
-  it("folds a wall of ten or more videos under a native disclosure, past the first seven", () => {
+  it("folds a wall of ten or more videos under a native disclosure, keeping every video in order", () => {
     const videos = Array.from({ length: 12 }, (_, i) =>
       native(`film-${i + 1}`, img("", 1920, 1080)),
     );

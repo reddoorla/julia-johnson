@@ -41,6 +41,11 @@ export interface PackOptions<T> {
   targets: number[];
   /** A row never grows past this sum: past it, its items get too short. */
   maxSum: number;
+  /**
+   * How far past maxSum a lone landscape may fold into the row before, rather
+   * than be left alone (a factor; 1.25 unless given).
+   */
+  loneSlack?: number;
   /** Whether two neighbours may share a line on a phone. */
   phonePair: (item: T) => boolean;
 }
@@ -71,9 +76,10 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   // end). A lone item, or a short row, would read as left behind, so it joins
   // the row before when that fits, or else borrows from it until the two are
   // even (four and one become three and two). A lone landscape may join a
-  // row up to a quarter past maxSum (two landscapes and one: a row a little
-  // shorter, rather than one left behind). A lone portrait keeps its own row,
-  // where it stands at the cap rather than shrinking beside two landscapes.
+  // row up to `loneSlack` past maxSum (two landscapes and one: a row a little
+  // shorter, rather than one left behind). A lone portrait gets no such
+  // allowance: it joins only within maxSum, or borrows, and otherwise stands
+  // alone at the cap rather than shrinking beside two landscapes.
   const settle = () => {
     const prev = rows.at(-1);
     const lone = current.length === 1 && current[0].item.ratio > 1;
@@ -81,7 +87,7 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     if (!current.length || !short || !prev || prev.feature) return flush();
     if (
       prev.items.length + current.length <= o.maxPerRow &&
-      prev.sum + total(current) <= o.maxSum * (lone ? 1.25 : 1)
+      prev.sum + total(current) <= o.maxSum * (lone ? (o.loneSlack ?? 1.25) : 1)
     ) {
       prev.items.push(...current);
       prev.sum = total(prev.items);
@@ -112,16 +118,18 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
 
   // Phones: two neighbours that may pair share a line; anything else, and
   // every feature, takes a line of its own.
+  // Pairing runs from the row's end, so an odd one out leads its row and a
+  // gallery ends on a pair, not on one tall photo.
   for (const row of rows) {
     const list = row.items;
-    for (let i = 0; i < list.length; i++) {
-      const next = list[i + 1];
-      if (!row.feature && next && o.phonePair(list[i].item) && o.phonePair(next.item)) {
-        row.lines.push([list[i], next]);
-        i++;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const prev = list[i - 1];
+      if (!row.feature && prev && o.phonePair(list[i].item) && o.phonePair(prev.item)) {
+        row.lines.unshift([prev, list[i]]);
+        i--;
       } else {
         list[i].solo = true;
-        row.lines.push([list[i]]);
+        row.lines.unshift([list[i]]);
       }
     }
   }

@@ -129,4 +129,18 @@ describe("PhotoGrid slice", () => {
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
     expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
   });
+
+  it("lets two photos share a row rather than open on one and leave one", () => {
+    const s = slice("photo_grid", {
+      heading: "",
+      columns: "4",
+      aspect: "original",
+      photos: [
+        { image: img("wide", 1600, 1067, "1.jpg"), caption: "" },
+        { image: img("other", 1600, 1067, "2.jpg"), caption: "" },
+      ],
+    });
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
+    expect(rowOf(getByRole, "wide")).toContain("Open larger: other");
+  });
 });

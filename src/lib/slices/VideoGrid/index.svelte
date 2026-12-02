@@ -46,8 +46,8 @@
   );
 
   // A story's videos get weight: a landscape opener is a band of its own (when
-  // there are three or more), and
-  // the rest run in rows at their own shapes (portraits side by side, never
+  // there are three or more, unless it would leave the last landscape alone:
+  // below), and the rest run in rows at their own shapes (portraits side by side, never
   // taller than the screen). On a phone each video takes the full width.
   //
   // A wall (ADIDAB's 28) shows its opener and two rows of three, and folds
@@ -61,6 +61,9 @@
     maxPerRow: 3,
     targets: [2],
     maxSum: 3.8,
+    // Three 16:9 videos (5.33) may share the last row rather than leave one
+    // alone: the wall's own density.
+    loneSlack: 1.45,
     phonePair: () => false,
   };
   const grid: PackOptions<Tile> = {
