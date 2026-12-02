@@ -99,3 +99,26 @@ test("/ at 390×844: the reel sits in the middle of the space between nav and fo
   });
   expect(Math.abs(m.mid - m.space)).toBeLessThan(8);
 });
+
+// Her words verbatim, as a screen reader gets them. Playwright's own name
+// computation ignores text-transform, but Chrome's accessibility tree applies
+// it: an uppercase role read "…- LIVE ACTION CAMPAIGN" (#36 round 1). So the
+// name comes from CDP, and is compared with the card's textContent, which
+// is her title character for character (CaseTitle.test.ts).
+test("/producing: each card's accessible name in Chrome is her title as written", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await ready(page, "/producing");
+  const cards = page.locator("main li a[href^='/producing/']");
+  const titles = await cards.evaluateAll((as) =>
+    as.map((a) => a.querySelector("h3")!.textContent!.trim()),
+  );
+  expect(titles.some((t) => / - /.test(t))).toBe(true);
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+    nodes: { role?: { value: string }; name?: { value: string } }[];
+  };
+  const links = nodes.filter((n) => n.role?.value === "link").map((n) => n.name?.value ?? "");
+  for (const t of titles) expect(links).toContain(t);
+});

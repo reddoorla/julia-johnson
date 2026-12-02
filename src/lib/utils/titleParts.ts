@@ -7,16 +7,16 @@
  *
  * The split is at the FIRST " - " (a spaced hyphen, en dash or em dash), since
  * a role may itself hold a dash but no name of hers does. A title with no
- * spaced dash is all name.
+ * spaced dash, or with nothing on one side of it, is all name.
  */
 export type TitleParts = { name: string; separator: string; role: string };
 
 export function titleParts(title: string): TitleParts {
   const match = /\s[-–—]\s/.exec(title);
   if (!match) return { name: title, separator: "", role: "" };
-  return {
-    name: title.slice(0, match.index),
-    separator: match[0],
-    role: title.slice(match.index + match[0].length),
-  };
+  const name = title.slice(0, match.index);
+  const role = title.slice(match.index + match[0].length);
+  // A dash with nothing on one side is not a name and a role: keep it whole.
+  if (!name.trim() || !role.trim()) return { name: title, separator: "", role: "" };
+  return { name, separator: match[0], role };
 }

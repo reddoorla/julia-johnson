@@ -59,7 +59,7 @@
       <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:gap-y-14">
         {#each cards as card, i (card.href)}
           {@const lead = i === 0}
-          <li class={lead ? "sm:col-span-2" : ""} data-lead={lead ? "" : undefined}>
+          <li class={lead ? "sm:col-span-2" : undefined}>
             <a href={card.href} class="group block">
               <div class="aspect-video overflow-hidden bg-black {lead ? 'sm:aspect-[21/9]' : ''}">
                 {#if card.thumbnail && isFilled.image(card.thumbnail)}
@@ -68,7 +68,7 @@
                     alt=""
                     widths={lead ? [640, 960, 1280, 1920, 2560] : [480, 800, 1200]}
                     sizes={lead
-                      ? "(min-width: 1280px) 1280px, 100vw"
+                      ? "(min-width: 1280px) 1216px, 100vw"
                       : "(min-width: 560px) 50vw, 100vw"}
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />

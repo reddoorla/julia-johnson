@@ -28,7 +28,7 @@
     <!-- A way back: the story had Previous and Next but nothing to the list. -->
     <a
       href="/producing"
-      class="inline-flex items-center gap-2 text-label text-ink-muted uppercase hover:text-white"
+      class="inline-flex items-center gap-2 text-ui text-ink-muted hover:text-white"
       data-testid="case-back"
     >
       <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
@@ -43,8 +43,10 @@
 </header>
 <SliceZone slices={data.page.data.slices} {components} />
 
-{#if data.prev || data.next}
-  <nav aria-label="More case studies" class="border-t border-white/30">
+<!-- Always here: "All case studies" is the way back even for a story that
+     is not in the grid's order (no Previous or Next). -->
+<nav aria-label="More case studies" class="border-t border-white/30">
+  {#if data.prev || data.next}
     <ul class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-5 py-8 md:px-8 md:py-12">
       <li>
         {#if data.prev}
@@ -54,7 +56,7 @@
             class="group flex flex-col gap-2"
             data-testid="case-prev"
           >
-            <span class="flex items-center gap-2 text-label text-ink-muted uppercase">
+            <span class="flex items-center gap-2 text-ui text-ink-muted">
               <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Previous
             </span>
             <span>
@@ -74,7 +76,7 @@
             class="group flex flex-col items-end gap-2"
             data-testid="case-next"
           >
-            <span class="flex items-center gap-2 text-label text-ink-muted uppercase">
+            <span class="flex items-center gap-2 text-ui text-ink-muted">
               Next <ArrowRight size={14} class="stroke-coat" aria-hidden="true" />
             </span>
             <span>
@@ -87,14 +89,18 @@
         {/if}
       </li>
     </ul>
-    <p class="mx-auto max-w-7xl px-5 pb-10 text-center md:px-8 md:pb-14">
-      <a
-        href="/producing"
-        class="text-label text-ink-muted uppercase underline underline-offset-4 hover:text-white"
-        data-testid="case-all"
-      >
-        All case studies
-      </a>
-    </p>
-  </nav>
-{/if}
+  {/if}
+  <p
+    class="mx-auto max-w-7xl px-5 pb-10 text-center md:px-8 md:pb-14 {data.prev || data.next
+      ? ''
+      : 'pt-10 md:pt-14'}"
+  >
+    <a
+      href="/producing"
+      class="text-ui text-ink-muted underline underline-offset-4 hover:text-white"
+      data-testid="case-all"
+    >
+      All case studies
+    </a>
+  </p>
+</nav>

@@ -21,6 +21,11 @@ describe("titleParts", () => {
     expect(titleParts("NBA 2K Mart — Experiential").role).toBe("Experiential");
   });
 
+  it("keeps a dash with nothing on one side as all name", () => {
+    expect(titleParts("Name - ")).toEqual({ name: "Name - ", separator: "", role: "" });
+    expect(titleParts(" - Role")).toEqual({ name: " - Role", separator: "", role: "" });
+  });
+
   it("leaves a hyphenated word alone", () => {
     expect(titleParts("Spider-Man 2")).toEqual({ name: "Spider-Man 2", separator: "", role: "" });
   });

@@ -136,6 +136,10 @@
   --text-lead--line-height: 1.45;
   --text-lead-sm: 1.1875rem;
   --text-lead-sm--line-height: 1.45;
+  /* UI: nav, buttons, the previous and next links, one line. 15px, 500. */
+  --text-ui: 0.9375rem;
+  --text-ui--line-height: 1.2;
+  --text-ui--font-weight: 500;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
   --text-label: 0.8125rem;
