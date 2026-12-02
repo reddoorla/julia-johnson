@@ -162,7 +162,13 @@
 <!-- The cover: the page's own Night ground and the JJ mark, over everything
      (nav included) until the lightbox has faded in over it. Decorative: the
      mark repeats the nav's wordmark, and the lightbox is what is announced. -->
-<div class="intro-cover" aria-hidden="true" data-intro-cover style:--intro-mark-in="{MARK_IN_MS}ms">
+<div
+  class="intro-cover"
+  aria-hidden="true"
+  data-intro-cover
+  data-theme="night"
+  style:--intro-mark-in="{MARK_IN_MS}ms"
+>
   <img class="intro-mark" src="/brand/monogram-display-on-dark.svg" alt="" />
 </div>
 
@@ -175,6 +181,7 @@
     class:intro-lightbox--still={reduced}
     class:intro-lightbox--closing={closing}
     aria-label={title}
+    data-theme="night"
     tabindex="-1"
     data-dismiss
     {onclose}

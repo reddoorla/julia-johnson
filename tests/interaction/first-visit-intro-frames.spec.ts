@@ -180,17 +180,28 @@ test("before the app has loaded, the page under the cover is out of reach too", 
 }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   // Hold the app's entry back: the head script has put the cover up, and
-  // nothing has run onMount yet.
+  // nothing has run onMount yet. In a build the entry is under
+  // _app/immutable/entry/; under `vite dev`, which the suite runs, it is
+  // .svelte-kit/generated/dev/client/app.js and kit's runtime entry.js
+  // (round 3: the first pattern matched only the build, so in the suite the
+  // app hydrated and this case proved nothing).
   let release!: () => void;
   const held = new Promise<void>((r) => (release = r));
+  let holding = 0;
   await page.route(
-    /\/(_app\/immutable\/entry|\.svelte-kit\/generated\/client)\//,
+    /\/(_app\/immutable\/entry\/|\.svelte-kit\/generated\/(dev\/)?client\/|kit\/src\/runtime\/client\/entry\.js)/,
     async (route) => {
+      holding += 1;
       await held;
       await route.continue();
     },
   );
   await page.goto("/", { waitUntil: "domcontentloaded" });
+  await expect(page.locator("html")).toHaveAttribute("data-intro", "");
+  // The negative control: the hold really holds. The entry was asked for and
+  // not given, and a moment later the app has still not taken over.
+  await expect.poll(() => holding).toBeGreaterThan(0);
+  await page.waitForTimeout(500);
   await expect(page.locator("html")).toHaveAttribute("data-intro", "");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");

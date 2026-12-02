@@ -35,9 +35,6 @@ describe("the template's Content-Security-Policy", () => {
     expect(scriptSrc).toContain(SVELTE_EVENT_REPLAY_HASH);
   });
 
-  // 'unsafe-hashes' widens hash matching to event handlers and nothing else, so
-  // only that one-liner is allowed. Paired with 'unsafe-inline' the guarantee
-  // is gone — every injected inline script would run too.
   // The first-visit intro decides before the first paint, in an inline script
   // hooks.server.ts injects into <head>. On a route whose policy is a header
   // with a nonce, an unlisted inline script is dropped silently, so the
@@ -51,6 +48,10 @@ describe("the template's Content-Security-Policy", () => {
     expect(FIRST_VISIT_SCRIPT_HASH).toBe(hash);
   });
 
+  // 'unsafe-hashes' widens hash matching to event handlers and nothing else;
+  // the replay stub is the one handler text expected to match. Paired with
+  // 'unsafe-inline' the guarantee is gone: every injected inline script and
+  // handler would run too.
   it("never pairs that with 'unsafe-inline'", () => {
     expect(scriptSrc).not.toContain("unsafe-inline");
   });

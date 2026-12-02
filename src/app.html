@@ -25,9 +25,6 @@
       crossorigin
     />
     <meta name="viewport" content="width=device-width" />
-    <!-- The first-visit intro's pre-paint decision, put here by hooks.server.ts
-         (src/lib/intro/first-visit-script.js), before anything paints. -->
-    <!-- first-visit-intro -->
     <!-- The no-JS half of the scroll reveal's first-paint hidden state (app.css,
          `[data-reveal]`). With scripting off this style applies and every
          revealed element paints normally; with scripting on the browser ignores
@@ -64,6 +61,12 @@
       </style>
     </noscript>
     %sveltekit.head%
+    <!-- The first-visit intro's pre-paint decision, put here by hooks.server.ts
+         (src/lib/intro/first-visit-script.js), before anything paints. After
+         %sveltekit.head%, as the theme script is, so the CSP <meta> on
+         prerendered pages (the home page is one) governs it too: before it,
+         the script ran whatever its hash (julia-johnson#51 review, round 3). -->
+    <!-- first-visit-intro -->
     <!-- Day before first paint (app.css `[data-theme="day"]`). A visitor's
          choice is in localStorage under "jj-theme" ($lib/theme.svelte.ts); this sets
          it on <html> while the head is still parsing, so a Day page never
