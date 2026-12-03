@@ -51,7 +51,7 @@
 
 <section class="project-overview w-full py-6 md:py-8" aria-labelledby={headingId}>
   <div class="mx-auto mb-3 flex max-w-7xl items-baseline justify-between px-5 md:mb-4 md:px-8">
-    <h2 id={headingId} class="text-ui text-ink-muted">
+    <h2 id={headingId} class="font-body text-ui text-ink-muted">
       {stills.length} stills<span class="sr-only">, {title}</span>
     </h2>
     <p class="text-ui text-ink-muted" aria-hidden="true">Select any to view full screen</p>
