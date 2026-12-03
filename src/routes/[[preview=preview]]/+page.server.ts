@@ -1,6 +1,6 @@
 import { error } from "@sveltejs/kit";
 
-import { loadPage } from "$lib/page-load";
+import { loadHome } from "$lib/home-load";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
 
 export async function load({ fetch, cookies }) {
@@ -10,7 +10,8 @@ export async function load({ fetch, cookies }) {
   if (isPlaceholderRepo) error(404, "Page not found");
 
   // The homepage is the `page` document with uid "home".
-  return loadPage(createClient({ fetch, cookies }), "home");
+  // With her projects, for the work the page opens on.
+  return loadHome(createClient({ fetch, cookies }));
 }
 
 // On an unconfigured starter, skip prerendering "/" — the load above would

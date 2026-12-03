@@ -4,9 +4,16 @@
   import ArrowLeft from "@lucide/svelte/icons/arrow-left";
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import CaseTitle from "$lib/components/CaseTitle.svelte";
+  import ProjectOverview from "$lib/components/ProjectOverview.svelte";
   import { components } from "$lib/slices";
+  import { OVERVIEW_MIN, stillsOf, storyOf } from "$lib/project-stills";
 
   let { data } = $props();
+  // All the project's stills at once, under its title; the PhotoGrids they
+  // came from leave the story below (src/lib/project-stills.ts).
+  const stills = $derived(stillsOf(data.page.data.slices));
+  const overview = $derived(stills.length >= OVERVIEW_MIN);
+  const story = $derived(storyOf(data.page.data.slices, stills));
   const thumbnail = $derived(data.page.data.thumbnail);
   // Read only inside isFilled.image, where Prismic always gives dimensions
   // (PrismicImage itself reads them unguarded); the null is for the type.
@@ -15,9 +22,12 @@
   );
   // The width the picture renders at (the class below), so the browser picks
   // a rendition no larger than it needs: 960 for 769px at 1024, not 1280.
+  // With an overview the cover is shorter (44svh, not 72), so the stills
+  // start on the first screen.
+  const cap = $derived(overview ? 44 : 72);
   const sizes = $derived.by(() => {
     if (!ratio) return "100vw";
-    const svh = (72 * ratio).toFixed(2);
+    const svh = (cap * ratio).toFixed(2);
     const band = ((100 * 9 * ratio) / 21).toFixed(2);
     return `(min-width: 48rem) min(100vw, 120rem, ${svh}svh, ${band}vw), min(100vw, ${svh}svh)`;
   });
@@ -40,8 +50,8 @@
       {sizes}
       loading="eager"
       fetchpriority="high"
-      style="--r: {ratio}"
-      class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:w-[min(100%,72svh*var(--r),100%*9/21*var(--r))]"
+      style="--r: {ratio}; --cap: {cap}svh"
+      class="mx-auto block aspect-(--r) h-auto w-[min(100%,var(--cap)*var(--r))] object-contain md:w-[min(100%,var(--cap)*var(--r),100%*9/21*var(--r))]"
     />
   {/if}
   <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
@@ -61,7 +71,10 @@
     </h1>
   </div>
 </header>
-<SliceZone slices={data.page.data.slices} {components} />
+{#if overview}
+  <ProjectOverview {stills} title={data.title} />
+{/if}
+<SliceZone slices={story} {components} />
 
 <!-- Always here: "All case studies" is the way back even for a story that
      is not in the grid's order (no Previous or Next). -->
