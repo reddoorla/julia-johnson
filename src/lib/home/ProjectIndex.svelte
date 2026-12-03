@@ -100,7 +100,7 @@
     .index-name {
       transition: font-weight 200ms;
     }
-    .cover {
+    div :global(.cover) {
       transition: opacity 250ms;
     }
   }
