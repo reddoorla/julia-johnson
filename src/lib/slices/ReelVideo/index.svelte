@@ -5,7 +5,12 @@
   import NativeVideo from "$lib/components/NativeVideo.svelte";
   import { videoUrl } from "$lib/media/video";
 
-  let { slice }: SliceComponentProps<Content.ReelVideoSlice> = $props();
+  let { slice, context }: SliceComponentProps<Content.ReelVideoSlice> = $props();
+  // The home page's work comes first (2026-12-03), so there the reel sits
+  // under it in a smaller frame, not sized to fill the screen.
+  const compact = $derived(
+    (context as { compactReel?: boolean } | undefined)?.compactReel === true,
+  );
   const src = $derived(videoUrl(slice.primary.video));
   const title = $derived(slice.primary.title || "Video");
 </script>
@@ -19,7 +24,7 @@
 <ContentBand
   sliceType={slice.slice_type}
   variation={slice.variation}
-  sectionClass="max-md:flex max-md:flex-1 max-md:flex-col max-md:justify-center"
+  sectionClass={compact ? "" : "max-md:flex max-md:flex-1 max-md:flex-col max-md:justify-center"}
   contentClass="max-w-7xl px-5 py-8 md:px-8"
 >
   {#if src}
@@ -33,8 +38,11 @@
          own padding. svh, not dvh, so the width holds still while a tablet's
          toolbar slides. Below 20rem wide it stops shrinking: a window under
          about 450px tall scrolls rather than shows a postage stamp. -->
+    <!-- Compact: 42rem wide at most, about 378px of video at 1280. -->
     <div
-      class="mx-auto bg-white p-3 text-black md:max-w-[max(20rem,calc((100svh-17.5rem)*16/9+3rem))] md:p-6 lg:max-w-[max(20rem,calc((100svh-19rem)*16/9+3rem))]"
+      class="mx-auto bg-white p-3 text-black md:p-6 {compact
+        ? 'max-w-2xl'
+        : 'md:max-w-[max(20rem,calc((100svh-17.5rem)*16/9+3rem))] lg:max-w-[max(20rem,calc((100svh-19rem)*16/9+3rem))]'}"
     >
       <NativeVideo
         {src}

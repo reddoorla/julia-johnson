@@ -11,6 +11,26 @@
   font-display: swap;
   src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
 }
+/* Direction C (2026-12-03) tries one other free serif, to show Julia what the
+   flex on fonts looks like: Newsreader (Production Type, SIL Open Font
+   License 1.1, from Google Fonts by way of @fontsource-variable/newsreader
+   5.3.0), a variable face with real weights from 200 to 800, self-hosted.
+   Instrument Serif has one weight. Instrument Serif's files stay for the
+   other directions. */
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/newsreader-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/newsreader-italic-latin.woff2") format("woff2");
+}
 @font-face {
   font-family: "Instrument Serif";
   font-style: normal;
@@ -109,7 +129,7 @@
      static/fonts (preload the body face in app.html) or load a kit, then
      point these at the loaded family names. Until then the system stack
      applies. `font-heading` / `font-body` utilities come from these tokens. */
-  --font-heading: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-heading: "Newsreader", ui-serif, Georgia, serif;
   --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
   /* Her type scale, from the approved brand sheet's tokens.json (workspace
