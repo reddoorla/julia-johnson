@@ -10,7 +10,8 @@
   // leads with a slate (her "Name - Role"), then her cover, her stills and
   // her films' posters, all at one height.
   //
-  // The whole strip is one link to the project, named by her title: a
+  // The whole strip is one link to the project, named by its slate (her
+  // title; on a phone the slate is visually hidden, still its name): a
   // sideways scroll on a trackpad, a swipe or the arrow keys moves it (with
   // the link focused, the arrow keys scroll the strip it sits in), and a
   // click opens the project, where every still opens full screen.
@@ -48,7 +49,7 @@
            slate 104px tall cannot hold a long role (Borderlands' is three
            lines), so the title sits over the strip instead, as a second way
            in for a tap that keyboards and screen readers skip (the strip's
-           own link carries the title). -->
+           own link keeps its slate, visually hidden, as its name). -->
       <li class="group">
         <a
           href={project.href}
@@ -59,13 +60,10 @@
           {@render title(parts)}
         </a>
         <div class="strip overflow-x-auto overscroll-x-contain">
-          <a
-            href={project.href}
-            class="flex w-max gap-1"
-            aria-label={project.title}
-            data-testid="strip-project"
-          >
-            <span class="slate hidden shrink-0 flex-col justify-end bg-surface px-5 pb-4 md:flex">
+          <a href={project.href} class="flex w-max gap-1" data-testid="strip-project">
+            <span
+              class="slate shrink-0 flex-col justify-end bg-surface px-5 pb-4 max-md:sr-only md:flex"
+            >
               {@render title(parts)}
             </span>
             {#each frames as frame, i (i)}
