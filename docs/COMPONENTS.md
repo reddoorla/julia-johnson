@@ -61,7 +61,8 @@ source. It is the fastest way to recognise what a thing does.
 | [`TransitionOverlay.svelte`](../src/lib/components/TransitionOverlay.svelte) | `visibleDuration`, `fadeInDuration`, `fadeOutDuration`, `so` | 9 | ms the cover holds once the incoming route has arrived |
 | [`TurnstileWidget.svelte`](../src/lib/components/TurnstileWidget.svelte) | — | 6 |  |
 | [`VimeoBanner.svelte`](../src/lib/components/VimeoBanner.svelte) | `vimeoId`, `poster`, `alt` | 7 | Full-bleed background-video banner. A static poster sits underneath; the muted/looping Vimeo iframe is layered on top and only revealed while playback is actually progressing. iOS/iPadOS suspends muted background autoplay after firing an initial play, so we gate the reveal on a continuous playback-progress heartbeat (not a one-shot) and fall back to the poster if the beat stops. The iframe is created only after the visitor first engages with the page AND the banner nears the viewport, and never under prefers-reduced-motion (see the mount effect for why) |
-| [`home-load.ts`](../src/lib/home-load.ts) | `homeProjects`, `loadHome` | 6 |  |
+| [`home-load.ts`](../src/lib/home-load.ts) | `homeProjects`, `loadHome`, `postersOf` | 7 |  |
+| [`Filmstrips.svelte`](../src/lib/home/Filmstrips.svelte) | `projects` | — |  |
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
 | [`first-visit-script.js`](../src/lib/intro/first-visit-script.js) | `INTRO_SEEN_KEY`, `INTRO_ATTR`, `INTRO_STATE`, `INTRO_FAILSAFE_MS`, `FIRST_VISIT_SCRIPT`, `FIRST_VISIT_PLACEHOLDER` | — | The first-visit intro's pre-paint decision: the inline <head> script, its storage key and its states, for FirstVisitIntro.svelte, hooks.server.ts and the CSP's hash |
@@ -93,4 +94,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-75 modules, 500 tests behind them.
+76 modules, 501 tests behind them.
