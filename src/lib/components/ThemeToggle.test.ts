@@ -46,64 +46,28 @@ describe("ThemeToggle", () => {
       expect(child.getAttribute("aria-hidden"), child.outerHTML).toBe("true");
   });
 
-  // #63: the moon and sun are the switch's end labels. A press on an end
-  // shows that end's theme; a press on the track, or on the button itself (the
-  // keyboard, and assistive tech, which may click the button's centre with a
-  // pointer's detail and coordinates, as Firefox does), toggles.
-  it("a press on an end shows its theme; anything else toggles", async () => {
+  // The moon and sun are labels: a press anywhere flips the theme, whatever it
+  // lands on (the operator, 2026-12-02: "whole switch toggles"). The keyboard
+  // and assistive tech (which may click the button itself with a pointer's
+  // detail, as Firefox does) flip it too.
+  it("any press flips the theme, wherever it lands", async () => {
     const { getByRole, getByTestId } = render(ThemeToggle);
     const button = getByRole("button", { name: "Light theme" });
     const theme = () => document.documentElement.dataset.theme;
-    await fireEvent.click(getByTestId("theme-night"), { detail: 1 });
-    expect(theme()).toBe("night");
-    await fireEvent.click(getByTestId("theme-day"), { detail: 1 });
-    expect(button.getAttribute("aria-pressed")).toBe("true");
-    await fireEvent.click(getByTestId("theme-day"), { detail: 1 });
-    expect(theme()).toBe("day");
-    await fireEvent.click(getByTestId("theme-switch"), { detail: 1 });
-    expect(theme()).toBe("night");
-    // Firefox's assistive-tech click: on the button itself, with detail 1.
-    for (const expected of ["day", "night", "day"]) {
-      await fireEvent.click(button, { detail: 1 });
-      expect(theme()).toBe(expected);
+    const presses: [Element, number, string][] = [
+      [getByTestId("theme-night"), 1, "day"],
+      [getByTestId("theme-night"), 1, "night"],
+      [getByTestId("theme-day"), 1, "day"],
+      [getByTestId("theme-day"), 1, "night"],
+      [getByTestId("theme-switch"), 1, "day"],
+      [button, 1, "night"],
+      [button, 0, "day"],
+    ];
+    for (const [target, detail, expected] of presses) {
+      await fireEvent.click(target, { detail });
+      expect(theme(), target.outerHTML.slice(0, 40)).toBe(expected);
     }
-    await fireEvent.click(button, { detail: 0 });
-    expect(theme()).toBe("night");
-  });
-
-  // #63, round 5: a press that starts on an end and slips onto the track is
-  // clicked on the button. The end it started on still wins, and only for
-  // that press: once it is over, a click on the button itself toggles again.
-  it("a press keeps the end it started on, for that press only", async () => {
-    const { getByRole, getByTestId } = render(ThemeToggle);
-    const button = getByRole("button", { name: "Light theme" });
-    const theme = () => document.documentElement.dataset.theme;
-    await fireEvent.pointerDown(getByTestId("theme-night"));
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("night");
-    await fireEvent.pointerDown(getByTestId("theme-day"));
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("day");
-    await fireEvent.pointerDown(getByTestId("theme-switch"));
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("night");
-    // A press on the moon released off the button: no click. The next click
-    // on the button itself is someone else's, and toggles.
-    await fireEvent.pointerDown(getByTestId("theme-night"));
-    await fireEvent.pointerUp(document.body);
-    await new Promise((done) => setTimeout(done));
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("day");
-    // The keyboard during a press on an end (detail 0) toggles.
-    await fireEvent.pointerDown(getByTestId("theme-day"));
-    await fireEvent.click(button, { detail: 0 });
-    expect(theme()).toBe("night");
-    // A click uses up the press: the next click on the button itself toggles.
-    await fireEvent.pointerDown(getByTestId("theme-night"));
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("night");
-    await fireEvent.click(button, { detail: 1 });
-    expect(theme()).toBe("day");
+    expect(button.getAttribute("aria-pressed")).toBe("true");
   });
 
   it("two toggles share one state", async () => {

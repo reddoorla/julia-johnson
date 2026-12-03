@@ -21,43 +21,14 @@
   // a Day page never shows Night's first.
   onMount(syncTheme);
 
-  // The moon and sun are the switch's end labels, and each fills its
-  // end of the 44px button, top to bottom, out to the edge and in to the
-  // track. A press there shows that end's theme; anywhere else it toggles. The
-  // browser's own hit test decides, so nothing here reads a position (#63:
-  // round 1, a press on the moon to make sure of Night turned Day on; rounds 2
-  // to 4, judging by position missed presses just off the glyph, misread a
-  // zoomed track's edges, and sent Firefox's assistive-tech activation, a
-  // click aimed at the button's centre, to Day every time). Keyboard and
-  // assistive-tech activation lands on the button itself, so it toggles.
-  //
-  // A press that starts on an end and is released a few px onto the track is
-  // clicked on the button, not the end, so the end it started on is kept from
-  // pointerdown and wins (#63, round 5: a slip from the moon onto the track
-  // turned Day on). It is cleared once the press is over, so a later click on
-  // the button itself (assistive tech, the keyboard) still toggles. A press
-  // that starts on the track has no end, so it toggles wherever it ends.
-  const endOf = (target: EventTarget | null) =>
-    target instanceof Element ? target.closest<HTMLElement>("[data-theme-end]") : null;
-  let pressedEnd: HTMLElement | null = null;
-  const press = (event: PointerEvent) => {
-    pressedEnd = endOf(event.target);
-    // The click follows pointerup in the same task, so clear on the next one.
-    const done = new AbortController();
-    const release = () => {
-      done.abort();
-      setTimeout(() => (pressedEnd = null));
-    };
-    const options = { capture: true, signal: done.signal };
-    addEventListener("pointerup", release, options);
-    addEventListener("pointercancel", release, options);
-  };
-  const toggle = (event: MouseEvent) => {
-    const end = endOf(event.target) ?? (event.detail > 0 ? pressedEnd : null);
-    pressedEnd = null;
-    if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
-    else setTheme(themeState.day ? "night" : "day");
-  };
+  // The moon and sun are labels. A press anywhere on the switch flips the
+  // theme, as a plain switch does, and the knob shows the result at once. Six
+  // rules that made a press on the moon or the sun choose that side each
+  // left a hole (#63, rounds 1 to 5: a glyph box, a zoomed edge, Firefox's
+  // assistive-tech click at the centre, a slip off an end; #68; then a race
+  // between two quick presses), so the operator chose the plain switch
+  // (2026-12-02: "whole switch toggles").
+  const toggle = () => setTheme(themeState.day ? "night" : "day");
 </script>
 
 <!-- A toggle button with a fixed name: a screen reader reads "Light theme,
@@ -69,7 +40,6 @@
   data-theme-toggle
   aria-pressed={themeState.day}
   aria-label="Light theme"
-  onpointerdown={press}
   onclick={toggle}
   class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer justify-center items-stretch {passedClasses}"
 >
@@ -78,23 +48,13 @@
        points at the theme it shows. The phone menu draws the same one (the
        operator, 2026-12-02: "toggle is confusing on mobile"; its row read
        "Light theme" with the switch off, on a white panel, on Night). -->
-  <span
-    class="inline-flex items-center pr-1.5 pl-2"
-    data-theme-end="night"
-    data-testid="theme-night"
-    aria-hidden="true"
-  >
+  <span class="inline-flex items-center pr-1.5 pl-2" data-testid="theme-night" aria-hidden="true">
     <Moon size={16} />
   </span>
   <span class="switch self-center" data-testid="theme-switch" aria-hidden="true">
     <span></span>
   </span>
-  <span
-    class="inline-flex items-center pr-2 pl-1.5"
-    data-theme-end="day"
-    data-testid="theme-day"
-    aria-hidden="true"
-  >
+  <span class="inline-flex items-center pr-2 pl-1.5" data-testid="theme-day" aria-hidden="true">
     <Sun size={16} />
   </span>
 </button>

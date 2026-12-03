@@ -68,7 +68,7 @@ test.describe("the theme toggle", () => {
     const toggle = page.getByRole("dialog", { name: "Menu" }).getByRole("button", {
       name: "Light theme",
     });
-    await toggle.press("Enter");
+    await toggle.click();
     await expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(await theme(page)).toBe("day");
   });
