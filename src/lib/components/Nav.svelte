@@ -399,7 +399,7 @@
           <span class="px-4 py-3">{item.label}</span>
         {/if}
       {/each}
-      <ThemeToggle variant="text" class="mt-6 px-4 text-ui" />
+      <ThemeToggle class="mt-6" />
     </div>
   {/if}
 {/if}

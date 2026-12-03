@@ -88,13 +88,12 @@ for (const w of where) {
       if (theme === "night") expect(knobMid).toBeLessThan(box.width / 2);
       else expect(knobMid).toBeGreaterThan(box.width / 2);
 
-      // The bar's end labels: the moon left of the track, the sun right.
-      if (!w.menu) {
-        const moon = (await button.getByTestId("theme-night").boundingBox())!;
-        const sun = (await button.getByTestId("theme-day").boundingBox())!;
-        expect(moon.x + moon.width / 2).toBeLessThan(box.x);
-        expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
-      }
+      // The end labels, in the bar and the menu: the moon left of the track,
+      // the sun right.
+      const moon = (await button.getByTestId("theme-night").boundingBox())!;
+      const sun = (await button.getByTestId("theme-day").boundingBox())!;
+      expect(moon.x + moon.width / 2).toBeLessThan(box.x);
+      expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
 
       // The button is a 44px target whatever the switch's size. Firefox
       // reports 2.75rem as 43.99999809px, so allow a hundredth of a pixel.
@@ -150,6 +149,33 @@ test("the bar's knob follows a press", async ({ page }) => {
   }
   await button.getByTestId("theme-night").click();
   expect(await side()).toBe("left");
+});
+
+// The phone menu draws the bar's switch (the operator, 2026-12-02: "toggle is
+// confusing on mobile"), and a tap behaves as a click does in the bar: the
+// moon shows Night, the sun Day, the track flips.
+test.describe("the menu's switch on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("a tap on an end shows its theme; on the track it flips", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.getByRole("button", { name: "Open menu" }).tap();
+    const button = page
+      .getByRole("dialog", { name: "Menu" })
+      .getByRole("button", { name: "Light theme" });
+    await expect(button).toBeVisible();
+    for (const [target, pressed] of [
+      ["theme-night", "false"],
+      ["theme-day", "true"],
+      ["theme-day", "true"],
+      ["theme-switch", "false"],
+      ["theme-switch", "true"],
+      ["theme-night", "false"],
+    ]) {
+      await button.getByTestId(target).tap();
+      await expect(button, target).toHaveAttribute("aria-pressed", pressed);
+    }
+  });
 });
 
 // #63, round 5: a mouse press that starts on an end and is released a few px

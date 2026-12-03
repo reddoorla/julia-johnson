@@ -5,14 +5,13 @@
   import { setTheme, syncTheme, themeState } from "$lib/theme.svelte";
 
   interface Props {
-    /** `icon` is the nav bar's switch, a moon and a sun at its ends; `text`
-     *  is the phone menu's labelled row with the same switch. Both are one
-     *  toggle button named "Light theme". */
-    variant?: "icon" | "text";
+    /** Classes for the button. The nav bar and the phone menu draw the same
+     *  switch, a moon and a sun at its ends: one toggle button named "Light
+     *  theme". */
     class?: string;
   }
 
-  let { variant = "icon", class: passedClasses = "" }: Props = $props();
+  let { class: passedClasses = "" }: Props = $props();
 
   // The state lives in $lib/theme.svelte.ts, shared by every toggle. The
   // server cannot know the visitor's choice, so it renders Night; the head
@@ -22,7 +21,7 @@
   // a Day page never shows Night's first.
   onMount(syncTheme);
 
-  // The bar's moon and sun are the switch's end labels, and each fills its
+  // The moon and sun are the switch's end labels, and each fills its
   // end of the 44px button, top to bottom, out to the edge and in to the
   // track. A press there shows that end's theme; anywhere else it toggles. The
   // browser's own hit test decides, so nothing here reads a position (#63:
@@ -59,9 +58,6 @@
     if (end) setTheme(end.dataset.themeEnd === "day" ? "day" : "night");
     else setTheme(themeState.day ? "night" : "day");
   };
-
-  // The bar's ends stretch to the button's height; the menu row centres.
-  const layout = $derived(variant === "icon" ? "items-stretch" : "items-center gap-3");
 </script>
 
 <!-- A toggle button with a fixed name: a screen reader reads "Light theme,
@@ -72,41 +68,35 @@
   type="button"
   data-theme-toggle
   aria-pressed={themeState.day}
-  aria-label={variant === "icon" ? "Light theme" : undefined}
+  aria-label="Light theme"
   onpointerdown={press}
   onclick={toggle}
-  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer justify-center {layout} {passedClasses}"
+  class="theme-toggle inline-flex min-h-11 min-w-11 cursor-pointer justify-center items-stretch {passedClasses}"
 >
-  {#if variant === "icon"}
-    <!-- The bar's switch (the operator, 2026-12-02: "make it a switch rather
-         than just as sun/moon"): the menu row's switch, between a moon for
-         Night and a sun for Day, so the knob points at the theme it shows. -->
-    <span
-      class="inline-flex items-center pr-1.5 pl-2"
-      data-theme-end="night"
-      data-testid="theme-night"
-      aria-hidden="true"
-    >
-      <Moon size={16} />
-    </span>
-    <span class="switch self-center" data-testid="theme-switch" aria-hidden="true">
-      <span></span>
-    </span>
-    <span
-      class="inline-flex items-center pr-2 pl-1.5"
-      data-theme-end="day"
-      data-testid="theme-day"
-      aria-hidden="true"
-    >
-      <Sun size={16} />
-    </span>
-  {:else}
-    <!-- The menu's row says what it is and shows its state: the sun beside
-         its label, and a switch that is on in Day. -->
-    <Sun size={20} aria-hidden="true" />
-    <span>Light theme</span>
-    <span class="switch" data-testid="theme-switch" aria-hidden="true"><span></span></span>
-  {/if}
+  <!-- The switch (the operator, 2026-12-02: "make it a switch rather than just
+       as sun/moon"), between a moon for Night and a sun for Day, so the knob
+       points at the theme it shows. The phone menu draws the same one (the
+       operator, 2026-12-02: "toggle is confusing on mobile"; its row read
+       "Light theme" with the switch off, on a white panel, on Night). -->
+  <span
+    class="inline-flex items-center pr-1.5 pl-2"
+    data-theme-end="night"
+    data-testid="theme-night"
+    aria-hidden="true"
+  >
+    <Moon size={16} />
+  </span>
+  <span class="switch self-center" data-testid="theme-switch" aria-hidden="true">
+    <span></span>
+  </span>
+  <span
+    class="inline-flex items-center pr-2 pl-1.5"
+    data-theme-end="day"
+    data-testid="theme-day"
+    aria-hidden="true"
+  >
+    <Sun size={16} />
+  </span>
 </button>
 
 <style>

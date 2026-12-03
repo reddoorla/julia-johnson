@@ -36,21 +36,10 @@ describe("ThemeToggle", () => {
     expect(getByRole("button", { name: "Light theme" }).getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("keeps its visible label as its name in the menu", () => {
-    const { getByRole } = render(ThemeToggle, { variant: "text" });
-    expect(getByRole("button", { name: "Light theme" }).textContent).toContain("Light theme");
-  });
-
-  it("the menu row shows its state with a switch, hidden from the name", () => {
-    const { getByRole, getByTestId } = render(ThemeToggle, { variant: "text" });
-    const button = getByRole("button", { name: "Light theme" });
-    expect(button.contains(getByTestId("theme-switch"))).toBe(true);
-    expect(getByTestId("theme-switch").getAttribute("aria-hidden")).toBe("true");
-  });
-
-  // Whatever the bar draws (a switch since #63), it is decoration: the name
-  // is the label alone, and nothing inside the button is read out.
-  it("the bar's drawing is hidden from its name", () => {
+  // Whatever it draws (a switch since #63, in the bar and the phone menu), it
+  // is decoration: the name is the label alone, and nothing inside the button
+  // is read out.
+  it("its drawing is hidden from its name", () => {
     const { getByRole } = render(ThemeToggle);
     const button = getByRole("button", { name: "Light theme" });
     for (const child of button.children)
@@ -119,7 +108,7 @@ describe("ThemeToggle", () => {
 
   it("two toggles share one state", async () => {
     const one = render(ThemeToggle);
-    const two = render(ThemeToggle, { variant: "text" });
+    const two = render(ThemeToggle);
     await fireEvent.click(within(one.container).getByRole("button", { name: "Light theme" }));
     expect(
       within(two.container)
