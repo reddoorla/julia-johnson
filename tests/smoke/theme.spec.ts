@@ -120,7 +120,7 @@ test.describe("the theme toggle", () => {
       await page.setViewportSize({ width: 1280, height: 800 });
       const bar = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
       await expect(bar).toHaveAttribute("aria-pressed", "true");
-      // The keyboard toggles wherever the bar draws its ends (#63).
+      // The keyboard toggles it as well.
       await bar.press("Enter");
       expect(await theme(page)).toBe("night");
       await expect(bar).toHaveAttribute("aria-pressed", "false");

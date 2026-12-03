@@ -1,13 +1,14 @@
 <script lang="ts">
+  /** The Night and Day switch, a moon and a sun at its ends, in the nav bar
+   *  and the phone menu: one toggle button named "Light theme". A press
+   *  anywhere on it flips the theme. */
   import Moon from "@lucide/svelte/icons/moon";
   import Sun from "@lucide/svelte/icons/sun";
   import { onMount } from "svelte";
   import { setTheme, syncTheme, themeState } from "$lib/theme.svelte";
 
   interface Props {
-    /** Classes for the button. The nav bar and the phone menu draw the same
-     *  switch, a moon and a sun at its ends: one toggle button named "Light
-     *  theme". */
+    /** Classes for the button. */
     class?: string;
   }
 
@@ -22,12 +23,10 @@
   onMount(syncTheme);
 
   // The moon and sun are labels. A press anywhere on the switch flips the
-  // theme, as a plain switch does, and the knob shows the result at once. Six
-  // rules that made a press on the moon or the sun choose that side each
-  // left a hole (#63, rounds 1 to 5: a glyph box, a zoomed edge, Firefox's
-  // assistive-tech click at the centre, a slip off an end; #68; then a race
-  // between two quick presses), so the operator chose the plain switch
-  // (2026-12-02: "whole switch toggles").
+  // theme, as a plain switch does, and the knob shows the result at once.
+  // Every rule that let a press on an end choose that end's theme left a hole
+  // (#63's review rounds, #68, and a race between two quick presses), so the
+  // operator chose the plain switch (2026-12-02: "whole switch toggles").
   const toggle = () => setTheme(themeState.day ? "night" : "day");
 </script>
 
