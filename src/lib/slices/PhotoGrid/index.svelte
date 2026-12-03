@@ -32,11 +32,7 @@
   } as const;
   const aspect = $derived(aspectClasses[slice.primary.aspect ?? "original"] ?? "");
   const gridSizes = $derived(
-    single
-      ? "(min-width: 1280px) 1216px, 100vw"
-      : slice.primary.columns === "2"
-        ? "50vw"
-        : "(min-width: 768px) 25vw, 50vw",
+    single ? "100vw" : slice.primary.columns === "2" ? "50vw" : "(min-width: 768px) 25vw, 50vw",
   );
 
   // "original" keeps each photo's own shape, in justified rows: the photos in
@@ -59,14 +55,13 @@
     ),
   );
   // The share of the screen a photo takes, for the browser's pick from srcset.
-  // 1216px is the content width at max-w-7xl less its gutters.
-  // On a phone a pair splits its line by ratio too.
+  // The rows run the window's full width. On a phone a pair splits its line
+  // by ratio too.
   const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
     const { ratio } = placed.item;
     const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
     const lineSum = line.reduce((s, p) => s + p.item.ratio, 0);
     return (
-      `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
       `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
       `${Math.min(100, Math.ceil((100 * ratio) / lineSum))}vw`
     );
@@ -112,26 +107,33 @@
 {/snippet}
 
 {#if photos.length}
+  <!-- Edge to edge (Julia's notes, 2026-12-03: "maybe the width margins can
+       be removed so photo strips can elongate?"): the photos run the window's
+       full width; a heading keeps the text measure. -->
   <ContentBand
     sliceType={slice.slice_type}
     variation={slice.variation}
-    contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-12"
+    contentClass="py-8 md:py-12"
   >
     {#if slice.primary.heading}
-      <h2 class="mb-6 font-heading text-3xl md:text-4xl">{slice.primary.heading}</h2>
+      <h2 class="mx-auto mb-6 max-w-7xl px-5 font-heading text-3xl md:px-8 md:text-4xl">
+        {slice.primary.heading}
+      </h2>
     {/if}
     {#if aspect}
-      <ul class="grid gap-3 md:gap-4 {columns}">
+      <ul class="grid gap-1 {columns}">
         {#each photos as _, i (i)}
           <li>{@render opener(i, gridSizes, aspect)}</li>
         {/each}
       </ul>
     {:else}
-      <MediaRows {rows}>
-        {#snippet cell(placed, row)}
-          {@render opener(placed.index, rowSizes(placed, row), "")}
-        {/snippet}
-      </MediaRows>
+      <div class="bleed">
+        <MediaRows {rows}>
+          {#snippet cell(placed, row)}
+            {@render opener(placed.index, rowSizes(placed, row), "")}
+          {/snippet}
+        </MediaRows>
+      </div>
     {/if}
   </ContentBand>
 
@@ -139,6 +141,12 @@
 {/if}
 
 <style>
+  /* Edge to edge, a strip's gap is a hairline's: 4px, so the set reads as
+     one strip rather than tiles on a ground. */
+  .bleed :global(.media-rows),
+  .bleed :global(.media-row) {
+    --gap: 4px;
+  }
   /* A tile leans in under the pointer, and only when motion is welcome. The
      focus ring is the site's own (app.css), on the button. */
   @media (prefers-reduced-motion: no-preference) {
