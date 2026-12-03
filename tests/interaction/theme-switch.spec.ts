@@ -6,8 +6,8 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 // just as sun/moon"). The bar at 1280 and the menu row at 390 draw one switch:
 // its knob sits left on Night and right, filled, on Day, and its track is 3:1
 // on the ground behind it in both themes (WCAG 1.4.11, which axe does not
-// measure). The bar's presses are checked in a real browser: on an end, beside
-// the glyphs, on the track, slipping off an end, and assistive tech's click.
+// measure). Presses are checked in a real browser: anywhere on the bar's
+// switch, taps on the menu's, and assistive tech's click.
 test.skip(isPlaceholderRepo, "her nav needs the wired repository");
 
 type Rgba = [number, number, number, number];
@@ -88,13 +88,12 @@ for (const w of where) {
       if (theme === "night") expect(knobMid).toBeLessThan(box.width / 2);
       else expect(knobMid).toBeGreaterThan(box.width / 2);
 
-      // The bar's end labels: the moon left of the track, the sun right.
-      if (!w.menu) {
-        const moon = (await button.getByTestId("theme-night").boundingBox())!;
-        const sun = (await button.getByTestId("theme-day").boundingBox())!;
-        expect(moon.x + moon.width / 2).toBeLessThan(box.x);
-        expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
-      }
+      // The end labels, in the bar and the menu: the moon left of the track,
+      // the sun right.
+      const moon = (await button.getByTestId("theme-night").boundingBox())!;
+      const sun = (await button.getByTestId("theme-day").boundingBox())!;
+      expect(moon.x + moon.width / 2).toBeLessThan(box.x);
+      expect(sun.x + sun.width / 2).toBeGreaterThan(box.x + box.width);
 
       // The button is a 44px target whatever the switch's size. Firefox
       // reports 2.75rem as 43.99999809px, so allow a hundredth of a pixel.
@@ -111,10 +110,9 @@ for (const w of where) {
   }
 }
 
-// The knob follows a press, not only a stored theme. A pointer press beside
-// the track, anywhere in that end of the button and not only on the glyph,
-// shows that end's theme (#63, round 2: a press 2px above the moon turned
-// Day on); a press on the track toggles.
+// The knob follows a press, not only a stored theme. A press anywhere on the
+// switch flips it, on the glyphs, beside them, at the corners or on the track
+// (the operator, 2026-12-02: "whole switch toggles").
 test("the bar's knob follows a press", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/about");
@@ -128,63 +126,40 @@ test("the bar's knob follows a press", async ({ page }) => {
   };
   const b = (await button.boundingBox())!;
   const t = (await track.boundingBox())!;
-  // Points in the button but off the glyphs: its top-left and bottom-right
-  // corners, and the gaps beside the track.
-  const nearMoon = [
+  const positions = [
     { x: 2, y: 2 },
     { x: t.x - b.x - 2, y: b.height / 2 },
-  ];
-  const nearSun = [
-    { x: b.width - 2, y: b.height - 2 },
+    { x: t.x - b.x + t.width / 2, y: b.height / 2 },
     { x: t.x + t.width - b.x + 2, y: b.height / 2 },
+    { x: b.width - 2, y: b.height - 2 },
   ];
-  for (const position of nearMoon) {
+  let expected = "left";
+  for (const position of positions) {
     await button.click({ position });
-    expect(await side(), JSON.stringify(position)).toBe("left");
+    expected = expected === "left" ? "right" : "left";
+    expect(await side(), JSON.stringify(position)).toBe(expected);
   }
-  await track.click();
-  expect(await side()).toBe("right");
-  for (const position of nearSun) {
-    await button.click({ position });
-    expect(await side(), JSON.stringify(position)).toBe("right");
-  }
-  await button.getByTestId("theme-night").click();
-  expect(await side()).toBe("left");
 });
 
-// #63, round 5: a mouse press that starts on an end and is released a few px
-// onto the track (or the other way across the gap) keeps the end it started
-// on. A press that starts on the track is a drag of the knob, and toggles.
-test("a press that slips off an end keeps that end", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/about");
-  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-  const button = page.getByRole("navigation").getByRole("button", { name: "Light theme" });
-  const mid = async (testId: string) => {
-    const r = (await button.getByTestId(testId).boundingBox())!;
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-  };
-  const track = await mid("theme-switch");
-  const drag = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
-    await page.mouse.move(from.x, from.y);
-    await page.mouse.down();
-    await page.mouse.move(to.x, to.y, { steps: 3 });
-    await page.mouse.up();
-  };
-  const moon = await mid("theme-night");
-  const sun = await mid("theme-day");
-  // Night is the default: moon onto the track stays Night.
-  await drag(moon, track);
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  await drag(sun, track);
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await drag(sun, track);
-  await expect(button).toHaveAttribute("aria-pressed", "true");
-  await drag(moon, sun);
-  await expect(button).toHaveAttribute("aria-pressed", "false");
-  // From the track to an end: a drag of the knob, so it toggles.
-  await drag(track, moon);
-  await expect(button).toHaveAttribute("aria-pressed", "true");
+// The phone menu draws the bar's switch (the operator, 2026-12-02: "toggle is
+// confusing on mobile"), and a tap anywhere on it flips the theme.
+test.describe("the menu's switch on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("a tap anywhere on it flips the theme", async ({ page }) => {
+    await page.goto("/about");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.getByRole("button", { name: "Open menu" }).tap();
+    const button = page
+      .getByRole("dialog", { name: "Menu" })
+      .getByRole("button", { name: "Light theme" });
+    await expect(button).toBeVisible();
+    let pressed = "false";
+    for (const target of ["theme-night", "theme-day", "theme-switch", "theme-night"]) {
+      await button.getByTestId(target).tap();
+      pressed = pressed === "false" ? "true" : "false";
+      await expect(button, target).toHaveAttribute("aria-pressed", pressed);
+    }
+  });
 });
 
 // #63, round 4: Firefox's assistive-tech activation (a screen reader in browse
