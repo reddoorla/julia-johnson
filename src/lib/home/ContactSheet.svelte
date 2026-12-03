@@ -70,7 +70,7 @@
 
 <style>
   @media (prefers-reduced-motion: no-preference) {
-    .sheet-img {
+    a :global(.sheet-img) {
       transition: transform 400ms var(--ease-fast-slow);
     }
     a:hover :global(.sheet-img) {
