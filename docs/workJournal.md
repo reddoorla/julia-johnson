@@ -1158,6 +1158,7 @@ The phone's 72svh cap is untested, because no thumbnail is portrait. That gap, a
 **Abandoned:** "an end picks its theme", in every form #63 built (glyph boxes, `clientX`, the hit test, end columns, the kept `pointerdown` end). Reviving it would mean solving the timer race above and the six holes before it; the operator has twice preferred not to.
 
 **Two of my own instrument errors.**
+
 - The first N3 mutant put a `hidden` class on the menu's toggle and stayed green. The fault was the mutant's, not the tests': the button's own `inline-flex` wins over `hidden`, so nothing was hidden. The real N3 removes the toggle, and it went red in smoke and scaffold.
 - I moved the smoke menu case from a click to `press("Enter")`, like #63's bar cases, and it failed 1 time in 6 under stress. The menu's focus trap focuses "Close menu" one animation frame after the menu opens (`src/lib/actions/trapFocus.ts`, `requestAnimationFrame`), so a fast Enter could land there and close the menu. Since any click now flips, `staging`'s click no longer depends on where it lands; reverting to it brought the theme specs to 216 of 216 across two stress runs.
 
