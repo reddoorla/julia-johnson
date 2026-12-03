@@ -54,6 +54,15 @@ describe("homeProjects", () => {
     expect(p.stills).toHaveLength(2);
   });
 
+  it("carries each project's video posters, and skips a video without one", () => {
+    const videos = {
+      slice_type: "video_grid",
+      primary: { videos: [{ poster: photo }, { poster: {} }, { poster: photo }] },
+    };
+    const [p] = homeProjects(producing(link("a")), [study("a", [videos])]);
+    expect(p.posters).toHaveLength(2);
+  });
+
   it("skips a listed study that is not published", () => {
     expect(homeProjects(producing(link("gone")), [])).toEqual([]);
   });

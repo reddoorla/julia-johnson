@@ -18,6 +18,9 @@ export interface HomeProject {
   title: string;
   thumbnail: (ImageField & { url: string }) | null;
   stills: Still[];
+  /** The posters of its videos: a still of each film, for a project that is
+   *  mostly video (WWE 2K has no photos at all). */
+  posters: (ImageField & { url: string })[];
 }
 
 export type HomeClient = PageClient & {
@@ -42,6 +45,7 @@ export function homeProjects(
         title: doc.data.title || title,
         thumbnail: isFilled.image(thumb) ? (thumb as HomeProject["thumbnail"]) : null,
         stills: stillsOf(doc.data.slices),
+        posters: postersOf(doc.data.slices),
       },
     ];
   });
@@ -64,4 +68,22 @@ export async function loadHome(client: HomeClient) {
     client.getAllByType("case_study"),
   ]);
   return { ...home, projects: homeProjects(producing, studies) };
+}
+
+type VideoRow = { poster?: ImageField | null };
+
+/** Every filled video poster of every VideoGrid slice, in page order. */
+export function postersOf(
+  slices:
+    readonly { slice_type: string; primary?: Record<string, unknown> | null }[] | null | undefined,
+): HomeProject["posters"] {
+  const out: HomeProject["posters"] = [];
+  for (const slice of slices ?? []) {
+    if (slice.slice_type !== "video_grid") continue;
+    for (const v of (slice.primary?.videos ?? []) as VideoRow[]) {
+      if (v?.poster && isFilled.image(v.poster))
+        out.push(v.poster as HomeProject["posters"][number]);
+    }
+  }
+  return out;
 }
