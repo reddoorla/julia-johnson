@@ -52,16 +52,27 @@ export function homeProjects(
  *  loadPage's contract. */
 export async function loadHome(client: HomeClient) {
   const home = await loadPage(client, "home");
-  const [producing, studies] = await Promise.all([
-    loadPage(client, PRODUCING_UID).then(
+  // A page that is missing costs only its part; an outage stays loud.
+  const orNull = (uid: string) =>
+    loadPage(client, uid).then(
       (p) => p.page as PageDocument,
       (err) => {
-        // Only a genuine miss (loadPage's 404); an outage stays loud.
         if (isHttpError(err, 404)) return null;
         throw err;
       },
-    ),
+    );
+  const [producing, nairobi, studies] = await Promise.all([
+    orNull(PRODUCING_UID),
+    orNull(NAIROBI_UID),
     client.getAllByType("case_study"),
   ]);
-  return { ...home, projects: homeProjects(producing, studies) };
+  return {
+    ...home,
+    projects: homeProjects(producing, studies),
+    // Her Nairobi page, on the sheet by its first photo.
+    nairobiCover: stillsOf(nairobi?.data.slices)[0]?.image ?? null,
+  };
 }
+
+/** Her own photo project, a page of its own, not a case study. */
+export const NAIROBI_UID = "nairobi";

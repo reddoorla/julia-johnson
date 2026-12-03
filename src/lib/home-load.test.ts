@@ -82,6 +82,32 @@ describe("loadHome", () => {
     expect(data.projects).toEqual([]);
   });
 
+  it("puts Nairobi on the sheet by its first photo, and does without it when missing", async () => {
+    const withNairobi: HomeClient = {
+      ...client(producing(link("a"))),
+      async getByUID(_type: "page", uid: string) {
+        if (uid === "nairobi")
+          return {
+            uid,
+            type: "page",
+            data: {
+              slices: [{ slice_type: "photo_grid", primary: { photos: [{ image: photo }] } }],
+            },
+          } as never;
+        return client(producing(link("a"))).getByUID("page", uid);
+      },
+    };
+    expect((await loadHome(withNairobi)).nairobiCover?.url).toBe(photo.url);
+    const without: HomeClient = {
+      ...client(producing(link("a"))),
+      async getByUID(_type: "page", uid: string) {
+        if (uid === "nairobi") throw new NotFoundError("none", "https://x", undefined);
+        return client(producing(link("a"))).getByUID("page", uid);
+      },
+    };
+    expect((await loadHome(without)).nairobiCover).toBeNull();
+  });
+
   it("an outage stays loud", async () => {
     await expect(loadHome(client(new Error("503")))).rejects.toThrow("503");
   });
