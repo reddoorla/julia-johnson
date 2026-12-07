@@ -47,7 +47,7 @@
             />
           {/if}
           {#if s.caption}
-            <figcaption class="font-heading text-xl leading-tight md:text-2xl">
+            <figcaption class="type-card">
               {s.caption}
             </figcaption>
           {/if}

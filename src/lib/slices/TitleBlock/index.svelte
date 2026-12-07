@@ -29,7 +29,7 @@
     <PrismicImage field={slice.primary.logo} widths={[320, 640, 960]} class="h-auto w-56 md:w-80" />
   {/if}
   {#if slice.primary.heading}
-    <h2 class="font-heading text-3xl leading-tight md:text-5xl">{slice.primary.heading}</h2>
+    <h2 class="type-banner">{slice.primary.heading}</h2>
   {/if}
   {#if isFilled.richText(slice.primary.text)}
     <div class="max-w-2xl text-base md:text-lg">

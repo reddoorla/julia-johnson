@@ -44,7 +44,8 @@
       class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:w-[min(100%,72svh*var(--r),100%*9/21*var(--r))]"
     />
   {/if}
-  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+  <!-- @container: the display title sizes to this column (app.css). -->
+  <div class="@container mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
     <!-- A way back: the story had Previous and Next but nothing to the list. -->
     <a
       href="/producing"
@@ -53,11 +54,10 @@
     >
       <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
     </a>
-    <h1 class="mt-6">
-      <CaseTitle
-        title={data.title}
-        nameClass="max-w-[22ch] font-heading text-title-sm sm:text-title"
-      />
+    <!-- Named with her title as written: Chrome puts the display face's
+         capitals (a text-transform) into a name from content. -->
+    <h1 class="mt-6" aria-label={data.title || undefined}>
+      <CaseTitle title={data.title} displayClass="type-display" headingClass="type-banner" />
     </h1>
   </div>
 </header>
@@ -71,11 +71,13 @@
       <!-- Each item only with its link: an empty one took a row (and a gap)
            once they stack, and read as a blank list item. Next keeps the
            right-hand column from sm when there is no Previous. -->
+      <!-- @container: a short title sizes to its column (app.css). -->
       {#if data.prev}
-        <li>
+        <li class="@container">
           <a
             href={data.prev.href}
             rel="prev"
+            aria-label="Previous: {data.prev.title}"
             class="group flex flex-col gap-2"
             data-testid="case-prev"
           >
@@ -85,17 +87,19 @@
             <span>
               <CaseTitle
                 title={data.prev.title}
-                nameClass="font-heading text-subheading group-hover:underline"
+                nameClass="group-hover:underline"
+                displayClass="type-display-card"
               />
             </span>
           </a>
         </li>
       {/if}
       {#if data.next}
-        <li class="sm:col-start-2 sm:text-right">
+        <li class="@container sm:col-start-2 sm:text-right">
           <a
             href={data.next.href}
             rel="next"
+            aria-label="Next: {data.next.title}"
             class="group flex flex-col gap-2 sm:items-end"
             data-testid="case-next"
           >
@@ -105,7 +109,8 @@
             <span>
               <CaseTitle
                 title={data.next.title}
-                nameClass="font-heading text-subheading group-hover:underline"
+                nameClass="group-hover:underline"
+                displayClass="type-display-card"
               />
             </span>
           </a>

@@ -118,7 +118,7 @@
     contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-12"
   >
     {#if slice.primary.heading}
-      <h2 class="mb-6 font-heading text-3xl md:text-4xl">{slice.primary.heading}</h2>
+      <h2 class="mb-6 type-banner">{slice.primary.heading}</h2>
     {/if}
     {#if aspect}
       <ul class="grid gap-3 md:gap-4 {columns}">
