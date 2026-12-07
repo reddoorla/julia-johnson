@@ -205,12 +205,15 @@
 }
 /* A short project title on a grid card or a previous / next link: the
    display face between her card and banner sizes, 28px to 36px, so a title
-   in capitals sits level with a long title in Space Grotesk beside it. */
+   in capitals sits level with a long title in Space Grotesk beside it.
+   Capped at 13.72% of its column like `type-display`: the step is in rem, so
+   with a reader's 24px default "BORDERLANDS" would otherwise outgrow a 280px
+   card at 320 (#78 review). */
 @utility type-display-card {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(1.75rem, 1.5306rem + 0.8989vw, 2.25rem);
+  font-size: min(clamp(1.75rem, 1.5306rem + 0.8989vw, 2.25rem), 13.72cqi);
   line-height: 0.95;
   letter-spacing: -0.01em;
   overflow-wrap: normal;

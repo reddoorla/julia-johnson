@@ -63,7 +63,7 @@
       <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:gap-y-14">
         {#each cards as card, i (card.href)}
           {@const lead = i === 0}
-          <!-- @container: a short lead title sizes to its card (app.css). -->
+          <!-- @container: a short title sizes to its card (app.css). -->
           <li class="@container {lead ? 'sm:col-span-2' : ''}">
             <!-- Named with her title as written: Chrome puts the capitals of a
                  text-transform into a name from content (julia-johnson#36). -->
@@ -87,7 +87,8 @@
                 <!-- Her card legibility note: the frame darkens from the bottom. -->
                 <div class="card-shade pointer-events-none absolute inset-0" data-card-shade></div>
               </div>
-              <h3 class="mt-4">
+              <!-- The heading too: heading navigation reads its own name. -->
+              <h3 class="mt-4" aria-label={card.title}>
                 <CaseTitle
                   title={card.title}
                   nameClass="group-hover:underline"

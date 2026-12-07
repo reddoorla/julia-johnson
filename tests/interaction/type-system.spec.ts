@@ -264,17 +264,36 @@ const TITLE_PAGES = [
   "/producing/nba-2k-mart",
   "/producing/mass-reveal-stream",
 ];
-for (const width of [360, 390]) {
-  for (const path of TITLE_PAGES) {
-    test(`${path} at ${width}: no title breaks mid-word or runs off the screen`, async ({
+// A reader who sets a 24px default (WCAG 1.4.4 and 1.4.10): every step is in
+// rem, so only the column caps keep "BORDERLANDS 4" on the screen at 320
+// (#78 review, the accessibility lens).
+const TITLE_CASES = [
+  ...[360, 390].flatMap((width) => TITLE_PAGES.map((path) => ({ path, width, font: 16 }))),
+  ...["/producing", "/producing/borderlands"].map((path) => ({ path, width: 320, font: 24 })),
+];
+for (const { path, width, font } of TITLE_CASES) {
+  {
+    test(`${path} at ${width}, ${font}px default: no title breaks mid-word or runs off the screen`, async ({
       page,
     }) => {
+      if (font !== 16) {
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Page.enable");
+        await cdp.send("Page.setFontSizes", { fontSizes: { standard: font } });
+      }
       await open(page, path, width);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+        "the page scrolls sideways",
+      ).toBeLessThanOrEqual(0);
       const bad = await page.evaluate(() => {
         const out: string[] = [];
         const titles = document.querySelectorAll(
           "nav [data-wordmark], main h1:not(.sr-only), .headlines p, [data-title-face]",
         );
+        if (titles.length === 0) out.push("no title found on the page");
         for (const el of titles) {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
           for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -348,9 +367,10 @@ test("names in Chrome keep her case: the logo, a case-study title, Previous and 
 }) => {
   await open(page, "/producing/borderlands", 1280);
   const cdp = await page.context().newCDPSession(page);
-  const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+  const tree = (await cdp.send("Accessibility.getFullAXTree")) as {
     nodes: { role?: { value: string }; name?: { value: string } }[];
   };
+  const { nodes } = tree;
   const named = (role: string) =>
     nodes.filter((n) => n.role?.value === role).map((n) => n.name?.value ?? "");
   expect(named("link")).toContain("Julia Johnson, home");
@@ -360,5 +380,16 @@ test("names in Chrome keep her case: the logo, a case-study title, Previous and 
   expect(links.some((n) => n.startsWith("Next: ") && n !== n.toUpperCase())).toBe(true);
   for (const n of [...links, ...named("heading")]) {
     expect(n, "a name in transformed capitals").not.toMatch(/^[^a-z]*[A-Z]{4}[^a-z]*$/);
+  }
+  // The grid: each card's link and heading are named by her title as
+  // written, not in capitals (#78 review: the headings read in capitals).
+  await open(page, "/producing", 1280);
+  const grid = (await cdp.send("Accessibility.getFullAXTree")) as typeof tree;
+  const cards = grid.nodes
+    .filter((n) => n.role?.value === "link" || n.role?.value === "heading")
+    .map((n) => n.name?.value ?? "");
+  expect(cards.filter((n) => n.startsWith("NBA 2K Mart - "))).toHaveLength(2);
+  for (const n of cards) {
+    expect(n, "a card name in transformed capitals").not.toMatch(/^[^a-z]*[A-Z]{4}[^a-z]*$/);
   }
 });

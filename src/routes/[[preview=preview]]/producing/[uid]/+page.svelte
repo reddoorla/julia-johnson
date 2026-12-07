@@ -56,7 +56,7 @@
     </a>
     <!-- Named with her title as written: Chrome puts the display face's
          capitals (a text-transform) into a name from content. -->
-    <h1 class="mt-6" aria-label={data.title}>
+    <h1 class="mt-6" aria-label={data.title || undefined}>
       <CaseTitle title={data.title} displayClass="type-display" headingClass="type-banner" />
     </h1>
   </div>
@@ -71,8 +71,9 @@
       <!-- Each item only with its link: an empty one took a row (and a gap)
            once they stack, and read as a blank list item. Next keeps the
            right-hand column from sm when there is no Previous. -->
+      <!-- @container: a short title sizes to its column (app.css). -->
       {#if data.prev}
-        <li>
+        <li class="@container">
           <a
             href={data.prev.href}
             rel="prev"
@@ -94,7 +95,7 @@
         </li>
       {/if}
       {#if data.next}
-        <li class="sm:col-start-2 sm:text-right">
+        <li class="@container sm:col-start-2 sm:text-right">
           <a
             href={data.next.href}
             rel="next"
