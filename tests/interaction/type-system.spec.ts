@@ -222,6 +222,36 @@ for (const width of [390, 1280] as const) {
   });
 }
 
+// Between the two ends each step is fluid, not a jump: at 834 every step sits
+// on the straight line from its 390 size to its 1280 size. Without this, a
+// step written as its maximum alone (capped only by its column) passes at
+// both ends (#78 review, M2).
+test("at 834: every fluid step sits on its line between 390 and 1280", async ({ page }) => {
+  const width = 834;
+  const at = (r: Role) => r.size[0] + ((r.size[1] - r.size[0]) * (width - 390)) / (1280 - 390);
+  await open(page, "/producing/borderlands", width);
+  const column = await page
+    .locator("main h1")
+    .evaluate((el) => (el.parentElement as HTMLElement).clientWidth);
+  expect((await style(page, WORDMARK)).size, "logo").toBeCloseTo(at(ROLES.logo), 0);
+  expect((await style(page, "body")).size, "body").toBeCloseTo(at(ROLES.body), 0);
+  expect((await style(page, "main h1 > span[data-title-face]")).size, "display").toBeCloseTo(
+    Math.min(at(ROLES.display), 0.1372 * column),
+    0,
+  );
+  expect((await style(page, "main h1 > span.type-kicker")).size, "kicker").toBeCloseTo(
+    at(ROLES.kicker),
+    0,
+  );
+  await open(page, "/producing", width);
+  expect((await style(page, "main h2 + div p")).size, "banner").toBeCloseTo(at(ROLES.banner), 0);
+  expect(
+    (await style(page, CARD_TITLE("NBA 2K Global Mass Reveal"))).size,
+    "card title",
+  ).toBeCloseTo(at(ROLES.card), 0);
+  expect((await style(page, 'nav a[href="/about"]')).size, "nav").toBeCloseTo(at(ROLES.nav), 0);
+});
+
 // Her handoff note 1: titles scale down on a phone with no mid-word breaks.
 // Every word of every title is measured on its own: it must sit on one line
 // and inside the viewport.

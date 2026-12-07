@@ -27,7 +27,7 @@
       {#each [0, 1] as half (half)}
         <div class="flex shrink-0">
           {#each Array(copies) as _, i (i)}
-            <span class="px-6 font-heading text-4xl whitespace-nowrap italic md:text-6xl">
+            <span class="px-6 font-heading text-4xl whitespace-nowrap md:text-6xl">
               {slice.primary.text}
             </span>
           {/each}

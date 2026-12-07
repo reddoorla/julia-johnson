@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
 
 // The UX pass (d, 3 of 3): the Producing grid opens on a full-width lead card,
-// her "Name - Role" titles set as the sheet's heading step over a muted label,
-// the case-study title on the sheet's title step from sm (560), and the home
-// reel centred on a phone. Computed sizes and geometry, so scaffold tier.
+// her "Name - Role" titles set as a name over a kicker (her type spec, #78),
+// the case-study title on her display or banner step by its length, and the
+// home reel centred on a phone. Computed sizes and geometry, so scaffold tier.
 
 async function ready(page: Page, path: string) {
   await page.goto(path);

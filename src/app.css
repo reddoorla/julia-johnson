@@ -188,12 +188,17 @@
    title's container (`@container` on the title's column; with none, `cqi`
    reads the screen). On a phone 390 wide the column is 350px and the cap is
    48.02px, so her 48px stands; a narrower column (a 360px phone, or a
-   browser with a 15px scrollbar) takes a smaller size rather than spill. */
+   browser with a 15px scrollbar) takes a smaller size rather than spill.
+   The step itself is one variable, so About's headlines (which cap at their
+   own longest word) read the same size. */
+:root {
+  --display-step: clamp(3rem, 2.5618rem + 1.7978vw, 4rem);
+}
 @utility type-display {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: min(clamp(3rem, 2.5618rem + 1.7978vw, 4rem), 13.72cqi);
+  font-size: min(var(--display-step), 13.72cqi);
   line-height: 0.95;
   letter-spacing: -0.01em;
   overflow-wrap: normal;

@@ -3,7 +3,8 @@
   // role on its own line as a kicker (her spec: 11 to 12px capitals, +0.08em,
   // muted ink). The separator stays in the text, visually hidden, so the
   // accessible name and textContent are her title, character for character;
-  // both steps' capitals are a text-transform for the same reason.
+  // any capitals (the display face, the kicker) are a text-transform for the
+  // same reason.
   //
   // The name takes her title rule (`isDisplayTitle`): under 20 characters it
   // gets `displayClass` (the display face), otherwise `headingClass` (Space
