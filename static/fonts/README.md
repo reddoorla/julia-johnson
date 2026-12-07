@@ -14,12 +14,13 @@ file. Nothing else changes: the `@font-face` family "JJ Display", the
 `--font-display` token, the preload in `src/app.html` and every `type-*`
 utility stay as they are.
 
-One check after a swap: two caps are set from this cut's widths, so a wider
-face could break her longest word at 390. `type-display` caps at `13.72cqi`
-because "BORDERLANDS" is 7.27em wide here, and About's `.headlines`
+One check after a swap: three caps are set from this cut's widths, so a wider
+face could break her longest word at 390. `type-display` and
+`type-display-card` (`src/app.css`) cap at `13.72cqi` because "BORDERLANDS"
+is 7.27em wide here, and About's `.headlines`
 (`src/lib/slices/ProfileIntro/index.svelte`) caps at `14cqi` because
 "EXPERIENTIAL" is 7.0em. Measure both words in the new face and set each cap
-to 100 divided by the word's width in em; the 360 and 390 cases in
+to 100 divided by the word's width in em; the 360, 390 and 320 (24px) cases in
 `tests/interaction/type-system.spec.ts` go red if a cap is too loose.
 
 The cut was made with:
