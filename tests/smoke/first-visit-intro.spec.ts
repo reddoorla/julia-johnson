@@ -40,7 +40,10 @@ test.describe("the first-visit intro", () => {
           .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
           .map((f) => f.display),
       );
-      expect(faces).toEqual(["block"]);
+      // The stylesheet can be attached twice around hydration, so the face
+      // can be listed twice: every copy must block.
+      expect(faces.length).toBeGreaterThan(0);
+      expect(new Set(faces)).toEqual(new Set(["block"]));
     },
   );
 
