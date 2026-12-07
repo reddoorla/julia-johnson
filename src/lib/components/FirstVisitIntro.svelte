@@ -202,7 +202,8 @@
 
 <!-- The cover: the page's own Night ground and the JJ mark, over everything
      (nav included) until the lightbox has faded in over it. Decorative: the
-     mark repeats the nav's wordmark, and the lightbox is what is announced. -->
+     mark repeats the nav's wordmark, and the lightbox is what is announced.
+     The mark is text in the display face (type-mark), as the footer's is. -->
 <div
   class="intro-cover"
   aria-hidden="true"
@@ -210,7 +211,7 @@
   data-theme="night"
   style:--intro-mark-in="{MARK_IN_MS}ms"
 >
-  <img class="intro-mark" src="/brand/monogram-display-on-dark.svg" alt="" />
+  <span class="intro-mark type-mark" data-jj-mark>JJ</span>
 </div>
 
 {#if open}
@@ -354,9 +355,13 @@
     display: none;
   }
 
+  /* As wide as the old monogram image was (clamp(5.5rem, 24vw, 9rem)): "JJ"
+     is 1.075em wide in ink in this cut. Block, so the rise's transform
+     applies. */
   .intro-mark {
-    width: clamp(5.5rem, 24vw, 9rem);
-    height: auto;
+    display: block;
+    font-size: calc(clamp(5.5rem, 24vw, 9rem) / 1.075);
+    color: var(--color-ink);
     animation: intro-mark-in var(--intro-mark-in) cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
   }
 
@@ -392,15 +397,6 @@
   @keyframes intro-fade-in {
     from {
       opacity: 0;
-    }
-  }
-
-  /* A light forced-colours theme repaints the cover's ground white but leaves
-     the <img>'s white ink, so the mark vanished (round 1); the footer's JJ
-     has the same rule. */
-  @media (forced-colors: active) and (prefers-color-scheme: light) {
-    .intro-mark {
-      filter: invert(1);
     }
   }
 

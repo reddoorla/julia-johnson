@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
+import { HYDRATED, HYDRATION_TIMEOUT, faceOf, isPlaceholderRepo } from "./routes";
 
 // The first-visit intro (FirstVisitIntro.svelte; the operator, 2026-12-02): the
 // first visit to the home page opens on the JJ mark, then her reel in a
@@ -21,6 +21,15 @@ async function reachLightbox(page: Page) {
 
 test.describe("the first-visit intro", () => {
   test.skip(isPlaceholderRepo, "needs her home page and its reel");
+
+  // The operator, 2026-12-07: "fix the logo, it's still the old JJ". The
+  // cover's mark is "JJ" in her display face, as the footer's is.
+  test("the cover's mark is JJ in the display face", { tag: "@smoke" }, async ({ page }) => {
+    await page.goto("/");
+    const mark = cover(page).locator("[data-jj-mark]");
+    await expect(mark).toHaveText("JJ");
+    expect(await faceOf(mark)).toEqual({ family: "JJ Display", loaded: true });
+  });
 
   test(
     "opens the reel with Play focused outside the frame, and no native controls",

@@ -131,22 +131,19 @@
       <!-- Compact: one row from md (mark, rights and links, socials), so a
            short laptop gives the height back to the home reel. -->
       <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
-        <!-- The JJ monogram signs the footer; the full wordmark stays in the nav.
-             The standard weight is drawn for 40 to 120px tall (brand sheet). Its ink
-             is white in the file, so a light forced-colors theme, which paints this
-             ground white, gets it inverted (see the style block). -->
-        <a
-          href="/"
-          class="inline-flex min-h-11 min-w-11 shrink-0 items-center"
-          aria-label="Julia Johnson, home"
-        >
-          <img
-            src="/brand/monogram-standard-on-dark.svg"
-            alt=""
-            width="365"
-            height="464"
-            class="jj-mark h-10 w-auto"
-          />
+        <!-- The JJ mark signs the footer; her name stays in the nav. It is
+             text in the display face (type-mark), so a contrast theme
+             recolours it like any text. At 3.5rem its capitals are 39px tall,
+             about the old monogram image's 40, and leading 0.7 makes its box
+             the ink, so the footer's row keeps its height. The link is named
+             by hidden text, not aria-label: "JJ" is hidden from the
+             accessibility tree, since it only repeats her name, and with an
+             aria-label axe would require the label to hold the visible "JJ"
+             (label-content-name-mismatch). -->
+        <a href="/" class="inline-flex min-h-11 min-w-11 shrink-0 items-center">
+          <span class="type-mark text-[3.5rem] leading-[0.7]" aria-hidden="true" data-jj-mark>
+            JJ
+          </span><span class="sr-only">Julia Johnson, home</span>
         </a>
         <div
           class="order-last flex basis-full flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between md:order-none md:flex-1 md:basis-auto md:justify-start md:gap-x-8"
@@ -187,15 +184,3 @@
     {/if}
   </div>
 </footer>
-
-<style>
-  /* Windows contrast themes repaint the footer's ground with the theme's Canvas
-     but leave an <img> as it is, so the white mark drew white on white in a
-     light theme (review round 1, 2026-12-01). Chromium reports the theme's
-     lightness as prefers-color-scheme. */
-  @media (forced-colors: active) and (prefers-color-scheme: light) {
-    .jj-mark {
-      filter: invert(1);
-    }
-  }
-</style>

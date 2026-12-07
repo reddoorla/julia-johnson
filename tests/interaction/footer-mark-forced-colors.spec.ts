@@ -3,14 +3,14 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 // Windows contrast themes repaint a ground with the theme's Canvas but leave an
-// <img> as drawn. The footer's JJ mark is white ink, so in a light theme it
+// <img> as drawn. The footer's JJ mark was white ink, so in a light theme it
 // vanished white-on-white (review round 1 on #7, 2026-12-01); the nav's
-// wordmark is black ink, so in a dark theme it nearly vanished black-on-black
+// wordmark was black ink, so in a dark theme it nearly vanished black-on-black
 // (reddoorla/julia-johnson#9). This measures what a visitor sees: the darkest
 // and lightest pixels inside the mark's box must differ by at least 3:1, the
-// non-text contrast floor. The nav's logo is type since her type spec
-// (2026-12-03), and a contrast theme recolours text itself, so only the
-// footer's mark is an image left to measure.
+// non-text contrast floor. Both marks are type now (2026-12-03 and 12-07), and
+// a contrast theme recolours text itself, but a filter or a forced colour on
+// the mark could still undo that, so the footer's mark is still measured.
 const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]> }[] = [
   {
     name: "the footer's JJ mark",
@@ -18,7 +18,7 @@ const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]>
       page
         .getByRole("contentinfo")
         .getByRole("link", { name: "Julia Johnson, home" })
-        .locator("img"),
+        .locator("[data-jj-mark]"),
   },
 ];
 for (const { name, locate } of MARKS)
@@ -30,11 +30,8 @@ for (const { name, locate } of MARKS)
         await page.goto("/privacy");
         const mark = locate(page);
         await mark.scrollIntoViewIfNeeded();
-        await expect
-          .poll(() =>
-            mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
-          )
-          .toBe(true);
+        await expect(mark).toBeVisible();
+        await page.evaluate(() => document.fonts.ready);
         const shot = (await mark.screenshot()).toString("base64");
         const ratio = await page.evaluate(async (b64) => {
           const img = new Image();
