@@ -44,7 +44,8 @@
       class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:w-[min(100%,72svh*var(--r),100%*9/21*var(--r))]"
     />
   {/if}
-  <div class="mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+  <!-- @container: the display title sizes to this column (app.css). -->
+  <div class="@container mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
     <!-- A way back: the story had Previous and Next but nothing to the list. -->
     <a
       href="/producing"

@@ -188,7 +188,21 @@ for (const width of [390, 1280] as const) {
 
     test("a case study: a short title is a display page title", async ({ page }) => {
       await open(page, "/producing/borderlands", width);
-      expectRole(await style(page, "main h1 > span[data-title-face]"), ROLES.display, width, "h1");
+      // The display step, or 13.72% of the title's column where that is
+      // smaller: at 390 with a 15px scrollbar the column is 335px, not 350.
+      const title = "main h1 > span[data-title-face]";
+      const column = await page
+        .locator("main h1")
+        .evaluate(
+          (el) =>
+            (el.parentElement as HTMLElement).getBoundingClientRect().width -
+            parseFloat(getComputedStyle(el.parentElement as HTMLElement).paddingLeft) -
+            parseFloat(getComputedStyle(el.parentElement as HTMLElement).paddingRight),
+        );
+      const step = ROLES.display.size[width === 390 ? 0 : 1];
+      const h1 = await style(page, title);
+      expectRole({ ...h1, size: step }, ROLES.display, width, "h1");
+      expect(h1.size).toBeCloseTo(Math.min(step, 0.1372 * column), 0);
       expectRole(await style(page, "main h1 > span.type-kicker"), ROLES.kicker, width, "h1 role");
     });
 
@@ -229,7 +243,7 @@ for (const width of [360, 390]) {
       const bad = await page.evaluate(() => {
         const out: string[] = [];
         const titles = document.querySelectorAll(
-          "nav [data-wordmark], main h1, .headlines p, [data-title-face]",
+          "nav [data-wordmark], main h1:not(.sr-only), .headlines p, [data-title-face]",
         );
         for (const el of titles) {
           const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
@@ -242,9 +256,14 @@ for (const width of [360, 390]) {
               const rects = [...r.getClientRects()].filter((q) => q.width > 0);
               const lines = new Set(rects.map((q) => Math.round(q.top)));
               const right = Math.max(...rects.map((q) => q.right));
+              // The title's column: its own box if it is a block, else its
+              // parent's content box (a span is inline-block site-wide).
+              const box = getComputedStyle(el).display === "block" ? el : el.parentElement!;
+              const column =
+                box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
               if (lines.size > 1) out.push(`"${m[0]}" breaks over ${lines.size} lines`);
-              if (right > document.documentElement.clientWidth + 0.5)
-                out.push(`"${m[0]}" runs to ${right.toFixed(1)}px`);
+              if (right > Math.min(column, document.documentElement.clientWidth) + 0.5)
+                out.push(`"${m[0]}" runs to ${right.toFixed(1)}px, past ${column.toFixed(1)}px`);
             }
           }
         }

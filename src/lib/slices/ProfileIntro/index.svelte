@@ -112,7 +112,7 @@
      49px and the 48px step stands; on a 320px phone (280px) it holds the
      titles to 39px rather than break "EXPERIENTIAL" mid-word. */
   .headlines {
-    font-size: min(clamp(3rem, 2.5618rem + 1.7978vw, 4rem), 12.31vw, 14cqi);
+    font-size: min(clamp(3rem, 2.5618rem + 1.7978vw, 4rem), 14cqi);
   }
   /* A little air between titles, so a title that wraps (a large browser
      default on a narrow phone) does not sit at the same pitch as the break
