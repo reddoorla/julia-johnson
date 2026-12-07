@@ -360,6 +360,8 @@
      applies. */
   .intro-mark {
     display: block;
+    /* "JJ Mark" is the display face's file with font-display: block (app.css). */
+    font-family: "JJ Mark", var(--font-display);
     font-size: calc(clamp(5.5rem, 24vw, 9rem) / 1.075);
     color: var(--color-ink);
     animation: intro-mark-in var(--intro-mark-in) cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;

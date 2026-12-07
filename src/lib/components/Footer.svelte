@@ -20,7 +20,7 @@
     owner?: string;
   }
 
-  // Julia's footer: black ground, the JJ monogram, socials, the rights line and
+  // Julia's footer: black ground, the JJ mark, socials, the rights line and
   // the Reddoor credit, in one compact row from md. `columns` (a per-route override) still wins when a
   // route supplies it.
   let { columns, socials = [], text, owner }: Props = $props();
@@ -136,14 +136,13 @@
              recolours it like any text. At 3.5rem its capitals are 39px tall,
              about the old monogram image's 40, and leading 0.7 makes its box
              the ink, so the footer's row keeps its height. The link is named
-             by hidden text, not aria-label: "JJ" is hidden from the
-             accessibility tree, since it only repeats her name, and with an
-             aria-label axe would require the label to hold the visible "JJ"
-             (label-content-name-mismatch). -->
+             by hidden text that starts with the visible "JJ", so a speech
+             user who says "click JJ" reaches it (WCAG 2.5.3, label in name),
+             and the rest says where it goes. -->
         <a href="/" class="inline-flex min-h-11 min-w-11 shrink-0 items-center">
           <span class="type-mark text-[3.5rem] leading-[0.7]" aria-hidden="true" data-jj-mark>
             JJ
-          </span><span class="sr-only">Julia Johnson, home</span>
+          </span><span class="sr-only">JJ, Julia Johnson, home</span>
         </a>
         <div
           class="order-last flex basis-full flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between md:order-none md:flex-1 md:basis-auto md:justify-start md:gap-x-8"

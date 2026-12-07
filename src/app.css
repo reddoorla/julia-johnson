@@ -25,6 +25,18 @@
   font-display: swap;
   src: url("/fonts/jj-display.woff2") format("woff2");
 }
+/* The same file again, for the first-visit cover's JJ only. Its whole job is
+   the mark, so it waits for the face (`block`) rather than showing "JJ" in a
+   fallback font for the cover's run, which a slow connection did with `swap`
+   (#82 review, round 1). One URL, so the file downloads once; a swap of the
+   file above swaps this too. */
+@font-face {
+  font-family: "JJ Mark";
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
+  src: url("/fonts/jj-display.woff2") format("woff2");
+}
 @font-face {
   font-family: "Space Grotesk";
   font-style: normal;

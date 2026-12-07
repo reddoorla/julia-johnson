@@ -33,7 +33,11 @@ test(
   { tag: "@smoke" },
   async ({ page }) => {
     await page.goto("/privacy");
-    const home = page.getByRole("contentinfo").getByRole("link", { name: "Julia Johnson, home" });
+    // The name starts with the visible "JJ" (WCAG 2.5.3, label in name), so a
+    // speech user's "click JJ" reaches it.
+    const home = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: /^JJ, Julia Johnson, home$/ });
     await expect(home).toHaveAttribute("href", "/");
     const mark = home.locator("[data-jj-mark]");
     await expect(mark).toBeVisible();

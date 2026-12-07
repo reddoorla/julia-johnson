@@ -8,9 +8,10 @@ import type { Page } from "@playwright/test";
 // wordmark was black ink, so in a dark theme it nearly vanished black-on-black
 // (reddoorla/julia-johnson#9). This measures what a visitor sees: the darkest
 // and lightest pixels inside the mark's box must differ by at least 3:1, the
-// non-text contrast floor. Both marks are type now (2026-12-03 and 12-07), and
-// a contrast theme recolours text itself, but a filter or a forced colour on
-// the mark could still undo that, so the footer's mark is still measured.
+// non-text contrast floor. Both marks are type now (2026-12-03 and 12-07),
+// and a contrast theme recolours text itself. Whether this spec can still
+// catch anything is unproven: a filter on the mark did not turn it red in
+// emulation (M6 on #82, reddoorla/julia-johnson#83).
 const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]> }[] = [
   {
     name: "the footer's JJ mark",

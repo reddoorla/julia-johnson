@@ -23,13 +23,26 @@ test.describe("the first-visit intro", () => {
   test.skip(isPlaceholderRepo, "needs her home page and its reel");
 
   // The operator, 2026-12-07: "fix the logo, it's still the old JJ". The
-  // cover's mark is "JJ" in her display face, as the footer's is.
-  test("the cover's mark is JJ in the display face", { tag: "@smoke" }, async ({ page }) => {
-    await page.goto("/");
-    const mark = cover(page).locator("[data-jj-mark]");
-    await expect(mark).toHaveText("JJ");
-    expect(await faceOf(mark)).toEqual({ family: "JJ Display", loaded: true });
-  });
+  // cover's mark is "JJ" in her display face, as the footer's is, through
+  // "JJ Mark": the same file with font-display: block, so a slow connection
+  // shows the cover's ground until the face arrives, never "JJ" in a
+  // fallback font (#82 review, round 1).
+  test(
+    "the cover's mark is JJ in the display face, held for it",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/");
+      const mark = cover(page).locator("[data-jj-mark]");
+      await expect(mark).toHaveText("JJ");
+      expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
+      const faces = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
+          .map((f) => f.display),
+      );
+      expect(faces).toEqual(["block"]);
+    },
+  );
 
   test(
     "opens the reel with Play focused outside the frame, and no native controls",

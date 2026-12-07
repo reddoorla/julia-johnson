@@ -39,16 +39,20 @@ f.flavor = "woff2"; f.save("jj-display.woff2")
 
 The JJ mark is "JJ" in this face, in capitals, at the logo's −0.01em
 tracking. In the footer and on the first-visit cover it is live text
-(`type-mark` in `src/app.css`). The favicons must be images, so they are the
+(`type-mark` in `src/app.css`). The cover reads this file through a second
+family, "JJ Mark", with `font-display: block`, so a slow connection shows the
+cover's ground until the face arrives rather than "JJ" in a fallback font; it
+names the same `src`, so replacing this file swaps it too. The favicons must be images, so they are the
 outline of the same two J's, made by the script below with fontTools 4.61.1,
-brotli 1.2.0 and Pillow 13.0. `favicon.svg` has no tile and switches its ink
+brotli 1.2.0 and Pillow 13.0.0.post1. `favicon.svg` has no tile and switches its ink
 with the colour scheme; the PNGs and `favicon.ico` (16, 32 and 48) are a white
 JJ on the black tile (#1f1e1a), drawn by FreeType at 8× and scaled down, at
-88% of the tile at 16px, 82% at 32 to 64px and 62% from 180px. From the repo
+88% of the tile at 16px, 82% at 32 to 64px and 62% from 180px. Save the
+block at the end of this section as `jj-icons.py` and run it from the repo
 root:
 
 ```sh
-pip install fonttools==4.61.1 brotli==1.2.0 pillow==13.0.0
+pip install fonttools==4.61.1 brotli==1.2.0 pillow==13.0.0.post1
 python3 jj-icons.py static/fonts/jj-display.woff2 static
 ```
 
@@ -56,14 +60,17 @@ It prints the pair's ink size in font units. Two numbers in the CSS come from
 it, so a new face must be measured: the cover's mark is sized to the old
 monogram's width by dividing by the pair's ink width in em (1.075 in this cut,
 `.intro-mark` in `src/lib/components/FirstVisitIntro.svelte`), and the
-footer's leading of 0.7 is the ink's height in em (700 units here), which keeps
-its row at its old height (`src/lib/components/Footer.svelte`).
+footer's leading of 0.7 makes its box the ink, which keeps its row at its old
+height (`src/lib/components/Footer.svelte`). The box's top meets the J's top
+when the leading is 2 × the J's top − the ascent + the descent's depth, in
+font units: 2 × 688 − 878 + 210 = 708 here, so 0.7 is within 8 units. Measure
+the J's top and the face's ascent and descent again after a swap.
 
 `jj-icons.py`:
 
 ```py
 # Outlines "JJ" from the display face and makes the favicon set.
-# Usage (from the repo root): python3 jj_icons.py static/fonts/jj-display.woff2 static
+# Usage (from the repo root): python3 jj-icons.py static/fonts/jj-display.woff2 static
 import io, sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
