@@ -8,7 +8,9 @@ import type { Page } from "@playwright/test";
 // wordmark is black ink, so in a dark theme it nearly vanished black-on-black
 // (reddoorla/julia-johnson#9). This measures what a visitor sees: the darkest
 // and lightest pixels inside the mark's box must differ by at least 3:1, the
-// non-text contrast floor.
+// non-text contrast floor. The nav's logo is type since her type spec
+// (2026-12-03), and a contrast theme recolours text itself, so only the
+// footer's mark is an image left to measure.
 const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]> }[] = [
   {
     name: "the footer's JJ mark",
@@ -17,10 +19,6 @@ const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]>
         .getByRole("contentinfo")
         .getByRole("link", { name: "Julia Johnson, home" })
         .locator("img"),
-  },
-  {
-    name: "the nav's wordmark",
-    locate: (page) => page.getByRole("navigation").getByRole("img", { name: "Home" }),
   },
 ];
 for (const { name, locate } of MARKS)

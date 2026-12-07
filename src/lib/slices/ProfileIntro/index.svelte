@@ -49,10 +49,9 @@
 
   <div class="@container flex flex-col gap-8 md:gap-12">
     {#if headlines.length}
-      <!-- The brand sheet's display step (64px, 44px under 560px), sized to
-           the column it sits in so each title holds one line: see
-           `.headlines` below. -->
-      <div class="headlines font-heading text-balance">
+      <!-- Her hero headers, in the display face: 48px at 390, 64px at 1280,
+           never so large that a word outgrows its column. See `.headlines`. -->
+      <div class="headlines type-display text-balance">
         {#each headlines as line, i (i)}
           <p>{line}</p>
         {/each}
@@ -66,9 +65,8 @@
           {@const panelId = `${uid}-panel-${i}`}
           {@const triggerId = `${uid}-trigger-${i}`}
           <div class="border-t border-ink/30">
-            <!-- The sheet's label step, in the text family: the global h2 rule
-                 would set these tracked capitals in the serif, far under the
-                 serif's 24px floor. -->
+            <!-- Her kicker role, in the text family: the global h2 rule would
+                 set these in Space Grotesk. -->
             <h2 class="font-body">
               <button
                 type="button"
@@ -78,7 +76,7 @@
                 aria-controls={panelId}
                 onclick={() => toggle(i)}
               >
-                <span class="text-label uppercase">{section.label}</span>
+                <span class="type-kicker">{section.label}</span>
                 <ChevronDown
                   class="shrink-0 stroke-coat transition-transform duration-300 {isOpen
                     ? 'rotate-180'
@@ -107,39 +105,20 @@
 </ContentBand>
 
 <style>
-  /* Her three titles on the display step, never wider than their column.
-     "Experiential Producer.", the longest, is 7.2 to 7.3 times its font
-     size wide in Instrument Serif, so 13.4% of the column (13.4cqi) leaves
-     1 to 2% to spare (3.4px of 303 at 358, the tightest measured). Fixed
-     steps broke a title in two twice in review: 64px in the 321px to 441px
-     column of the two-column layout (768 to 1100, before the UX pass
-     moved the two columns to lg), and 44px in the 305px
-     column of a 360px phone. The sheet's steps stay the caps, 44px under
-     560px and 64px above at the 16px default; they are in rem, so they
-     grow with a reader's default like the rest of the type. The floor,
-     1.75rem, stays over the serif's 24px. At the 16px default it is 28px
-     and binds only under a 210px column, so each title is one line. At a
-     larger default it binds sooner (42px at Chrome's 24px "Very large",
-     under a 313px column), and under about a 302px column, 320 to about
-     377 wide, a title wraps onto two lines that each fit: the reader's
-     size wins over the one-line design, on purpose. Dropping the floor
-     would set the titles smaller for that reader than at 16px. */
+  /* Her three titles in the display face, at its fluid step (48px at 390,
+     64px at 1280), wrapping between words. In capitals the longest word,
+     "EXPERIENTIAL", is 7.0 times its font size wide, so 14% of the column
+     (14cqi) is the most a word can take: at 390 (a 350px column) that is
+     49px and the 48px step stands; on a 320px phone (280px) it holds the
+     titles to 39px rather than break "EXPERIENTIAL" mid-word. */
   .headlines {
-    font-size: clamp(1.75rem, 13.4cqi, var(--text-display-sm));
-    line-height: var(--text-display--line-height);
-    letter-spacing: var(--text-display--letter-spacing);
+    font-size: min(clamp(3rem, 2.5618rem + 1.7978vw, 4rem), 12.31vw, 14cqi);
   }
   /* A little air between titles, so a title that wraps (a large browser
      default on a narrow phone) does not sit at the same pitch as the break
      between two titles (reddoorla/julia-johnson#22). */
   .headlines p + p {
     margin-top: 0.15em;
-  }
-  /* `sm:`, 35rem: the sheet's step from 44 to 64px. */
-  @media (min-width: 35rem) {
-    .headlines {
-      font-size: clamp(1.75rem, 13.4cqi, var(--text-display));
-    }
   }
 
   /* Her lists are lines, not bullets: one rhythm for a panel's lines, whether
@@ -153,9 +132,9 @@
   }
   .profile-panel :global(p),
   .profile-panel :global(li) {
-    /* Tighter than --text-body's 1.6 on purpose: the 8px between items is
-       what separates them, so the leading inside one stays close. */
-    line-height: 1.4;
+    /* Her body leading, 1.6 (her type spec replaced the 1.4 this was):
+       the 8px between items still sets one item off from the next. */
+    line-height: var(--text-body--line-height);
     padding-block: 0.25rem;
     text-wrap: pretty;
   }

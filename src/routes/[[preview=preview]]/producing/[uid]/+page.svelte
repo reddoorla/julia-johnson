@@ -53,11 +53,10 @@
     >
       <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
     </a>
-    <h1 class="mt-6">
-      <CaseTitle
-        title={data.title}
-        nameClass="max-w-[22ch] font-heading text-title-sm sm:text-title"
-      />
+    <!-- Named with her title as written: Chrome puts the display face's
+         capitals (a text-transform) into a name from content. -->
+    <h1 class="mt-6" aria-label={data.title}>
+      <CaseTitle title={data.title} displayClass="type-display" headingClass="type-banner" />
     </h1>
   </div>
 </header>
@@ -76,6 +75,7 @@
           <a
             href={data.prev.href}
             rel="prev"
+            aria-label="Previous: {data.prev.title}"
             class="group flex flex-col gap-2"
             data-testid="case-prev"
           >
@@ -85,7 +85,8 @@
             <span>
               <CaseTitle
                 title={data.prev.title}
-                nameClass="font-heading text-subheading group-hover:underline"
+                nameClass="group-hover:underline"
+                displayClass="type-display-card"
               />
             </span>
           </a>
@@ -96,6 +97,7 @@
           <a
             href={data.next.href}
             rel="next"
+            aria-label="Next: {data.next.title}"
             class="group flex flex-col gap-2 sm:items-end"
             data-testid="case-next"
           >
@@ -105,7 +107,8 @@
             <span>
               <CaseTitle
                 title={data.next.title}
-                nameClass="font-heading text-subheading group-hover:underline"
+                nameClass="group-hover:underline"
+                displayClass="type-display-card"
               />
             </span>
           </a>

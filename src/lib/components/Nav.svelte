@@ -7,7 +7,7 @@
   import { trapFocus } from "$lib/actions/trapFocus";
   import { fade } from "$lib/transitions";
   import ThemeToggle from "./ThemeToggle.svelte";
-  import type { NavItem } from "$lib/site-config";
+  import type { NavItem, NavLogo } from "$lib/site-config";
 
   interface NavLink {
     text: string;
@@ -24,9 +24,9 @@
      * Omit for a logo-only bar (the bare-template default; comes from
      * site-config). */
     items?: NavItem[];
-    /** The site logo (resolved from site-config); falls back to the "Logo"
-     * wordmark. */
-    logo?: { url: string; maxWidth?: string };
+    /** The site logo (resolved from site-config): her name set in the
+     * display face (`text`), or an image (`url`); falls back to "Logo". */
+    logo?: NavLogo;
   }
 
   let { navLinks = [], items = [], logo }: Props = $props();
@@ -196,8 +196,24 @@
     data-swap-keep="nav"
     class="fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-line bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
-    <a href="/" class="flex items-center text-lg font-bold">
-      {#if logo}
+    <!-- The bar keeps the height her logotype image gave it (1501×462 at 150px
+         wide, 220px from lg: 46.17px and 67.71px tall), so <main>'s top
+         padding, the scroll padding and every page under it stay where they
+         were when the logo became type. -->
+    <a
+      href="/"
+      aria-label={logo && "text" in logo ? `${logo.text}, home` : undefined}
+      class="flex items-center text-lg font-bold {logo && 'text' in logo
+        ? 'min-h-[46.17px] lg:min-h-[67.71px]'
+        : ''}"
+    >
+      {#if logo && "text" in logo}
+        <!-- Her name in the display face, in capitals by transform. The link
+             is named "Julia Johnson, home" in her case: Chrome would put the
+             transform's capitals into a name from content. The name still
+             holds her visible words (WCAG 2.5.3). -->
+        <span class="type-logo" data-wordmark>{logo.text}</span>
+      {:else if logo}
         <img
           src={logo.url}
           alt="Home"
@@ -252,7 +268,7 @@
               </ul>
             </li>
           {:else if item.href}
-            <li><a href={item.href}>{item.label}</a></li>
+            <li><a href={item.href} class="type-nav">{item.label}</a></li>
           {:else}
             <li><span>{item.label}</span></li>
           {/if}
@@ -390,7 +406,9 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 font-heading text-4xl transition-opacity{pendingClass(item.href)}"
+            class="px-4 py-2 font-body text-4xl font-medium transition-opacity{pendingClass(
+              item.href,
+            )}"
             onclick={closeForLink}
           >
             {item.label}

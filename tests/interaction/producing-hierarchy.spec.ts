@@ -40,12 +40,17 @@ test("/producing at 1280: the first card leads at full width, the rest in pairs"
   expect(m.count).toBeGreaterThan(2);
   expect(m.widths[0]).toBeCloseTo(m.ul, 0);
   for (const w of m.widths.slice(1)) expect(w).toBeLessThan(m.ul * 0.6);
-  expect(px(m.leadName)).toBe(44);
-  expect(px(m.cardName)).toBe(34);
-  expect(px(m.cardRole!)).toBe(13);
+  // Her type spec (2026-12-03): both titles here are long, so Space Grotesk,
+  // the lead at the banner step and the card at the card step; the role is
+  // a kicker.
+  expect(px(m.leadName)).toBeCloseTo(34, 0);
+  expect(px(m.cardName)).toBeCloseTo(26, 0);
+  expect(px(m.cardRole!)).toBeCloseTo(12, 0);
 });
 
-test("/producing at 390: one column, card names at 28px", async ({ page }) => {
+test("/producing at 390: one column, the lead's name at 28px and a card's at 22px", async ({
+  page,
+}) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page, "/producing");
@@ -54,14 +59,16 @@ test("/producing at 390: one column, card names at 28px", async ({ page }) => {
       (s) => getComputedStyle(s).fontSize,
     ),
   );
-  expect(px(sizes[0])).toBe(34);
-  expect(px(sizes[1])).toBe(28);
+  expect(px(sizes[0])).toBeCloseTo(28, 0);
+  expect(px(sizes[1])).toBeCloseTo(22, 0);
 });
 
+// Her first case study's name is long, so it is the banner step: 28px at
+// 390, 34px at 1280, and fluid between.
 for (const [width, size] of [
-  [390, 34],
-  [600, 44],
-  [1280, 44],
+  [390, 28],
+  [600, 29.4],
+  [1280, 34],
 ] as const) {
   test(`a case study at ${width}: its name is ${size}px and the way back is there`, async ({
     page,
@@ -72,7 +79,7 @@ for (const [width, size] of [
     const href = await page.locator("main li a[href^='/producing/']").first().getAttribute("href");
     await ready(page, href!);
     const name = page.locator("main h1 > span").first();
-    expect(px(await name.evaluate((el) => getComputedStyle(el).fontSize))).toBe(size);
+    expect(px(await name.evaluate((el) => getComputedStyle(el).fontSize))).toBeCloseTo(size, 0);
     await expect(page.getByTestId("case-back")).toBeVisible();
   });
 }

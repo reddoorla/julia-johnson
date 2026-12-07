@@ -38,7 +38,7 @@
   drawn for. The page is not a <main>: the layout's <main> wraps it.
 -->
 <div class="mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
-  <h1 class="font-heading text-title-sm sm:text-title">Contact</h1>
+  <h1 class="type-display" aria-label="Contact">Contact</h1>
   {#if data.contactEmail}
     <p class="mt-4 text-body text-ink-muted">
       Or email <a

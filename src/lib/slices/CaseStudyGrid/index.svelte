@@ -39,10 +39,13 @@
     <div class="bg-surface text-ink">
       <div class="mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
         {#if slice.primary.eyebrow}
-          <h2 class="font-heading text-title-sm sm:text-title">{slice.primary.eyebrow}</h2>
+          <!-- Her spec: the eyebrow ("Selected Case Studies & Franchises") is a
+               kicker, and the positioning statement under it is the H2-sized
+               banner in Space Grotesk. The eyebrow stays the heading. -->
+          <h2 class="type-kicker" aria-label={slice.primary.eyebrow}>{slice.primary.eyebrow}</h2>
         {/if}
         {#if isFilled.richText(slice.primary.intro)}
-          <div class="mt-4 max-w-[34em] text-lead-sm sm:text-lead">
+          <div class="mt-4 max-w-[30em] type-banner">
             <RichTextBody field={slice.primary.intro} />
           </div>
         {/if}
@@ -54,14 +57,21 @@
     <ContentBand contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-12">
       <!-- The first card leads, full width from sm: seven cards read 1 + 3
            rows of 2 rather than 2-2-2-1, as a portfolio opens on its best
-           piece. Each title is her "Name - Role", set as the heading step and
-           a muted label (CaseTitle), the lead's name a step up. -->
+           piece. Each title is her "Name - Role", set as the name and a muted
+           kicker (CaseTitle): a short name in the display face, a long one in
+           Space Grotesk, the lead's a step up. -->
       <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:gap-y-14">
         {#each cards as card, i (card.href)}
           {@const lead = i === 0}
           <li class={lead ? "sm:col-span-2" : undefined}>
-            <a href={card.href} class="group block">
-              <div class="aspect-video overflow-hidden bg-black {lead ? 'sm:aspect-[21/9]' : ''}">
+            <!-- Named with her title as written: Chrome puts the capitals of a
+                 text-transform into a name from content (julia-johnson#36). -->
+            <a href={card.href} class="group block" aria-label={card.title}>
+              <div
+                class="relative aspect-video overflow-hidden bg-black {lead
+                  ? 'sm:aspect-[21/9]'
+                  : ''}"
+              >
                 {#if card.thumbnail && isFilled.image(card.thumbnail)}
                   <PrismicImage
                     field={card.thumbnail}
@@ -73,13 +83,15 @@
                     class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                   />
                 {/if}
+                <!-- Her card legibility note: the frame darkens from the bottom. -->
+                <div class="card-shade pointer-events-none absolute inset-0" data-card-shade></div>
               </div>
               <h3 class="mt-4">
                 <CaseTitle
                   title={card.title}
-                  nameClass="font-heading group-hover:underline {lead
-                    ? 'text-title-sm sm:text-title'
-                    : 'text-heading-sm sm:text-heading'}"
+                  nameClass="group-hover:underline"
+                  displayClass={lead ? "type-display" : "type-display-card"}
+                  headingClass={lead ? "type-banner" : "type-card"}
                 />
               </h3>
             </a>

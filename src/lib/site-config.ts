@@ -10,6 +10,10 @@ export type FooterSocial = { network: string; href?: string };
 // A footer column row: a text line (optionally linked — tel:/mailto:/http(s))
 // or an image (a footer logo). Shared so the type flows from site-config
 // through the layout into Footer as one source of truth.
+// The nav's logo: set in type (`text`, the display face, her 2026-12-03 spec)
+// or an image file (`url`). Her original logotype image stays in
+// static/brand, unused since the type spec.
+export type NavLogo = { text: string } | { url: string; maxWidth?: string };
 export type FooterText = { text: string; href?: string };
 export type FooterImage = {
   image: { url: string; maxWidth?: string; alt?: string };
@@ -27,7 +31,7 @@ export type PrivacyConfig = {
 export type SiteConfig = {
   privacy?: PrivacyConfig;
   nav: {
-    logo?: { url: string; maxWidth?: string };
+    logo?: NavLogo;
     items: NavItem[];
   };
   footer: {
