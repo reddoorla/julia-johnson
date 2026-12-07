@@ -67,7 +67,7 @@
           <li class="@container {lead ? 'sm:col-span-2' : ''}">
             <!-- Named with her title as written: Chrome puts the capitals of a
                  text-transform into a name from content (julia-johnson#36). -->
-            <a href={card.href} class="group block" aria-label={card.title}>
+            <a href={card.href} class="group block" aria-label={card.title || undefined}>
               <div
                 class="relative aspect-video overflow-hidden bg-black {lead
                   ? 'sm:aspect-[21/9]'
@@ -88,7 +88,7 @@
                 <div class="card-shade pointer-events-none absolute inset-0" data-card-shade></div>
               </div>
               <!-- The heading too: heading navigation reads its own name. -->
-              <h3 class="mt-4" aria-label={card.title}>
+              <h3 class="mt-4" aria-label={card.title || undefined}>
                 <CaseTitle
                   title={card.title}
                   nameClass="group-hover:underline"

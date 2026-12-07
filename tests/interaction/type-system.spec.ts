@@ -318,7 +318,9 @@ for (const { path, width, font } of TITLE_CASES) {
       const titles = document.querySelectorAll(
         "nav [data-wordmark], main h1:not(.sr-only), .headlines p, [data-title-face]",
       );
-      if (titles.length === 0) out.push("no title found on the page");
+      // The wordmark is on every page, so count the page's own titles.
+      if (titles.length === document.querySelectorAll("nav [data-wordmark]").length)
+        out.push("no title found in the page");
       for (const el of titles) {
         const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -412,8 +414,17 @@ test("names in Chrome keep her case: the logo, a case-study title, Previous and 
   const cards = grid.nodes
     .filter((n) => n.role?.value === "link" || n.role?.value === "heading")
     .map((n) => n.name?.value ?? "");
-  expect(cards.filter((n) => n.startsWith("NBA 2K Mart - "))).toHaveLength(2);
-  for (const n of cards) {
-    expect(n, "a card name in transformed capitals").not.toMatch(/^[^a-z]*[A-Z]{4}[^a-z]*$/);
+  // Her titles as written: textContent keeps the visually hidden dash and
+  // ignores the transform (CaseTitle.test.ts). Each is the name of its link
+  // and of its heading, so a long title's role cannot read in capitals either.
+  const titles = await page
+    .locator("main li h3")
+    .evaluateAll((hs) => hs.map((h) => (h.textContent ?? "").replace(/\s+/g, " ").trim()));
+  expect(titles.length).toBeGreaterThan(0);
+  for (const t of titles) {
+    expect(
+      cards.filter((n) => n === t),
+      t,
+    ).toHaveLength(2);
   }
 });
