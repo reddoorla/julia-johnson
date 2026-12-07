@@ -10,8 +10,9 @@ import {
 // face, weight, size, leading, tracking and case at 390 and 1280, every size
 // on its line at 834, her title rule on real titles, no title broken mid-word
 // or off the screen at 360 and 390 (and at 320 with a 24px reader default),
-// the card gradient, and Chrome's accessible names. Computed sizes are design values, so this is scaffold tier: a
-// human's change to the spec wins over these numbers.
+// the card gradient, and Chrome's accessible names. Computed sizes are design
+// values, so this is scaffold tier: a human's change to the spec wins over
+// these numbers.
 
 async function open(page: Page, path: string, width: number) {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
@@ -307,6 +308,9 @@ for (const { path, width, font } of TITLE_CASES) {
       await cdp.send("Page.setFontSizes", { fontSizes: { standard: font } });
     }
     await open(page, path, width);
+    // This page's Next must be the long display title the case exists for.
+    if (path === "/producing/nba-2k-mart")
+      await expect(page.getByTestId("case-next")).toContainText("Borderlands 4");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -417,6 +421,8 @@ test("names in Chrome keep her case: the logo, a case-study title, Previous and 
   // Her titles as written: textContent keeps the visually hidden dash and
   // ignores the transform (CaseTitle.test.ts). Each is the name of its link
   // and of its heading, so a long title's role cannot read in capitals either.
+  // (The link would also take its name from the labelled heading inside it,
+  // so this guards the heading's label; the link's is belt and braces.)
   const titles = await page
     .locator("main li h3")
     .evaluateAll((hs) => hs.map((h) => (h.textContent ?? "").replace(/\s+/g, " ").trim()));
