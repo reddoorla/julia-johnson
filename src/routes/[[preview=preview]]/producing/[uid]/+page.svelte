@@ -52,7 +52,7 @@
       class="inline-flex items-center gap-2 text-ui text-ink-muted hover:text-ink"
       data-testid="case-back"
     >
-      <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Producing
+      <ArrowLeft size={14} aria-hidden="true" /> Producing
     </a>
     <!-- Named with her title as written: Chrome puts the display face's
          capitals (a text-transform) into a name from content. -->
@@ -82,7 +82,7 @@
             data-testid="case-prev"
           >
             <span class="flex items-center gap-2 text-ui text-ink-muted">
-              <ArrowLeft size={14} class="stroke-coat" aria-hidden="true" /> Previous
+              <ArrowLeft size={14} aria-hidden="true" /> Previous
             </span>
             <span>
               <CaseTitle
@@ -104,7 +104,7 @@
             data-testid="case-next"
           >
             <span class="flex items-center gap-2 text-ui text-ink-muted">
-              Next <ArrowRight size={14} class="stroke-coat" aria-hidden="true" />
+              Next <ArrowRight size={14} aria-hidden="true" />
             </span>
             <span>
               <CaseTitle
