@@ -13,7 +13,10 @@ for (const size of [
   { width: 1280, height: 800 },
   { width: 320, height: 568 },
 ]) {
-  for (const path of ["/producing/amazon-mgm-studios", "/nairobi"]) {
+  // Amazon's photos are all landscape; nba-2k-mart opens on a portrait. On a
+  // desktop screen a portrait's height is what the viewer's cap bounds (a
+  // missing cap fails nba-2k-mart at 1440 and 1280, and no amazon case).
+  for (const path of ["/producing/amazon-mgm-studios", "/producing/nba-2k-mart"]) {
     test(`${path} at ${size.width}×${size.height}: the viewer's arrows are in view unscrolled`, async ({
       page,
     }) => {
@@ -34,6 +37,11 @@ for (const size of [
       await expect
         .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
         .toBe(true);
+      // nba-2k-mart is here for its portrait: if the gallery is reordered, say so.
+      if (path === "/producing/nba-2k-mart")
+        expect(
+          await img.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth),
+        ).toBe(true);
       const fit = await viewer.evaluate((dialog) => {
         const next = dialog.querySelector('[aria-label="Next photo"]')!.getBoundingClientRect();
         // The nearest overflow-y:auto ancestor of the arrows: the <dialog> itself.
@@ -59,10 +67,13 @@ for (const size of [
 // the bar, the photo and a caption left the photo 35×52px (review round 1 of
 // #10); on a short screen the photo takes the full height and the viewer
 // scrolls to the rest.
-test("/nairobi at 320×200 (400% zoom): the photo keeps the screen's height", async ({ page }) => {
+test("/producing/nba-2k-mart at 320×200 (400% zoom): the photo keeps the screen's height", async ({
+  page,
+}) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 320, height: 200 });
-  await page.goto("/nairobi");
+  // Its first photo is a portrait, so the screen's height is what bounds it.
+  await page.goto("/producing/nba-2k-mart");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
   const viewer = page.getByRole("dialog", { name: "Photo viewer" });
@@ -74,6 +85,9 @@ test("/nairobi at 320×200 (400% zoom): the photo keeps the screen's height", as
   await expect
     .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
     .toBe(true);
+  expect(await img.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth)).toBe(
+    true,
+  );
   const h = await img.evaluate((el) => el.getBoundingClientRect().height);
   expect(h).toBeGreaterThanOrEqual(200 * 0.9);
 });
@@ -90,11 +104,11 @@ for (const viewport of [
   const { width: w, height: h } = viewport;
   test.describe(`on a short screen, ${w}×${h}`, () => {
     test.use({ viewport, hasTouch: true, isMobile: true });
-    test("/nairobi: the viewer opens at its top, every control and the whole photo in view", async ({
+    test("/producing/amazon-mgm-studios: the viewer opens at its top, every control and the whole photo in view", async ({
       page,
     }) => {
       test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-      await page.goto("/nairobi");
+      await page.goto("/producing/amazon-mgm-studios");
       await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
       const opener = page.getByRole("button", { name: /^Open larger:/ }).nth(2);
       const viewer = page.getByRole("dialog", { name: "Photo viewer" });
@@ -116,7 +130,7 @@ for (const viewport of [
       const photo = (await img.boundingBox())!;
       expect(photo.y).toBeGreaterThanOrEqual(-1);
       expect(photo.y + photo.height).toBeLessThanOrEqual(h + 1);
-      // Nairobi's photos have no caption, so nothing lies below the photo:
+      // Its photos have no caption, so nothing lies below the photo:
       // there is no empty dark to scroll the ✕ away into (round 4: 60px).
       expect(await viewer.evaluate((d) => d.scrollHeight - d.clientHeight)).toBeLessThanOrEqual(1);
       // A tap on the band over the photo's top is a tap on the photo: it
@@ -128,18 +142,19 @@ for (const viewport of [
   });
 }
 
-// No photo on the site has a caption yet, so one is written into /nairobi's
-// page data. With a caption a short screen's dialog scrolls: round 5 found the
-// <dialog> itself became a Tab stop with an invisible ring, and Tab parked
+// No photo on the site has a caption yet, so one is written into
+// /producing/amazon-mgm-studios's page data (its carousel captions are set,
+// its photo-grid captions are all empty). With a caption a short screen's
+// dialog scrolls: round 5 found the <dialog> itself became a Tab stop with an invisible ring, and Tab parked
 // Previous and Next under the pinned band, Next's ring reading as the ✕'s.
 // Chromium animates keyboard scrolling, so every reading waits for the scroll
 // to settle (round 6: without that, this case failed 3 runs in 10 unmutated).
 test.describe("on a short screen with a caption, 320×200", () => {
   test.use({ viewport: { width: 320, height: 200 }, bypassCSP: true });
-  const caption = "Nairobi on the trail above the dry wash, an hour before sunset, ears up.";
+  const caption = "The crowd at the reveal, an hour before the doors opened, every phone up.";
 
   async function openWithCaption(page: Page) {
-    await page.route("**/nairobi", async (route) => {
+    await page.route("**/producing/amazon-mgm-studios", async (route) => {
       const res = await route.fetch();
       const body = (await res.text()).replaceAll(
         "caption:null",
@@ -147,7 +162,7 @@ test.describe("on a short screen with a caption, 320×200", () => {
       );
       await route.fulfill({ response: res, body });
     });
-    await page.goto("/nairobi");
+    await page.goto("/producing/amazon-mgm-studios");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
     const viewer = page.getByRole("dialog", { name: "Photo viewer" });
@@ -194,7 +209,7 @@ test.describe("on a short screen with a caption, 320×200", () => {
       };
     });
 
-  test("/nairobi: Tab never stops on the dialog, and a focused arrow is never under the band", async ({
+  test("/producing/amazon-mgm-studios: Tab never stops on the dialog, and a focused arrow is never under the band", async ({
     page,
   }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
@@ -221,7 +236,7 @@ test.describe("on a short screen with a caption, 320×200", () => {
   // settled; each version pulled back a later scroll from no key or press (a
   // screen reader's cursor, find in page), and the mechanism was removed. This
   // case guards against any such snap-back coming back.
-  test("/nairobi: a later scroll to the caption, from no key or press, stays put", async ({
+  test("/producing/amazon-mgm-studios: a later scroll to the caption, from no key or press, stays put", async ({
     page,
   }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");

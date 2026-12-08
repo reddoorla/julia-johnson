@@ -2,6 +2,7 @@ import * as prismic from "@prismicio/client";
 import { enableAutoPreviews, type CreateClientConfig } from "@prismicio/svelte/kit";
 import config from "../../prismic.config.json";
 import type { AllDocumentTypes } from "../../prismicio-types";
+import { isParkedDoc } from "./parked-pages";
 
 export const repositoryName = import.meta.env.VITE_PRISMIC_ENVIRONMENT || config.repositoryName;
 
@@ -26,7 +27,12 @@ export const isPlaceholderRepo = repositoryName === "your-prismic-repo-name";
  */
 export const linkResolver: prismic.LinkResolverFunction = (doc) => {
   if (doc.type === "page" && doc.uid) {
-    return doc.uid === "home" ? "/" : `/${doc.uid}`;
+    // A parked page's address redirects home ($lib/parked-pages), so a link an
+    // editor makes to it goes home directly. It also keeps the prerender
+    // crawler off that address: following a link there would bake a 200
+    // meta-refresh page in place of the 301.
+    if (doc.uid === "home" || isParkedDoc(doc)) return "/";
+    return `/${doc.uid}`;
   }
   if (doc.type === "case_study" && doc.uid) return `/producing/${doc.uid}`;
   return null;

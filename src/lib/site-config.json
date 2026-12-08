@@ -4,7 +4,6 @@
     "items": [
       { "label": "About", "href": "/about" },
       { "label": "Producing", "href": "/producing" },
-      { "label": "Nairobi", "href": "/nairobi" },
       { "label": "Contact", "href": "/contact" }
     ]
   },
