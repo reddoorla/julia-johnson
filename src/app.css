@@ -12,8 +12,8 @@
 @source not "../tests";
 @source not "../**/*.{test,spec}.{js,ts}";
 @source not "./lib/slices/_test-fixtures.ts";
-/* Scripts are tooling, never served (their READMEs and helpers named
-   `sticky`, which pages use only as `lg:sticky`). */
+/* Scripts are tooling, never served (the Figma-compare README and helper
+   named `sticky`, which pages use only as `lg:sticky`). */
 @source not "../scripts";
 
 /* Her three families (her type spec, email of 2026-12-03), self-hosted as
