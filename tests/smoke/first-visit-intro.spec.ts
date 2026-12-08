@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { HYDRATED, HYDRATION_TIMEOUT, faceOf, isPlaceholderRepo } from "./routes";
 
 // The first-visit intro (FirstVisitIntro.svelte; the operator, 2026-12-02): the
@@ -44,6 +45,51 @@ test.describe("the first-visit intro", () => {
       // the preview build, 2026-12-07): every copy must block.
       expect(faces.length).toBeGreaterThan(0);
       expect(new Set(faces)).toEqual(new Set(["block"]));
+      // And it is drawn: the head script saw the face arrive.
+      await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
+      await expect(mark).toBeVisible();
+    },
+  );
+
+  // `block` holds only while the face loads; once its file fails (iOS
+  // Lockdown Mode, a font blocker, a 404) the browser would draw "JJ" in the
+  // fallback at once. The head script gates the mark on the face, so the
+  // cover shows its ground instead (#82 review, round 2; the operator,
+  // 2026-12-07). The app's scripts are refused too, so the head script's cover
+  // stands until its failsafe and the check has a cover to look at.
+  test(
+    "with its face blocked, the cover never draws JJ in a fallback font",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.route("**/fonts/jj-display.woff2", (r) => r.abort());
+      // Every script the page asks for, on dev and preview alike; the head
+      // script is inline, so it still runs. Not by path: on preview the
+      // stylesheet that declares "JJ Mark" is under /_app/ too.
+      await page.route("**/*", (r) =>
+        r.request().resourceType() === "script" ? r.abort() : r.fallback(),
+      );
+      await page.goto("/");
+      await expect(page.locator(HYDRATED)).not.toBeAttached();
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            [...document.fonts]
+              .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
+              .map((f) => f.status),
+          ),
+        )
+        .toContain("error");
+      // One reading, not a retrying assertion: a retry would wait out the
+      // failsafe and pass on a cover that has gone.
+      const shown = await page.evaluate(() => {
+        const cover = document.querySelector("[data-intro-cover]");
+        const mark = cover?.querySelector("[data-jj-mark]");
+        const seen = (e: Element | null | undefined) =>
+          !!e?.checkVisibility({ visibilityProperty: true });
+        return { cover: seen(cover), mark: seen(mark) };
+      });
+      expect(shown).toEqual({ cover: true, mark: false });
+      await expect(page.locator("html")).not.toHaveAttribute(MARK_FONT_ATTR, /.*/);
     },
   );
 

@@ -367,6 +367,14 @@
     animation: intro-mark-in var(--intro-mark-in) cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
   }
 
+  /* Drawn only once its face has loaded: the head script sets
+     html[data-mark-font] (MARK_FONT_ATTR, first-visit-script.js) when it has.
+     With the face blocked or missing, the cover keeps its ground and no "JJ"
+     in a fallback font (#82 review, round 2). */
+  :global(html:not([data-mark-font])) .intro-mark {
+    visibility: hidden;
+  }
+
   @keyframes intro-mark-in {
     from {
       opacity: 0;
