@@ -34,8 +34,9 @@ test.describe("the first-visit intro", () => {
     async ({ page }) => {
       await page.goto("/");
       const mark = cover(page).locator("[data-jj-mark]");
-      // Drawn, first: the cover is gone once the reel is in, about 2s on.
-      await expect(mark).toBeVisible();
+      // Drawn: the head script saw the face load and opened the gate. The
+      // attribute, not the mark's visibility, which ends with the cover
+      // (#82 review, round 4).
       await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
       await expect(mark).toHaveText("JJ");
       expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
