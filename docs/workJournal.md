@@ -1279,3 +1279,13 @@ The bar holds at 71.16 and 92.70px, the footer at 149 and 85px. The cover's JJ i
 **Checked on staging at about 10:50am PT**, Chromium: `--color-ink-muted` computes to #95948e in Night, `--color-coat` and `--color-link` are empty, and About's chevrons stroke rgb(149, 148, 142). The only miss was the dead class above.
 
 **Outside this repo.** The brand sheet is re-issued at workspace `brand/2026-12-08-julia-johnson-brand-sheet-desaturated/` (new PDF; the earlier 12-08 Inter Tight folder is untouched), and the brand artifact's tokens, Palette, README and cover moved to the greys at the same URL.
+
+## 2026-12-08 — Tests leave Tailwind's scan, and #93 lands (#94, #91)
+
+**#93 landed on `staging`** as `5b65140` at 11:16am PT, after a clean second review round (minors only). Served staging CSS was checked after the deploy. The first poll was still on the old deploy and found the coat hex, which proved the grep. The next poll found none, with Night's muted grey present.
+
+**Why tests are now excluded.** Round 2 of #93 found that test files are a second source of dead CSS, alongside the docs #93 excluded: a class named in a test's comment, name or fixture ships. `app.css` now has `@source not "../tests"` and `@source not "./**/*.{test,spec}.{js,ts}"`. The class list was diffed before and after the change, using a parser that pulls every class selector out of the built client CSS. Its control: the staging build lists the dead classes the issue names. A second, unchanged build listed the same 568 classes, so the build is deterministic. The change adds nothing and drops 11 classes, each checked against the non-test source: `bg-ink/40`, `sm:px-8`, `border-current`, `!relative`, plain `text-ground` (a test's name; the page's `hover:text-ground` stays), plain `outline-hidden` and `outline-none` (Field's `focus:outline-hidden` stays), `2xl:text-lg`, `shrink` (pages use `shrink-0`), `focus:outline-none` and `transition-[box-shadow,translate]`.
+
+**Comments in source are the same defect.** `focus:outline-none` shipped because Field.svelte's comment warned against it by name, and `transition-[box-shadow,translate]` came from a comment in `animateIn.ts`. Both are reworded so they no longer spell a class. A sweep listed every built class whose only hits outside tests are comment lines. The rest are words the prose needs (`collapse`, and `flex-grow` as the CSS property), which are left alone. Scoped `svelte-*` hashes and `@utility` names have no source hit by design.
+
+**Folded in: #91.** Field.svelte's comment gave the old secondary, #6b7280 at 4.83:1. Since #89 it is #6a6964, which is 5.50:1 on white, computed from the token.

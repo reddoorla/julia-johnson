@@ -62,12 +62,13 @@
   //
   // `border-secondary` replaces `border-light`: --color-light is #e5e7eb, which
   // measures 1.20:1 against the white page — the fields read as invisible boxes
-  // and a visitor has to hunt for where to type. --color-secondary (#6b7280) is
-  // 4.83:1, clearing WCAG 1.4.11's 3:1 non-text minimum with room to spare.
+  // and a visitor has to hunt for where to type. --color-secondary (#6a6964) is
+  // 5.50:1, clearing WCAG 1.4.11's 3:1 non-text minimum with room to spare.
   //
-  // `focus:outline-hidden`, NOT `focus:outline-none`: in Tailwind v4 the latter
-  // resolves to `outline-style: none` and takes the forced-colors fallback with
-  // it. Under forced colours the engine drops the box-shadow ring, so that
+  // `focus:outline-hidden`, NOT the outline utility's `-none` form: in Tailwind
+  // v4 that one resolves to `outline-style: none` and takes the forced-colors
+  // fallback with it. (Named in pieces on purpose: Tailwind's scan reads
+  // comments, and a whole class name here would ship as dead CSS; #94.) Under forced colours the engine drops the box-shadow ring, so that
   // transparent 2px outline is the only focus affordance left.
   const controlClass =
     "border-2 border-secondary rounded px-3 py-2 " +
