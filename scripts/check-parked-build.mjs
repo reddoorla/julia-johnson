@@ -8,7 +8,7 @@
 // function and before any redirect rule: the address would answer 200. Run
 // after `vite build`, so a Netlify deploy, including one a Prismic publish
 // starts without CI, fails and keeps the last good deploy instead.
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { PARKED_PAGE_UIDS } from "../src/lib/parked-pages.ts";
 
@@ -21,9 +21,12 @@ if (!existsSync(marker)) {
   console.error(`check-parked-build: no ${marker}, so ${out}/ is not the build output`);
   process.exit(1);
 }
-const written = [...PARKED_PAGE_UIDS].flatMap((uid) =>
-  [`${uid}.html`, uid].map((p) => join(out, p)).filter((p) => existsSync(p)),
-);
+// Names are compared without case: the server matches a parked address in any
+// case, so a typed "/Nairobi" link would be crawled into build/Nairobi.html.
+const parked = new Set([...PARKED_PAGE_UIDS].flatMap((uid) => [uid, `${uid}.html`]));
+const written = readdirSync(out)
+  .filter((name) => parked.has(name.toLowerCase()))
+  .map((name) => join(out, name));
 if (written.length > 0) {
   console.error(
     `check-parked-build: a parked page was prerendered, so it would answer 200 instead of its 301:\n  ${written.join("\n  ")}\nFind the link the crawler followed to it and remove it.`,

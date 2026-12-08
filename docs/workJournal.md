@@ -1333,7 +1333,7 @@ Its own spec is #101.
 
 **Left as it is.** `static/brand/nairobi-logomark.png` was already orphaned and stays with the parked content. `/nairobi/` takes two hops (the trailing-slash 308, then the 301). A Prismic preview of the Nairobi document lands on home.
 
-**Review.** Opus. Rounds 1 to 3 had one reviewer each; rounds 4 and 5 had three lenses (below):
+**Review.** Opus. Rounds 1 to 3 had one reviewer each. `AUTONOMY.md` asks three lenses of a `feat`, so rounds 4 to 6 had three (below):
 
 - Round 1 was dirty (the crawler defect, plus the journal and the loosened spec).
 - Round 2 was dirty (the redirect that couldn't fire).
@@ -1358,8 +1358,6 @@ Minors folded in:
 
 The operator settled the 301 (a browser caches it, which would matter only if `/nairobi` returned on this domain).
 
-Round 3 had one reviewer, and `AUTONOMY.md` asks three lenses of a `feat`, so rounds 4 and 5 ran three.
-
 **Round 5 was dirty, with one should-fix:** round 4's guard required `build/index.html`, but an unwired placeholder clone prerenders no home page, so its build would fail. The guard now requires `_app/version.json`, which SvelteKit writes on every build. Minors folded in:
 
 - the check's header says it sees parked uids, not every parked page;
@@ -1369,5 +1367,17 @@ Round 3 had one reviewer, and `AUTONOMY.md` asks three lenses of a `feat`, so ro
 - the load tests reset their mocks each case.
 
 Filed rather than folded, since it needs a new test: #102, fail the prerender when it reaches a parked document under a renamed uid.
+
+**Round 6 (three lenses) was clean on the code: minors only.** Its one should-fix was the PR body, which still described round 0 (a dropped portrait test, a loosened zoom assertion). That was rewritten, which needs no push. Minors folded in:
+
+- the build check compares file names without case (a typed `/Nairobi` link would have been crawled into `build/Nairobi.html`, which the lowercase check passed);
+- the renamed-uid fixtures became `kenya-office`, because `nairobi-home` would also have passed a prefix match with no id check (the reviewer showed it);
+- the load case asserts the CMS was asked, so the id path is what redirected.
+
+Dirty rounds: 1, 2, 4 and 5, so four of the five allowed.
+
+**Also gone with the page, not listed above:** the `/nairobi` leg of the gallery-rows 390 loop (nba-2k-mart and borderlands still cover it), the `/nairobi` focus-ring row, and its `a11yRoutes` and `SITE_ROUTES` entries. No spec now opens a photo grid through the `[uid]` page route: every viewer fixture is a case study. It is the same slice component.
+
+**At the head**, after round 6's minors: `pnpm verify` is green, with 814 unit tests and 78 smoke tests. The check exits 1 on a planted mixed-case `Nairobi.html`.
 
 **Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.

@@ -34,7 +34,7 @@ describe("linkResolver", () => {
   // so a link to it resolves home rather than through the redirect.
   it("resolves a parked page doc to the root path", () => {
     expect(linkResolver(doc("page", "nairobi"))).toBe("/");
-    expect(linkResolver({ ...doc("page", "nairobi-home"), id: "aw8QDBEAACgAgTb3" })).toBe("/");
+    expect(linkResolver({ ...doc("page", "kenya-office"), id: "aw8QDBEAACgAgTb3" })).toBe("/");
   });
 
   it("returns null for non-page types", () => {

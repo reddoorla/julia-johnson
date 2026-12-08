@@ -57,15 +57,17 @@ describe("a parked page", () => {
   it("redirects home under a renamed uid, found by its document id", async () => {
     prismic.getByUID.mockResolvedValueOnce({
       id: "aw8QDBEAACgAgTb3",
-      uid: "nairobi-home",
+      uid: "kenya-office",
       type: "page",
       lang: "en-us",
       data: { title: [], slices: [], meta_title: null, meta_description: null, meta_image: {} },
     });
-    const thrown = await loadUid("nairobi-home").then(
+    const thrown = await loadUid("kenya-office").then(
       () => null,
       (e: unknown) => e,
     );
+    // The CMS was asked, so the uid did not match: the id after the fetch did.
+    expect(prismic.getByUID).toHaveBeenCalledWith("page", "kenya-office", expect.anything());
     expect(isRedirect(thrown)).toBe(true);
     expect(thrown).toMatchObject({ status: 301, location: "/" });
   });
@@ -76,7 +78,7 @@ describe("a parked page", () => {
       { uid: "about" },
       { uid: "nairobi" },
       { uid: "producing" },
-      { id: "aw8QDBEAACgAgTb3", uid: "nairobi-home" },
+      { id: "aw8QDBEAACgAgTb3", uid: "kenya-office" },
     ]);
     expect(await entries()).toEqual([{ uid: "about" }, { uid: "producing" }]);
   });

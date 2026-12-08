@@ -133,7 +133,7 @@ describe("GET /sitemap.xml with a parked page published", () => {
             // The same document under a renamed uid is found by its id.
             {
               id: "aw8QDBEAACgAgTb3",
-              uid: "nairobi-home",
+              uid: "kenya-office",
               last_publication_date: "2026-09-01T00:00:00Z",
             },
           ],
@@ -141,6 +141,6 @@ describe("GET /sitemap.xml with a parked page published", () => {
     const found = locs(await body("https://www.example.com"));
     expect(found).toContain("https://www.example.com/about");
     expect(found).not.toContain("https://www.example.com/nairobi");
-    expect(found).not.toContain("https://www.example.com/nairobi-home");
+    expect(found).not.toContain("https://www.example.com/kenya-office");
   });
 });
