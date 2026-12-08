@@ -55,9 +55,12 @@ the Archivo file put back), and the 360, 390 and 320 (24px) cases in
 `tests/interaction/type-system.spec.ts` go red on a cap that is too loose.
 
 The fallback stack in `--font-display` ("Arial Narrow", Impact) was chosen for
-the Archivo cut and kept: with the woff2 blocked, the fallback moves nothing
-on the page but the logo's own width (194.5px against 186.5px at 390), so the
-swap to the loaded face reflows nothing (#86 review, round 1).
+the Archivo cut and kept, unmeasured for Inter Tight: no machine with Arial
+Narrow or Impact was at hand (the cloud container's fallback is its own system
+sans). There, with the woff2 blocked, the swap to the loaded face reflows
+/producing at 390 ("Amazon MGM Studios" is two lines in the fallback, one in
+Inter Tight) and changes the logo's and the footer JJ's widths (#86 review,
+round 2).
 
 ## The JJ mark and the favicons
 
@@ -74,7 +77,9 @@ outline of the same two J's, made by the script below with fontTools 4.61.1,
 brotli 1.2.0 and Pillow 13.0.0.post1. `favicon.svg` has no tile and switches its ink
 with the colour scheme; the PNGs and `favicon.ico` (16, 32 and 48) are a white
 JJ on the black tile (#1f1e1a), drawn by FreeType at 8× and scaled down, at
-88% of the tile at 16px, 82% at 32 to 64px and 62% from 180px. Save the
+88% of the tile at 16px, 82% at 32 to 64px and 62% from 180px. At 16px, and
+in `favicon.svg` (which a tab draws at 16px), the two J's sit 0.08em further
+apart than the logo's tracking (`GAP16`), so they stay two letters. Save the
 block at the end of this section as `jj-icons.py` and run it from the repo
 root:
 
@@ -111,25 +116,30 @@ from PIL import Image, ImageDraw, ImageFont
 
 src, out = sys.argv[1], sys.argv[2]
 TRACK = -0.01   # the logo's tracking, in em
+# Extra space between the J's, in em, for the icons a tab draws at 16px (the
+# SVG and the 16px PNG): Inter Tight's first J's stem and second J's hook
+# blur together there at the logo's tracking (#86 review, rounds 1 and 2).
+GAP16 = 0.08
 INK_DARK = "#1f1e1a"
 font = TTFont(src)
 upm = font["head"].unitsPerEm
 gs = font.getGlyphSet()
 J = font.getBestCmap()[ord("J")]
 adv = gs[J].width + TRACK * upm
-# Two J's, y flipped to SVG's downward axis.
+# Two J's, y flipped to SVG's downward axis. The SVG's pair is GAP16 wider.
 svg = SVGPathPen(gs)
 bounds = BoundsPen(gs)
 for i in range(2):
-    gs[J].draw(TransformPen(svg, (1, 0, 0, -1, i * adv, 0)))
+    gs[J].draw(TransformPen(svg, (1, 0, 0, -1, i * (adv + GAP16 * upm), 0)))
     gs[J].draw(TransformPen(bounds, (1, 0, 0, -1, i * adv, 0)))
 x0, y0, x1, y1 = bounds.bounds
 w, h = x1 - x0, y1 - y0
 d = svg.getCommands()
 
 def square_svg(pad, tile=None, ink=None):
-    side = max(w, h) * (1 + 2 * pad)
-    vx, vy = x0 + w / 2 - side / 2, y0 + h / 2 - side / 2
+    sw = w + GAP16 * upm                          # the SVG pair's width
+    side = max(sw, h) * (1 + 2 * pad)
+    vx, vy = x0 + sw / 2 - side / 2, y0 + h / 2 - side / 2
     head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:.1f} {vy:.1f} {side:.1f} {side:.1f}"'
     if tile:
         return (head + f'><rect x="{vx:.1f}" y="{vy:.1f}" width="{side:.1f}" height="{side:.1f}" fill="{tile}"/>'
@@ -160,7 +170,6 @@ def png(size, fill, gap=0.0):
         dr.text((left + i * (adv + extra) * scale, top - asc), "J", font=pil, fill="#ffffff")
     return img.resize((size, size), Image.LANCZOS)
 
-GAP16 = 0.08   # Inter Tight's J's nearly touched at 16px (#86 review, round 1)
 for name, size, fill in [("favicon-16.png", 16, 0.88), ("favicon-32.png", 32, 0.82),
                          ("favicon.png", 64, 0.82), ("apple-touch-icon.png", 180, 0.62),
                          ("icon-192.png", 192, 0.62), ("icon-512.png", 512, 0.62)]:
