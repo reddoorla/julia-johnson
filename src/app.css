@@ -92,8 +92,9 @@
   --color-light: #f3f3f4;
   --color-primary: #1f1e1a;
   --color-dark: #1f1e1a;
-  /* Fixed in both themes, for text on the white panels: Day's
-     `ink-muted` value, 5.50:1 on white (3.03 on black). */
+  /* Fixed in both themes, meant for text on the white panels: Day's
+     `ink-muted` value, 5.50:1 on white. Four slices also set it on the
+     page ground, 3.03:1 on Night (reddoorla/julia-johnson#92). */
   --color-secondary: #6a6964;
 
   /* The two themes' moving roles (the sheet's `ground` and `ink`). These
@@ -110,7 +111,7 @@
      2026-12-08 ("happy with just a desaturated palette"), so a link is `ink`
      and underlined, and a chevron, arrow or rule is `ink-muted`.
      theme-contrast.test.ts fails any `--color-*` declaration in this file
-     above OKLCH chroma 0.02 (stone, the grey this replaced, was 0.027). */
+     above OKLCH chroma 0.02 (stone, the grey this replaced, was 0.026). */
   /* A raised area one step off black: the Producing title band, a panel. */
   --color-surface: #292823;
   /* Hairline dividers: decoration only, under 3:1. */

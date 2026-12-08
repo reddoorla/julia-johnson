@@ -3,8 +3,9 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 
 // Her colours were white, black and the Nairobi photos' (the operator,
 // 2026-12-01: "I would kill the green in the footer, white black and nairobi
-// are her colors"), and since 2026-12-08 are white, black and warm greys
-// (theme-contrast.test.ts holds the tokens to a chroma ceiling). This scans what each page paints, every element's text,
+// are her colors"), and since 2026-12-08 are white, black and greys
+// (theme-contrast.test.ts holds the tokens to a chroma ceiling).
+// This scans what each page paints, every element's text,
 // background, four border sides, fill, stroke and outline colour (not
 // pseudo-elements or shadows), for a green. A colour on a page is a design
 // value, so this is scaffold tier: if a human brings a green back on

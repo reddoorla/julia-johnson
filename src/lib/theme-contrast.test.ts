@@ -119,7 +119,12 @@ function contrast(a: Rgb, b: Rgb): number {
 // vite.config.ts), where import.meta.url is not a file: URL and readFileSync
 // throws "The URL must be of scheme file". Vitest's cwd is the repo root.
 const REPO_ROOT = process.cwd();
-const css = readFileSync(resolve(REPO_ROOT, "src/app.css"), "utf8");
+// Comments stripped: a comment that quotes `--color-x: value` would
+// otherwise be read as a declaration, or swallow the real one after it.
+const css = readFileSync(resolve(REPO_ROOT, "src/app.css"), "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+);
 const colors = parseThemeColors(css);
 
 /** Every .svelte file under src/. A plain walk rather than fs.globSync, which
@@ -269,18 +274,20 @@ describe("Day's contrast", () => {
 });
 
 /**
- * Her palette is desaturated: black, white and warm greys on her black's own
- * hue (the operator, 2026-12-08: "kill the nairobi colors, happy with just a
- * desaturated palette"). The ceiling separates greys from colours, not today's
- * greys from tomorrow's: her black is OKLCH chroma 0.008 and the line grey
- * 0.011, while the Nairobi greys this replaced were 0.027 (stone) and 0.029
+ * Her palette is desaturated: black, white, warm greys on her black's own hue
+ * and near-neutral light greys for Day (the operator, 2026-12-08: "kill the
+ * nairobi colors, happy with just a desaturated palette"). The ceiling
+ * separates greys from colours, not today's greys from tomorrow's: her black is OKLCH chroma 0.008 and the line grey
+ * 0.011, while the Nairobi greys this replaced were 0.026 (stone) and 0.029
  * (dust) and its accents 0.05 (sand) to 0.12 (coat). A warmer grey can move
  * under the ceiling; a Nairobi colour cannot come back as a `--color-*`
  * declaration anywhere in app.css.
  *
  * Not covered: Tailwind's own palette classes (`text-red-800`, the form's
- * error state), arbitrary values like `text-[#c47a45]`, and colours in a
- * component's <style> block. Those are not her palette tokens.
+ * error state), arbitrary values like `text-[#c47a45]`, colours in a
+ * component's <style> block, and in app.css itself a colour written on a
+ * property (`a { color: #c47a45 }`) or a custom property outside `--color-*`.
+ * Those are not her palette tokens.
  */
 const CHROMA_CEILING = 0.02;
 
@@ -308,7 +315,7 @@ describe("a desaturated palette", () => {
 
   // Every `--color-*` declaration in app.css, in any block: @theme, the theme
   // blocks, `:root[data-theme="day"]`, a second @theme, a base-layer :root.
-  const all = [...css.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)]
+  const all = [...css.matchAll(/--color-([a-z0-9-]+)\s*:\s*([^;}]+)/g)]
     .map((m, i) => ({ i, t: m[1], v: m[2].trim() }))
     .filter(({ t }) => !["transparent", "current"].includes(t));
 
@@ -321,7 +328,7 @@ describe("a desaturated palette", () => {
     expect(
       c,
       `--color-${t} is ${v}, OKLCH chroma ${c.toFixed(3)}, over ${CHROMA_CEILING}. ` +
-        `Her palette is black, white and warm greys: no accent colour.`,
+        `Her palette is black, white and greys: no accent colour.`,
     ).toBeLessThanOrEqual(CHROMA_CEILING);
   });
 });
