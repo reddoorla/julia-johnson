@@ -13,8 +13,9 @@ for (const size of [
   { width: 1280, height: 800 },
   { width: 320, height: 568 },
 ]) {
-  // Amazon's photos are all landscape; nba-2k-mart opens on a portrait, the
-  // tall photo that pushes the arrows down on a phone.
+  // Amazon's photos are all landscape; nba-2k-mart opens on a portrait. On a
+  // desktop screen a portrait's height is what the viewer's cap bounds (a
+  // missing cap fails nba-2k-mart at 1440 and 1280, and no amazon case).
   for (const path of ["/producing/amazon-mgm-studios", "/producing/nba-2k-mart"]) {
     test(`${path} at ${size.width}×${size.height}: the viewer's arrows are in view unscrolled`, async ({
       page,
@@ -36,6 +37,11 @@ for (const size of [
       await expect
         .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
         .toBe(true);
+      // nba-2k-mart is here for its portrait: if the gallery is reordered, say so.
+      if (path === "/producing/nba-2k-mart")
+        expect(
+          await img.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth),
+        ).toBe(true);
       const fit = await viewer.evaluate((dialog) => {
         const next = dialog.querySelector('[aria-label="Next photo"]')!.getBoundingClientRect();
         // The nearest overflow-y:auto ancestor of the arrows: the <dialog> itself.

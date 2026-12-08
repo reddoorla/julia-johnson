@@ -1,4 +1,5 @@
-// Fails the build when a parked page was written as a static file.
+// Fails the build when a parked uid was written as a static file. (A page
+// parked only by its id, under a renamed uid, is outside what it can see.)
 //
 // A parked page ($lib/parked-pages) must reach the server function, which
 // answers its address with a 301 home. If the prerender crawler ever follows a
@@ -13,11 +14,11 @@ import { PARKED_PAGE_UIDS } from "../src/lib/parked-pages.ts";
 
 const out = process.argv[2] ?? "build";
 // An absence proves nothing if this is not the build's output: require the
-// home page the build always writes before trusting that a parked file is absent.
-if (!existsSync(join(out, "index.html"))) {
-  console.error(
-    `check-parked-build: no ${join(out, "index.html")}, so ${out}/ is not the build output`,
-  );
+// version file SvelteKit writes on every build (an unwired placeholder clone
+// prerenders no home page, so index.html would not do).
+const marker = join(out, "_app", "version.json");
+if (!existsSync(marker)) {
+  console.error(`check-parked-build: no ${marker}, so ${out}/ is not the build output`);
   process.exit(1);
 }
 const written = [...PARKED_PAGE_UIDS].flatMap((uid) =>

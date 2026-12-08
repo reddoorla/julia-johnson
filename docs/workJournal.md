@@ -1333,13 +1333,13 @@ Its own spec is #101.
 
 **Left as it is.** `static/brand/nairobi-logomark.png` was already orphaned and stays with the parked content. `/nairobi/` takes two hops (the trailing-slash 308, then the 301). A Prismic preview of the Nairobi document lands on home.
 
-**Review.** Opus, one reviewer a round:
+**Review.** Opus. Rounds 1 to 3 had one reviewer each; rounds 4 and 5 had three lenses (below):
 
 - Round 1 was dirty (the crawler defect, plus the journal and the loosened spec).
 - Round 2 was dirty (the redirect that couldn't fire).
-- Round 3 was minors only (one reviewer; `AUTONOMY.md` asks three lenses of a `feat`, so round 4 ran three). Two were folded in: the plain-Node comment on `parked-pages.ts`, and `engines` raised to Node 24 because the check imports a `.ts` file. The third, the check's own spec, is #101.
+- Round 3 was minors only. Two were folded in: the plain-Node comment on `parked-pages.ts`, and `engines` raised to Node 24 because the check imports a `.ts` file. The third, the check's own spec, is #101.
 
-`pnpm verify` is green: 812 unit tests and 78 smoke tests.
+`pnpm verify` was green after round 3: 812 unit tests and 78 smoke tests.
 
 **Round 4 (three Opus lenses: correctness, tests and gates, content and ops) was dirty, with three should-fix items.**
 
@@ -1357,5 +1357,17 @@ Minors folded in:
 - two comments were corrected.
 
 The operator settled the 301 (a browser caches it, which would matter only if `/nairobi` returned on this domain).
+
+Round 3 had one reviewer, and `AUTONOMY.md` asks three lenses of a `feat`, so rounds 4 and 5 ran three.
+
+**Round 5 was dirty, with one should-fix:** round 4's guard required `build/index.html`, but an unwired placeholder clone prerenders no home page, so its build would fail. The guard now requires `_app/version.json`, which SvelteKit writes on every build. Minors folded in:
+
+- the check's header says it sees parked uids, not every parked page;
+- `parked-pages.ts` says the Nairobi document is itself a `page`, so a same-repo second site must move it to its own type, or scope the park to Julia's host, before it can show it;
+- the un-parking note points at this PR's diff for the tests and rows that left with the page;
+- the arrows-loop comment now says what nba-2k-mart actually catches (a missing height cap at 1440 and 1280, measured by the reviewer), and that case now asserts its photo is a portrait;
+- the load tests reset their mocks each case.
+
+Filed rather than folded, since it needs a new test: #102, fail the prerender when it reaches a parked document under a renamed uid.
 
 **Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.

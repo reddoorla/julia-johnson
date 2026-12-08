@@ -14,12 +14,17 @@
  *
  *  This is a deny-list over the shared `page` type: a NEW `page` document is on
  *  Julia's site the moment it is published. Content for the second site must
- *  get its own custom type, or be parked here before it is published.
+ *  get its own custom type, or be parked here before it is published. The
+ *  parked Nairobi document is itself a `page`, and this park applies on every
+ *  host, so a same-repo second site has to move it to its own type (or scope
+ *  the park to Julia's host) before it can show it.
  *
  *  Un-parking a page: delete its uid and id here; put its nav link back in
  *  site-config.json; put its route back in package.json `reddoor.a11yRoutes`
  *  and in tests/smoke/routes.ts `SITE_ROUTES`; and delete the smoke test that
- *  asserts its 301 (tests/smoke/site.spec.ts). */
+ *  asserts its 301 (tests/smoke/site.spec.ts). The unit tests that pin the
+ *  park, the nav and focus-ring rows, and the fixtures that left with it are
+ *  all in reddoorla/julia-johnson#100's diff: reverse what fits. */
 // scripts/check-parked-build.mjs loads this file under plain Node, so it takes
 // no imports and only erasable TypeScript syntax (no enum, no namespace).
 export const PARKED_PAGE_UIDS: ReadonlySet<string> = new Set(["nairobi"]);

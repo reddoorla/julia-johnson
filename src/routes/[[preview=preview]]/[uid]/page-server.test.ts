@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isRedirect } from "@sveltejs/kit";
 
 // Nairobi's page is parked (2026-12-08, $lib/parked-pages): Prismic still
@@ -22,7 +22,19 @@ const loadUid = (uid: string) =>
     typeof load
   >[0]);
 
+const refuse = async (_type: string, _uid: string): Promise<unknown> => {
+  throw new Error("the CMS must not be asked for a parked page");
+};
+
 describe("a parked page", () => {
+  // Each case starts from a CMS that refuses, so no case leans on the order.
+  beforeEach(() => {
+    prismic.getByUID.mockReset();
+    prismic.getByUID.mockImplementation(refuse);
+    prismic.getAllByType.mockReset();
+    prismic.getAllByType.mockResolvedValue([]);
+  });
+
   it("redirects its address home with a 301", async () => {
     const thrown = await loadUid("nairobi").then(
       () => null,
