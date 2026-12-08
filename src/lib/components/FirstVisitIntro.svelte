@@ -356,13 +356,14 @@
   }
 
   /* As wide as the old monogram image was (clamp(5.5rem, 24vw, 9rem)): "JJ"
-     is 1.075em wide in ink in this cut. Block, so the rise's transform
-     applies. */
+     is 1.084em wide in ink in Inter Tight 900 (2220 of 2048 units, as
+     jj-icons.py in static/fonts/README.md prints it). Block, so the rise's
+     transform applies. */
   .intro-mark {
     display: block;
     /* "JJ Mark" is the display face's file with font-display: block (app.css). */
     font-family: "JJ Mark", var(--font-display);
-    font-size: calc(clamp(5.5rem, 24vw, 9rem) / 1.075);
+    font-size: calc(clamp(5.5rem, 24vw, 9rem) / 1.084);
     color: var(--color-ink);
     animation: intro-mark-in var(--intro-mark-in) cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
   }

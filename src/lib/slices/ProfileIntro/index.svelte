@@ -107,12 +107,13 @@
 <style>
   /* Her three titles in the display face, at its fluid step (48px at 390,
      64px at 1280), wrapping between words. In capitals the longest word,
-     "EXPERIENTIAL", is 7.0 times its font size wide, so 14% of the column
-     (14cqi) is the most a word can take: at 390 (a 350px column) that is
-     49px and the 48px step stands; on a 320px phone (280px) it holds the
-     titles to 39px rather than break "EXPERIENTIAL" mid-word. */
+     "EXPERIENTIAL", is 6.91 times its font size wide in Inter Tight 900, so
+     14.4% of the column (14.4cqi, under the 14.47 that would fill it) is the
+     most a word can take: at 390 (a 350px column) that is 50px and the 48px
+     step stands; on a 320px phone (280px) it holds the titles to 40px rather
+     than break "EXPERIENTIAL" mid-word. */
   .headlines {
-    font-size: min(var(--display-step), 14cqi);
+    font-size: min(var(--display-step), 14.4cqi);
   }
   /* A little air between titles, so a title that wraps (a large browser
      default on a narrow phone) does not sit at the same pitch as the break

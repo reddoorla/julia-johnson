@@ -133,14 +133,15 @@
       <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
         <!-- The JJ mark signs the footer; her name stays in the nav. It is
              text in the display face (type-mark), so a contrast theme
-             recolours it like any text. At 3.5rem its capitals are 39px tall,
-             about the old monogram image's 40, and leading 0.7 makes its box
-             the ink, so the footer's row keeps its height. The link is named
+             recolours it like any text. At 3.5rem its capitals are 41px tall,
+             about the old monogram image's 40, and leading 0.73 makes its box
+             the ink (static/fonts/README.md), so the footer's row keeps its
+             height. The link is named
              by hidden text that starts with the visible "JJ", so a speech
              user who says "click JJ" reaches it (WCAG 2.5.3, label in name),
              and the rest says where it goes. -->
         <a href="/" class="inline-flex min-h-11 min-w-11 shrink-0 items-center">
-          <span class="type-mark text-[3.5rem] leading-[0.7]" aria-hidden="true" data-jj-mark>
+          <span class="type-mark text-[3.5rem] leading-[0.73]" aria-hidden="true" data-jj-mark>
             JJ
           </span><span class="sr-only">JJ, Julia Johnson, home</span>
         </a>

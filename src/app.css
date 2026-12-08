@@ -10,11 +10,11 @@
    video reels. Licences sit beside the files in
    static/fonts.
 
-   THE SWAP POINT. "JJ Display" is the display face: the logo, page titles and
-   short project titles. Finder (Brandsemut) is the face she chose; until her
-   licensed files arrive it is a free stand-in, Archivo (SIL OFL 1.1, Omnibus
-   Type) cut to one static instance at weight 850 and width 88%, the nearest
-   free match to Finder's proportions. To swap the face, replace the file
+   THE SWAP POINT. "JJ Display" is the display face: the logo, the JJ mark,
+   page titles and short project titles. It is Inter Tight (SIL OFL 1.1, The
+   Inter Project Authors) cut to one static instance at weight 900: her choice
+   for her headlines (12-07), and the operator's that day for the logo and the
+   mark too. To swap the face, replace the file
    (static/fonts/jj-display.woff2, named by this `src` and by "JJ Mark"'s
    below) and its licence; the family names, the `--font-display` token, the
    preload in app.html and every use of them stay as they are. The token is
@@ -213,11 +213,18 @@
 }
 /* Page titles and short project titles: 48px at 390, 64px at 1280, 0.95.
    A word is never wider than its column: "BORDERLANDS", her longest, is 7.27
-   times its size wide in capitals, so the step is capped at 13.72% of the
+   times its size wide in capitals in Inter Tight 900 (7.2728; 100 / 7.2728 is
+   13.75), so the step is capped at 13.72% of the
    title's container (`@container` on the title's column; with none, `cqi`
    reads the screen). On a phone 390 wide the column is 350px and the cap is
    48.02px, so her 48px stands; a narrower column (a 360px phone, or a
    browser with a 15px scrollbar) takes a smaller size rather than spill.
+   The width is only that exact with `text-rendering: geometricPrecision`:
+   without it Chromium on Linux rounds each glyph's advance to a whole pixel,
+   so a word's width swings with its size (7.22 to 7.41em for "BORDERLANDS",
+   and as much in the Archivo cut before), and at 45.96px, a 335px column's
+   cap, it ran 1px past the column. With it the word is 7.2728 to 7.2735em at
+   every size from 20px to 64px.
    The step itself is one variable, so About's headlines (which cap at their
    own longest word) read the same size. */
 :root {
@@ -231,6 +238,7 @@
   line-height: 0.95;
   letter-spacing: -0.01em;
   overflow-wrap: normal;
+  text-rendering: geometricPrecision;
 }
 /* A short project title on a grid card or a previous / next link: the
    display face between her card and banner sizes, 28px to 36px, so a title
@@ -246,6 +254,7 @@
   line-height: 0.95;
   letter-spacing: -0.01em;
   overflow-wrap: normal;
+  text-rendering: geometricPrecision;
 }
 /* H2: the positioning banner, 28px to 34px, 1.2. */
 @utility type-banner {
