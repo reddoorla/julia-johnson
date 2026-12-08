@@ -48,9 +48,16 @@ f["OS/2"].usWeightClass = 800  # the weight src/app.css registers it at
 f.flavor = "woff2"; f.save("jj-display.woff2")
 ```
 
-`src/lib/fonts.test.ts` reads the family name back out of the file, so a
-different file in its place fails `pnpm test` until the numbers above and
-below are re-measured for it and the test is updated with them.
+No gate test names the face: a swap is a design change and must not turn
+`pnpm test` red. The scaffold spec `tests/interaction/type-mark.spec.ts` goes
+red on a face whose cover and footer numbers were not re-measured (it did on
+the Archivo file put back), and the 360, 390 and 320 (24px) cases in
+`tests/interaction/type-system.spec.ts` go red on a cap that is too loose.
+
+The fallback stack in `--font-display` ("Arial Narrow", Impact) was chosen for
+the Archivo cut and kept: with the woff2 blocked, the fallback moves nothing
+on the page but the logo's own width (194.5px against 186.5px at 390), so the
+swap to the loaded face reflows nothing (#86 review, round 1).
 
 ## The JJ mark and the favicons
 
@@ -85,7 +92,7 @@ footer's leading of 0.73 makes its box the ink, which keeps its row at its old
 height (`src/lib/components/Footer.svelte`). The box's top meets the J's top
 when the leading is 2 × the J's top − the ascent + the descent's depth, in
 font units: 2 × 1490 − 1984 + 494 = 1490 of 2048 here (0.7275em), so 0.73 is
-within 5 units (in the Archivo cut, 2 × 688 − 878 + 210 = 708 of 1000, and
+about 5 units off (in the Archivo cut, 2 × 688 − 878 + 210 = 708 of 1000, and
 0.7). `tests/interaction/type-mark.spec.ts` measures both against the loaded
 face. Measure
 the J's top and the face's ascent and descent again after a swap.
@@ -136,24 +143,29 @@ open(f"{out}/favicon.svg", "w").write(square_svg(0.02))
 
 # PNGs: white JJ on a black tile, drawn by FreeType at 8x and scaled down.
 ttf = io.BytesIO(); font.flavor = None; font.save(ttf)
-def png(size, fill):
+def png(size, fill, gap=0.0):
+    # gap: extra space between the J's, in em, for the smallest sizes, where
+    # the first J's stem and the second J's hook otherwise blur together.
     S = size * 8
     img = Image.new("RGB", (S, S), INK_DARK)
-    scale = S * fill / max(w, h)                  # px per font unit
+    extra = gap * upm
+    ww = w + extra
+    scale = S * fill / max(ww, h)                 # px per font unit
     pil = ImageFont.truetype(io.BytesIO(ttf.getvalue()), size=round(scale * upm))
     asc = pil.getmetrics()[0]                    # FreeType draws from the ascender line
-    left = (S - w * scale) / 2 - x0 * scale
+    left = (S - ww * scale) / 2 - x0 * scale
     top = (S - h * scale) / 2 - y0 * scale       # y0 is -capHeight-ish (SVG axis)
     dr = ImageDraw.Draw(img)
     for i in range(2):
-        dr.text((left + i * adv * scale, top - asc), "J", font=pil, fill="#ffffff")
+        dr.text((left + i * (adv + extra) * scale, top - asc), "J", font=pil, fill="#ffffff")
     return img.resize((size, size), Image.LANCZOS)
 
+GAP16 = 0.08   # Inter Tight's J's nearly touched at 16px (#86 review, round 1)
 for name, size, fill in [("favicon-16.png", 16, 0.88), ("favicon-32.png", 32, 0.82),
                          ("favicon.png", 64, 0.82), ("apple-touch-icon.png", 180, 0.62),
                          ("icon-192.png", 192, 0.62), ("icon-512.png", 512, 0.62)]:
-    png(size, fill).save(f"{out}/{name}")
-ico = [png(s, 0.88 if s == 16 else 0.82) for s in (16, 32, 48)]
+    png(size, fill, GAP16 if size == 16 else 0.0).save(f"{out}/{name}")
+ico = [png(s, 0.88 if s == 16 else 0.82, GAP16 if s == 16 else 0.0) for s in (16, 32, 48)]
 ico[-1].save(f"{out}/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:-1])
 print(f"JJ: {w:.0f} x {h:.0f} units, advance {adv:.0f}")
 ```
