@@ -6,7 +6,7 @@
     "verify": "pnpm lint && pnpm check && pnpm build && pnpm test:a11y && pnpm test",
     "dev": "vite dev --host",
     "vite:dev": "vite dev --host",
-    "build": "vite build",
+    "build": "vite build && node scripts/check-parked-build.mjs",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
@@ -28,7 +28,6 @@
       "/",
       "/about",
       "/producing",
-      "/nairobi",
       "/producing/adidab",
       "/producing/mass-reveal-stream",
       "/producing/nba-2k-mart",
@@ -72,7 +71,7 @@
   "type": "module",
   "packageManager": "pnpm@12.5.1",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "dependencies": {
     "@lucide/svelte": "^1.17.0",

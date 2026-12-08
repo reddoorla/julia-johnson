@@ -67,7 +67,8 @@ source. It is the fastest way to recognise what a thing does.
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
 | [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
-| [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 4 |  |
+| [`parked-pages.ts`](../src/lib/parked-pages.ts) | `PARKED_PAGE_UIDS`, `PARKED_PAGE_IDS`, `isParkedPage`, `isParkedDoc` | — | Page documents the site does not show, though Prismic still publishes them |
+| [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 5 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
 | [`services.ts`](../src/lib/privacy/services.ts) | `SERVICE_HOSTS`, `maskComments`, `startsAnalytics`, `CSP_FALLBACK`, `cspAdmits`, `deriveBuildServices`, `withRuntime` | 26 |  |
 | [`cms-framing.ts`](../src/lib/security/cms-framing.ts) | `CMS_FRAMED_ROUTES`, `CMS_FRAME_ANCESTORS`, `isCmsFramedRoute`, `widenFrameAncestors` | — | Routes the CMS loads in an iframe from another origin. The Prismic Type Builder and Page Builder (https://*.prismic.io) frame /slice-simulator to render slice previews, and a local simulator URL (http://localhost:*) does the same while developing. Every other response is SAMEORIGIN with `frame-ancestors 'self'`, which made each preview read "Error". X-Frame-Options has no multi-origin form, so these routes carry none and name their framers in the CSP instead. The page renders nothing but the slices it is handed, so there is nothing on it to clickjack. Ported from reddoor-website, where it has been live since 2026-08-19 (src/lib/security/headers.ts there) |
@@ -91,4 +92,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-73 modules, 492 tests behind them.
+74 modules, 493 tests behind them.

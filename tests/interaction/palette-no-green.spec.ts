@@ -26,7 +26,7 @@ const isGreen = (rgba: number[]) => {
   return s >= 0.12 && h >= 75 && h <= 165;
 };
 
-for (const path of ["/", "/producing", "/about", "/nairobi", "/privacy"]) {
+for (const path of ["/", "/producing", "/about", "/producing/amazon-mgm-studios", "/privacy"]) {
   test(`${path} paints no green`, async ({ page }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
     await page.setViewportSize({ width: 1280, height: 800 });
