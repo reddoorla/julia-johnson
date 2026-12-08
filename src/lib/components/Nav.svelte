@@ -2,9 +2,12 @@
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import Menu from "@lucide/svelte/icons/menu";
   import X from "@lucide/svelte/icons/x";
+  import { afterNavigate } from "$app/navigation";
+  import { tick } from "svelte";
   import { trapFocus } from "$lib/actions/trapFocus";
   import { fade } from "$lib/transitions";
-  import type { NavItem } from "$lib/site-config";
+  import ThemeToggle from "./ThemeToggle.svelte";
+  import type { NavItem, NavLogo } from "$lib/site-config";
 
   interface NavLink {
     text: string;
@@ -21,9 +24,9 @@
      * Omit for a logo-only bar (the bare-template default; comes from
      * site-config). */
     items?: NavItem[];
-    /** The site logo (resolved from site-config); falls back to the "Logo"
-     * wordmark. */
-    logo?: { url: string; maxWidth?: string };
+    /** The site logo (resolved from site-config): her name set in the
+     * display face (`text`), or an image (`url`); falls back to "Logo". */
+    logo?: NavLogo;
   }
 
   let { navLinks = [], items = [], logo }: Props = $props();
@@ -39,11 +42,80 @@
   // route falls back to the site-config `items`/`logo` dropdown nav.
   const useNavLinks = $derived(navLinks.length > 0);
 
-  const openMenu = () => (isMenuOpen = true);
+  const openMenu = () => {
+    closedForNavigation = false;
+    isMenuOpen = true;
+  };
   const closeMenu = () => {
     isMenuOpen = false;
+    pendingHref = null;
     openMobileIndex = null;
   };
+
+  // A menu link that leaves the page keeps the menu up until the new page is
+  // in, and the menu closes in the same update (afterNavigate below). The page
+  // swap (src/lib/utils/pageSwap.ts) then fades the whole screen from the menu
+  // straight to the new page. Closed on the tap instead, the menu vanished in
+  // one frame (its fade is local to an inner {#if}, so it never plays) and the
+  // OLD page showed before the swap began: measured at 390, white menu, then 2
+  // frames of the old page, then the fade. While the new page loads, the
+  // tapped link shows it was taken (`pendingHref`, the menu `aria-busy`): on
+  // a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
+  // tap that will not navigate here (the page already showing, a modifier or
+  // `target` for a new tab, a download, another origin) closes at once, as it
+  // always did.
+  let closedForNavigation = false;
+  let pendingHref = $state<string | null>(null);
+  const closeForLink = (event: MouseEvent) => {
+    const link = event.currentTarget as HTMLAnchorElement;
+    const elsewhere =
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0 ||
+      (link.target && link.target !== "_self") ||
+      link.hasAttribute("download") ||
+      link.origin !== location.origin ||
+      link.pathname === location.pathname;
+    if (elsewhere) closeMenu();
+    else pendingHref = link.getAttribute("href");
+  };
+
+  /** The tapped link underlined and the rest dimmed, while its page loads.
+   *  60%, not less: her ink at 60% on the menu's white is 4.42:1, so a link
+   *  that can still be tapped stays readable (at 40% it was 2.46:1, round 2).
+   *  Forced colours drop the dim. One opacity class per state, so a child
+   *  link's own 80% is replaced rather than fought over. */
+  const pendingClass = (href: string | undefined, rest = "") =>
+    pendingHref === null
+      ? rest
+      : href === pendingHref
+        ? `${rest} underline underline-offset-8`
+        : " opacity-60 forced-colors:opacity-100";
+  const pendingLabel = $derived(
+    pendingHref === null
+      ? ""
+      : `Opening ${navLinks.find((l) => l.href === pendingHref)?.text ?? items.flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.href === pendingHref)?.label ?? "the page"}…`,
+  );
+
+  afterNavigate(async () => {
+    pendingHref = null;
+    if (!isMenuOpen) return;
+    const hadFocus = document.getElementById(MENU_ID)?.contains(document.activeElement) ?? false;
+    closedForNavigation = true;
+    closeMenu();
+    // SvelteKit blurs the tapped link and resets focus to <body>, but the
+    // menu was still up, and its focus trap's focusin pulled focus straight
+    // back into it. Do the reset again now the menu is gone: <body>, so the
+    // next Tab reaches the skip link, not the trigger.
+    if (!hadFocus) return;
+    await tick();
+    const body = document.body;
+    body.tabIndex = -1;
+    body.focus({ preventScroll: true });
+    body.removeAttribute("tabindex");
+  });
 
   /** The overlay's id, so the trigger and the Close can both point at it. The
    *  trigger unmounts while the menu is open and the overlay renders its own
@@ -89,7 +161,10 @@
 {#if useNavLinks}
   <!-- navLinks (per-route override) chrome: inline links on desktop,
        focus-trapped full-screen menu on mobile. -->
-  <nav class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4">
+  <nav
+    data-swap-keep="nav"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4"
+  >
     <a href="/" class="text-lg font-bold">Logo</a>
 
     <div class="hidden items-center gap-8 lg:flex">
@@ -118,14 +193,31 @@
 {:else}
   <!-- site-config (#71) chrome: logo + dropdown nav. -->
   <nav
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between bg-background/95 px-8 py-4 backdrop-blur-sm"
+    data-swap-keep="nav"
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-line bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
   >
-    <a href="/" class="flex items-center text-lg font-bold">
-      {#if logo}
+    <!-- The bar keeps the height her logotype image gave it (1501×462 at 150px
+         wide, 220px from lg: 46.17px and 67.71px tall), so <main>'s top
+         padding, the scroll padding and every page under it stay where they
+         were when the logo became type. -->
+    <a
+      href="/"
+      aria-label={logo && "text" in logo ? `${logo.text}, home` : undefined}
+      class="flex items-center text-lg font-bold {logo && 'text' in logo
+        ? 'min-h-[46.17px] lg:min-h-[67.71px]'
+        : ''}"
+    >
+      {#if logo && "text" in logo}
+        <!-- Her name in the display face, in capitals by transform. The link
+             is named "Julia Johnson, home" in her case: Chrome would put the
+             transform's capitals into a name from content. The name still
+             holds her visible words (WCAG 2.5.3). -->
+        <span class="type-logo" data-wordmark>{logo.text}</span>
+      {:else if logo}
         <img
           src={logo.url}
           alt="Home"
-          class="h-8 w-auto"
+          class="nav-wordmark h-auto w-[150px] lg:w-[220px]"
           style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
         />
       {:else}
@@ -176,11 +268,14 @@
               </ul>
             </li>
           {:else if item.href}
-            <li><a href={item.href}>{item.label}</a></li>
+            <li><a href={item.href} class="type-nav">{item.label}</a></li>
           {:else}
             <li><span>{item.label}</span></li>
           {/if}
         {/each}
+        <!-- Night and Day: the last item, in the bar from lg; the phone menu
+             has its own below. -->
+        <li class="-ml-2"><ThemeToggle /></li>
       </ul>
 
       {#if !isMenuOpen}
@@ -213,13 +308,19 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-8 bg-background lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{
+        onEscape: closeMenu,
+        // Closed by a navigation: no restore. trapFocus falls back to the
+        // trigger it captured at open, which has unmounted, so nothing moves
+        // and focus stays where the reset above puts it.
+        restoreFocus: () => (closedForNavigation ? null : openButtonEl),
+      }}
     >
       <button
         type="button"
-        class="group absolute top-4 right-8 flex min-h-11 min-w-11 items-center justify-center"
+        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -230,9 +331,14 @@
           <X size={24} />
         </span>
       </button>
+      <!-- Says which page is on its way while it loads; aria-busy alone
+           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
-        <a href={link.href} class="px-4 py-3" onclick={closeMenu}>{link.text}</a>
+        <a href={link.href} class="px-4 py-3{pendingClass(link.href)}" onclick={closeForLink}>
+          {link.text}
+        </a>
       {/each}
     </div>
   {:else}
@@ -241,13 +347,19 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
       transition:fade
-      use:trapFocus={{ onEscape: closeMenu, restoreFocus: () => openButtonEl }}
+      use:trapFocus={{
+        onEscape: closeMenu,
+        // Closed by a navigation: no restore. trapFocus falls back to the
+        // trigger it captured at open, which has unmounted, so nothing moves
+        // and focus stays where the reset above puts it.
+        restoreFocus: () => (closedForNavigation ? null : openButtonEl),
+      }}
     >
       <button
         type="button"
-        class="group absolute top-4 right-8 flex min-h-11 min-w-11 items-center justify-center"
+        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -258,6 +370,9 @@
           <X size={24} />
         </span>
       </button>
+      <!-- Says which page is on its way while it loads; aria-busy alone
+           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -275,7 +390,11 @@
             {#if openMobileIndex === i}
               {#each item.children as child, ci (ci)}
                 {#if child.href}
-                  <a href={child.href} class="px-4 py-2 opacity-80" onclick={closeMenu}>
+                  <a
+                    href={child.href}
+                    class="px-4 py-2{pendingClass(child.href, ' opacity-80')}"
+                    onclick={closeForLink}
+                  >
                     {child.label}
                   </a>
                 {:else}
@@ -285,11 +404,31 @@
             {/if}
           </div>
         {:else if item.href}
-          <a href={item.href} class="px-4 py-3" onclick={closeMenu}>{item.label}</a>
+          <a
+            href={item.href}
+            class="px-4 py-2 text-4xl font-medium transition-opacity{pendingClass(item.href)}"
+            onclick={closeForLink}
+          >
+            {item.label}
+          </a>
         {:else}
           <span class="px-4 py-3">{item.label}</span>
         {/if}
       {/each}
+      <ThemeToggle class="mt-6" />
     </div>
   {/if}
 {/if}
+
+<style>
+  /* Windows contrast themes repaint the nav's ground with the theme's Canvas
+     but leave an <img> as it is. The wordmark's ink is her black, so in a dark
+     theme it drew black on black (reddoorla/julia-johnson#9). The footer's JJ
+     mark has the mirror rule for a light theme. Chromium reports the theme's
+     lightness as prefers-color-scheme. */
+  @media (forced-colors: active) and (prefers-color-scheme: dark) {
+    .nav-wordmark {
+      filter: invert(1);
+    }
+  }
+</style>

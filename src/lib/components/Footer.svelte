@@ -20,9 +20,9 @@
     owner?: string;
   }
 
-  // Placeholder styling — restyle per project. `columns` (a per-route
-  // override) wins when a route supplies it; otherwise the site-config
-  // socials + rights line render (the fleet default chrome).
+  // Julia's footer: black ground, the JJ mark, socials, the rights line and
+  // the Reddoor credit, in one compact row from md. `columns` (a per-route override) still wins when a
+  // route supplies it.
   let { columns, socials = [], text, owner }: Props = $props();
 
   const isImage = (i: FooterItem): i is FooterImage => "image" in i;
@@ -73,65 +73,114 @@
   />
 {/snippet}
 
-<footer class="mt-auto w-full px-8 py-12">
-  {#if columns?.length}
-    <div class="flex flex-col sm:flex-row justify-between gap-8">
-      {#each columns as col, colIndex (colIndex)}
-        <div class="flex flex-col gap-2">
-          {#each col.items as item, itemIndex (itemIndex)}
-            {#if isImage(item)}
-              {#if item.href}
-                <a {...linkAttrs(item.href)}>{@render logo(item.image)}</a>
-              {:else}
-                {@render logo(item.image)}
-              {/if}
-            {:else if item.href}
-              <a {...linkAttrs(item.href)}>{item.text}</a>
-            {:else}
-              <p>{item.text}</p>
-            {/if}
-          {/each}
-        </div>
-      {/each}
-    </div>
-  {:else}
-    <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-4 sm:flex-row">
-      {#if known.length > 0}
-        <ul class="flex items-center gap-4">
-          <!-- Keyed by index: a network can repeat across footer blocks, and a
-               duplicate key throws each_key_duplicate at hydration. -->
-          {#each known as social, i (i)}
-            <li>
-              {#if social.href}
-                <a
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={social.meta.label}
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center hover:opacity-70"
-                >
-                  <BrandIcon platform={social.meta.platform} class="h-5 w-5" />
-                </a>
-              {:else}
-                <!-- No recovered url — render the glyph, but not as a dead link. -->
-                <span
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center"
-                  aria-label={social.meta.label}
-                  role="img"
-                >
-                  <BrandIcon platform={social.meta.platform} class="h-5 w-5" />
-                </span>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      <p class="text-sm text-secondary">
-        {text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}
-      </p>
-    </div>
-  {/if}
-  <p class="mt-6 text-center text-sm">
-    <a href={PRIVACY_PATH} class="underline hover:opacity-70">Privacy Policy</a>
+{#snippet legal()}
+  <!-- The rights line and the two links. One row with the mark and socials
+       from md; below md it wraps under them. -->
+  <p>{text ?? `© ${new Date().getFullYear()} ${owner ?? "Company Name"}`}</p>
+  <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <a href={PRIVACY_PATH} class="py-0.5 underline underline-offset-4 hover:text-ink-muted">
+      Privacy Policy
+    </a>
+    <!-- Reddoor Personal sites are not white-labelled: the credit is part of
+         the tier (decisions/2026-12-01-1640, workspace). tests/smoke
+         asserts it. -->
+    <a
+      href="https://reddoorla.com"
+      target="_blank"
+      rel="noopener"
+      class="py-0.5 underline underline-offset-4 hover:text-ink-muted"
+      data-testid="site-credit"
+    >
+      Site by Reddoor
+    </a>
   </p>
+{/snippet}
+
+<!-- Her black, like the page: the green is retired (brand sheet). A hairline
+     in the sheet's line colour, decoration only, marks where the page ends.
+     Black in both themes: `data-theme="night"` keeps Night's line and muted
+     ink inside it on a Day page (app.css), which its white mark needs. -->
+<footer data-theme="night" class="mt-auto w-full border-t border-line bg-black text-white">
+  <div class="mx-auto w-full max-w-7xl px-5 py-5 md:px-8">
+    {#if columns?.length}
+      <div class="flex flex-col sm:flex-row justify-between gap-8">
+        {#each columns as col, colIndex (colIndex)}
+          <div class="flex flex-col gap-2">
+            {#each col.items as item, itemIndex (itemIndex)}
+              {#if isImage(item)}
+                {#if item.href}
+                  <a {...linkAttrs(item.href)}>{@render logo(item.image)}</a>
+                {:else}
+                  {@render logo(item.image)}
+                {/if}
+              {:else if item.href}
+                <a {...linkAttrs(item.href)}>{item.text}</a>
+              {:else}
+                <p>{item.text}</p>
+              {/if}
+            {/each}
+          </div>
+        {/each}
+      </div>
+      <div
+        class="mt-6 flex flex-col gap-3 border-t border-line pt-5 text-sm sm:flex-row sm:items-center sm:justify-between"
+      >
+        {@render legal()}
+      </div>
+    {:else}
+      <!-- Compact: one row from md (mark, rights and links, socials), so a
+           short laptop gives the height back to the home reel. -->
+      <div class="flex flex-wrap items-center gap-x-8 gap-y-3">
+        <!-- The JJ mark signs the footer; her name stays in the nav. It is
+             text in the display face (type-mark), so a contrast theme
+             recolours it like any text. At 3.5rem its capitals are 41px tall,
+             about the old monogram image's 40, and leading 0.73 makes its box
+             the ink (static/fonts/README.md), so the footer's row keeps its
+             height. The link is named
+             by hidden text that starts with the visible "JJ", so a speech
+             user who says "click JJ" reaches it (WCAG 2.5.3, label in name),
+             and the rest says where it goes. -->
+        <a href="/" class="inline-flex min-h-11 min-w-11 shrink-0 items-center">
+          <span class="type-mark text-[3.5rem] leading-[0.73]" aria-hidden="true" data-jj-mark>
+            JJ
+          </span><span class="sr-only">JJ, Julia Johnson, home</span>
+        </a>
+        <div
+          class="order-last flex basis-full flex-col gap-2 text-sm sm:flex-row sm:items-center sm:justify-between md:order-none md:flex-1 md:basis-auto md:justify-start md:gap-x-8"
+        >
+          {@render legal()}
+        </div>
+        {#if known.length > 0}
+          <ul class="-mr-3 ml-auto flex items-center gap-1">
+            <!-- Keyed by index: a network can repeat across footer blocks, and a
+                 duplicate key throws each_key_duplicate at hydration. -->
+            {#each known as social, i (i)}
+              <li>
+                {#if social.href}
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={social.meta.label}
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-ink-muted"
+                  >
+                    <BrandIcon platform={social.meta.platform} class="h-6 w-6" />
+                  </a>
+                {:else}
+                  <!-- No recovered url — render the glyph, but not as a dead link. -->
+                  <span
+                    class="inline-flex min-h-11 min-w-11 items-center justify-center"
+                    aria-label={social.meta.label}
+                    role="img"
+                  >
+                    <BrandIcon platform={social.meta.platform} class="h-6 w-6" />
+                  </span>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+    {/if}
+  </div>
 </footer>

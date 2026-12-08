@@ -11,15 +11,13 @@ export const prerender = false;
 /** Indexable routes that exist in the FILESYSTEM rather than in Prismic.
  *
  *  Everything below is discovered by querying the CMS, which structurally
- *  cannot see a hard-coded route — so /contact, linked from the template's own
- *  chrome and returning 200, was missing from the sitemap entirely. It is also
- *  `prerender = false` (a form action cannot live on a prerendered route), so
- *  no build-output census would have caught it either. Emitted even on an
+ *  cannot see a hard-coded route, so /contact (the starter's form, restored by
+ *  the design pass) is listed here. Emitted even on an
  *  un-wired placeholder clone, because the route exists there too.
  *
  *  Only genuinely public, indexable routes belong here — never /dev/*, the
  *  slice simulator or /preview (see NOINDEX_PREFIXES in $lib/seo). */
-const STATIC_ROUTES = ["/contact", ...(PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH])];
+const staticRoutes = () => ["/contact", ...(PRIVACY_POLICY_DRAFT ? [] : [PRIVACY_PATH])];
 
 export const GET: RequestHandler = async ({ fetch, url }) => {
   const origin = url.origin;
@@ -30,13 +28,19 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // One entry per page document ("home" renders at "/"). Empty on an
   // unconfigured starter so the route works before Prismic is wired.
   type Entry = { path: string; lastmod?: string };
-  const pageEntries: Entry[] =
-    mirror || isPlaceholderRepo
-      ? []
-      : (await createClient({ fetch }).getAllByType("page")).map((page) => ({
-          path: page.uid === "home" ? "/" : `/${page.uid}`,
-          lastmod: new Date(page.last_publication_date ?? Date.now()).toISOString(),
-        }));
+  const client = mirror || isPlaceholderRepo ? null : createClient({ fetch });
+  const [pages, caseStudies] = client
+    ? await Promise.all([client.getAllByType("page"), client.getAllByType("case_study")])
+    : [[], []];
+  const lastmod = (d: { last_publication_date?: string | null }) =>
+    new Date(d.last_publication_date ?? Date.now()).toISOString();
+  const pageEntries: Entry[] = [
+    ...pages.map((page) => ({
+      path: page.uid === "home" ? "/" : `/${page.uid}`,
+      lastmod: lastmod(page),
+    })),
+    ...caseStudies.map((cs) => ({ path: `/producing/${cs.uid}`, lastmod: lastmod(cs) })),
+  ];
 
   // A static route carries no <lastmod>. While this was prerendered, build time
   // stood in for it; rendered per request, "now" would claim the page changed on
@@ -44,7 +48,7 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // for the whole sitemap. The element is optional, so omitting it is honest.
   const entries: Entry[] = [
     ...pageEntries,
-    ...(mirror ? [] : STATIC_ROUTES).map((path) => ({ path })),
+    ...(mirror ? [] : staticRoutes()).map((path) => ({ path })),
   ];
 
   const urls = entries.map(

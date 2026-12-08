@@ -45,8 +45,8 @@
   {/if}
 
   <header class="space-y-2">
-    <h1 class="text-3xl font-bold">Privacy Policy</h1>
-    <p class="text-secondary">Effective {effective}</p>
+    <h1 class="type-display" aria-label="Privacy Policy">Privacy Policy</h1>
+    <p class="text-ink-muted">Effective {effective}</p>
   </header>
 
   <p>

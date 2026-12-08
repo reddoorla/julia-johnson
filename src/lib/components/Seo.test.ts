@@ -1,7 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import Seo from "./Seo.svelte";
-import { SITE_NAME } from "$lib/seo";
+import { DEFAULT_DESCRIPTION, SITE_NAME } from "$lib/seo";
 
 afterEach(() => cleanup());
 
@@ -36,10 +36,21 @@ describe("Seo head output", () => {
     expect(attr('meta[property="og:locale"]')).toBe("en_US");
   });
 
+  // The site sets a DEFAULT_DESCRIPTION, so "no description" is a page that
+  // passes an empty one; a page that passes none gets the default.
   it("omits description tags when there is no description", () => {
-    render(Seo, base);
+    render(Seo, { ...base, description: "" });
     expect(head.querySelector('meta[name="description"]')).toBeNull();
     expect(head.querySelector('meta[property="og:description"]')).toBeNull();
+  });
+
+  // An empty Prismic Key Text field arrives as null, not undefined: every one
+  // of Julia's 11 documents has meta_description null, and each must still
+  // ship the site's description.
+  it("falls back to the site description when the CMS field is empty (null)", () => {
+    render(Seo, { ...base, description: null });
+    expect(attr('meta[name="description"]')).toBe(DEFAULT_DESCRIPTION);
+    expect(attr('meta[property="og:description"]')).toBe(DEFAULT_DESCRIPTION);
   });
 
   it("renders description across the three surfaces when present", () => {

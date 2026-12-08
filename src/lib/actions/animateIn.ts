@@ -114,8 +114,8 @@ export function animateIn(node: HTMLElement, param?: AnimateInParam) {
   // outranks every class. Left in place it stays the element's transition list
   // for the rest of the page's life — 2400ms of `opacity, transform` on the
   // reveal's curve — which silently disables the hover motion of anything that
-  // both reveals and reacts. A card asking for `transition-[box-shadow,translate]
-  // duration-200` gets neither channel: the inline list names `transform`, not
+  // both reveals and reacts. A card asking for a 200ms transition of box-shadow
+  // and translate gets neither channel: the inline list names `transform`, not
   // `translate`, and not `box-shadow`, so the hover just snaps.
   //
   // So the element is handed back to its stylesheet once the reveal is over.

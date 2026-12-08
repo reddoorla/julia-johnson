@@ -1,6 +1,7 @@
 import * as env from "$app/env/private";
 import { createIngestAction } from "@reddoorla/maintenance/forms";
 import { replyCopyFor } from "$lib/server/reply-copy";
+import siteConfig from "$lib/site-config.json";
 import type { Actions, PageServerLoad } from "./$types";
 
 // The root layout sets `prerender = "auto"`; a form `action` cannot run on a
@@ -10,9 +11,17 @@ export const prerender = false;
 
 // Plant a per-request timestamp for the bot timing screen. `title` flows to
 // the root layout's <Seo> (static routes set head via data, not their own tags).
+//
+// `ingestConfigured` says only that both ingest variables are SET; it cannot
+// see whether the endpoint accepts them, so it is never named "working". While
+// it is false the page says the form is not taking messages yet and disables
+// it, rather than letting a visitor type a message the action would refuse
+// with the starter's "unavailable" error (createIngestAction's fail(500)).
 export const load: PageServerLoad = () => ({
   formTs: Date.now(),
   title: "Contact",
+  ingestConfigured: Boolean(env.FORMS_INGEST_URL && env.FORMS_INGEST_TOKEN),
+  contactEmail: siteConfig.privacy?.contactEmail ?? "",
 });
 
 export const actions: Actions = {

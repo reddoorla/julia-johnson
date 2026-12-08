@@ -1,0 +1,74 @@
+{
+  "id": "photo_grid",
+  "type": "SharedSlice",
+  "name": "PhotoGrid",
+  "description": "A grid of photos that open larger when clicked",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A grid of photos that open larger when clicked",
+      "imageUrl": "",
+      "primary": {
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "Heading (optional, for screen readers if blank)",
+            "placeholder": ""
+          }
+        },
+        "columns": {
+          "type": "Select",
+          "config": {
+            "label": "Columns on wide screens (cropped grids only)",
+            "options": ["2", "3", "4", "6"],
+            "default_value": "3"
+          }
+        },
+        "aspect": {
+          "type": "Select",
+          "config": {
+            "label": "Crop (original keeps each photo's shape, in rows)",
+            "options": ["original", "portrait", "landscape", "square"],
+            "default_value": "original"
+          }
+        },
+        "photos": {
+          "type": "Group",
+          "config": {
+            "label": "Photos",
+            "repeat": true,
+            "fields": {
+              "image": {
+                "type": "Image",
+                "config": {
+                  "label": "Image",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "caption": {
+                "type": "Text",
+                "config": {
+                  "label": "Caption",
+                  "placeholder": ""
+                }
+              },
+              "size": {
+                "type": "Select",
+                "config": {
+                  "label": "Size (auto: a landscape first photo opens large)",
+                  "options": ["auto", "feature", "standard"],
+                  "default_value": "auto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

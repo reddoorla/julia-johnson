@@ -13,7 +13,9 @@
     /** The page title — used verbatim for <title> and og/twitter:title.
      *  Compose any "| Site" suffix before passing it in. */
     title: string;
-    description?: string;
+    /** Omitted or null (an empty Prismic Key Text field) falls back to the
+     *  site's DEFAULT_DESCRIPTION; "" opts the page out of description tags. */
+    description?: string | null;
     /** og:image source: a Prismic URL (cropped to the card canvas), an
      *  absolute URL, or a root-relative static asset (/og-default.png). */
     image?: string;
@@ -32,7 +34,7 @@
 
   let {
     title,
-    description = DEFAULT_DESCRIPTION,
+    description: descriptionProp,
     image,
     imageAlt,
     url,
@@ -43,6 +45,7 @@
     jsonLd,
   }: Props = $props();
 
+  const description = $derived(descriptionProp ?? DEFAULT_DESCRIPTION);
   const canonical = $derived(canonicalUrl(url));
   const origin = $derived(siteOrigin(url));
   const og = $derived(resolveOgImage(image, origin));

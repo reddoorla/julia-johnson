@@ -1,0 +1,49 @@
+{
+  "id": "credits",
+  "type": "SharedSlice",
+  "name": "Credits",
+  "description": "A list of roles and names",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A list of roles and names",
+      "imageUrl": "",
+      "primary": {
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "Heading (optional)",
+            "placeholder": ""
+          }
+        },
+        "credits": {
+          "type": "Group",
+          "config": {
+            "label": "Credits",
+            "repeat": true,
+            "fields": {
+              "role": {
+                "type": "Text",
+                "config": {
+                  "label": "Role",
+                  "placeholder": "e.g. Director"
+                }
+              },
+              "name": {
+                "type": "Text",
+                "config": {
+                  "label": "Name",
+                  "placeholder": ""
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "id": "video_grid",
+  "type": "SharedSlice",
+  "name": "VideoGrid",
+  "description": "A grid of click-to-play videos: uploaded files or YouTube links",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "A grid of click-to-play videos: uploaded files or YouTube links",
+      "imageUrl": "",
+      "primary": {
+        "heading": {
+          "type": "Text",
+          "config": {
+            "label": "Heading (optional)",
+            "placeholder": ""
+          }
+        },
+        "columns": {
+          "type": "Select",
+          "config": {
+            "label": "Columns (unused: each video takes its own shape, in rows)",
+            "options": ["1", "2", "3", "4"],
+            "default_value": "2"
+          }
+        },
+        "videos": {
+          "type": "Group",
+          "config": {
+            "label": "Videos",
+            "repeat": true,
+            "fields": {
+              "title": {
+                "type": "Text",
+                "config": {
+                  "label": "Title",
+                  "placeholder": "Names the video for screen readers"
+                }
+              },
+              "video": {
+                "type": "Link",
+                "config": {
+                  "label": "Video file",
+                  "allowTargetBlank": true,
+                  "placeholder": "Upload to the Media Library, or paste the file's web address (https://…/video.mp4)"
+                }
+              },
+              "embed": {
+                "type": "Embed",
+                "config": {
+                  "label": "YouTube link (instead of a file)"
+                }
+              },
+              "poster": {
+                "type": "Image",
+                "config": {
+                  "label": "Poster",
+                  "constraint": {},
+                  "thumbnails": []
+                }
+              },
+              "captions": {
+                "type": "Link",
+                "config": {
+                  "label": "Captions (.vtt file)",
+                  "select": "media",
+                  "allowTargetBlank": false
+                }
+              },
+              "shape": {
+                "type": "Select",
+                "config": {
+                  "label": "Shape (auto: the poster's shape, else 16:9)",
+                  "options": ["auto", "16:9", "9:16", "4:5", "1:1"],
+                  "default_value": "auto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

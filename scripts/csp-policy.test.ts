@@ -8,6 +8,8 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { SVELTE_EVENT_REPLAY_HASH } from "@reddoorla/maintenance/configs/svelte";
+import { createHash } from "node:crypto";
+import { FIRST_VISIT_SCRIPT } from "../src/lib/intro/first-visit-script.js";
 
 // The served policy is asserted where it is authored. Svelte 5 server-renders
 // `onload="this.__e=event"` (and onerror) on every element that takes an
@@ -33,9 +35,23 @@ describe("the template's Content-Security-Policy", () => {
     expect(scriptSrc).toContain(SVELTE_EVENT_REPLAY_HASH);
   });
 
-  // 'unsafe-hashes' widens hash matching to event handlers and nothing else, so
-  // only that one-liner is allowed. Paired with 'unsafe-inline' the guarantee
-  // is gone — every injected inline script would run too.
+  // The first-visit intro decides before the first paint, in an inline script
+  // hooks.server.ts injects into <head>. On a route whose policy is a header
+  // with a nonce, an unlisted inline script is dropped silently, so the
+  // policy must carry the hash of exactly the text that is injected.
+  it("allows the first-visit intro's inline script by the hash of its exact text", async () => {
+    const hash = `sha256-${createHash("sha256").update(FIRST_VISIT_SCRIPT).digest("base64")}`;
+    expect(scriptSrc).toContain(hash);
+    const { FIRST_VISIT_SCRIPT_HASH } = (await import("../sveltekit.config.js")) as {
+      FIRST_VISIT_SCRIPT_HASH: string;
+    };
+    expect(FIRST_VISIT_SCRIPT_HASH).toBe(hash);
+  });
+
+  // 'unsafe-hashes' widens hash matching to event handlers and nothing else;
+  // the replay stub is the one handler text expected to match. Paired with
+  // 'unsafe-inline' the guarantee is gone: every injected inline script and
+  // handler would run too.
   it("never pairs that with 'unsafe-inline'", () => {
     expect(scriptSrc).not.toContain("unsafe-inline");
   });
@@ -48,6 +64,26 @@ describe("the template's Content-Security-Policy", () => {
     );
     expect(source).toContain("SVELTE_EVENT_REPLAY_HASH");
     expect(source).not.toContain(SVELTE_EVENT_REPLAY_HASH);
+  });
+});
+
+// The theme script in app.html sets Day before first paint. Hashed here
+// independently of the config, from the file as it is, so a stale or missing
+// hash fails in milliseconds; tests/smoke/theme.spec.ts proves the browser runs it.
+describe("the theme script under this site's policy", () => {
+  const html = readFileSync(new URL("../src/app.html", import.meta.url), "utf8");
+  const body = html.match(/<script id="theme-init">([\s\S]*?)<\/script>/)?.[1];
+
+  it("is in app.html", () => {
+    expect(body).toBeTruthy();
+  });
+
+  it("is allowed by its exact hash", async () => {
+    const { createHash } = await import("node:crypto");
+    const hash = `sha256-${createHash("sha256")
+      .update((body ?? "").replaceAll("\r\n", "\n"))
+      .digest("base64")}`;
+    expect(scriptSrc).toContain(hash);
   });
 });
 

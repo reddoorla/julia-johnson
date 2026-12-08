@@ -80,12 +80,37 @@ describe("the keyboard-focus floor", () => {
     ].pop()?.[1];
     expect(style, "the floor's outline has no style, so it draws nothing").toBeDefined();
     expect(["none", "hidden"]).not.toContain(style);
-    const ring = [
-      ...floor.matchAll(/(?<![\w-])outline(?:-color)?:[^;]*var\(--color-([a-z0-9-]+)\)/g),
+    // Julia's site paints three grounds (white nav, black page and footer,
+    // the surface band), so its ring is currentColor: the element's own
+    // text colour, which theme-contrast.test.ts holds to AA on its ground. A
+    // fixed token ring was invisible on most of them. The @smoke test "every focus
+    // ring contrasts with its ground" measures the drawn ring on real pages.
+    const ringDecl = [
+      ...floor.matchAll(
+        /(?<![\w-])outline(?:-color)?:[^;]*?(currentColor|var\(--color-[a-z0-9-]+\))/gi,
+      ),
     ].pop()?.[1];
-    expect(ring, "the floor's outline colour is not a var(--color-*) theme token").toBeDefined();
+    expect(
+      ringDecl,
+      "the floor's outline colour is neither currentColor nor a theme token",
+    ).toBeDefined();
+    if (/^currentcolor$/i.test(ringDecl!)) {
+      // A currentColor ring is the element's text colour, so it must clear 3:1
+      // on each ground the site paints: white nav, black page and footer, and
+      // the surface band.
+      const PAIRS: [string, string][] = [
+        ["primary", "background"],
+        ["white", "black"],
+        ["white", "surface"],
+      ];
+      for (const [text, ground] of PAIRS) {
+        expect(contrast(text, ground), `${text} ring on ${ground}`).toBeGreaterThanOrEqual(3);
+      }
+      return;
+    }
+    const ring = /--color-([a-z0-9-]+)/.exec(ringDecl!)![1];
     for (const ground of ["background", "white"]) {
-      expect(contrast(ring!, ground), `${ring} ring on ${ground}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring, ground), `${ring} ring on ${ground}`).toBeGreaterThanOrEqual(3);
     }
   });
 });

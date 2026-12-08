@@ -74,16 +74,19 @@ export default { csp: { directives: { ...base } } };`,
   });
 });
 
-describe("the starter itself", () => {
-  it("lists forms, Netlify and the Vimeo its CSP admits, and no GA4 or fonts it never loads", async () => {
+// Julia's site, not the bare starter any more: the /contact form (restored by
+// the design pass, ask 7), the YouTube player its lite embeds load, and Vimeo trimmed from the
+// CSP because nothing uses it.
+describe("the site itself", () => {
+  it("lists the form, Netlify and the YouTube its CSP admits, and no Vimeo, GA4 or fonts it never loads", async () => {
     const starter = join(dirname(fileURLToPath(import.meta.url)), "..");
     expect(await collectBuildServices(starter)).toEqual({
       forms: true,
       newsletter: false,
       ga4: false,
       netlify: true,
-      vimeo: true,
-      youtube: false,
+      vimeo: false,
+      youtube: true,
       googleFonts: false,
       adobeFonts: false,
     });

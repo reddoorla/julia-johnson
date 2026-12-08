@@ -63,6 +63,14 @@ const navLinks = [
 ];
 
 describe("Nav — logo-only mode", () => {
+  it("sets a text logo as her name, linked home and named in her case", () => {
+    const { getByRole } = render(Nav, { items: [], logo: { text: "Julia Johnson" } });
+    const link = getByRole("link", { name: "Julia Johnson, home" });
+    expect(link.getAttribute("href")).toBe("/");
+    expect(link.querySelector("[data-wordmark]")?.textContent).toBe("Julia Johnson");
+    expect(link.querySelector("img")).toBeNull();
+  });
+
   it("renders no menu button without items", () => {
     const { queryByLabelText, getByText } = render(Nav);
     expect(getByText("Logo")).toBeTruthy();
@@ -91,14 +99,15 @@ describe("Nav — mobile menu", () => {
     expect(document.activeElement).toBe(getByLabelText("Close menu"));
   });
 
-  it("wraps Tab from the last link back to the close button", async () => {
+  it("wraps Tab from the last control back to the close button", async () => {
     const { getByLabelText, getByRole } = render(Nav, { items });
     await fireEvent.click(getByLabelText("Open menu"));
     await frame();
 
+    // The last focusable control, whatever it is (the theme toggle, since the toggle landed).
     const dialog = getByRole("dialog");
-    const links = Array.from(dialog.querySelectorAll("a"));
-    const last = links[links.length - 1];
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>("a, button"));
+    const last = controls[controls.length - 1];
     last.focus();
 
     const e = new KeyboardEvent("keydown", {

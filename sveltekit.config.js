@@ -1,7 +1,16 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import adapter from "@sveltejs/adapter-netlify";
 import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { SVELTE_EVENT_REPLAY_HASH } from "@reddoorla/maintenance/configs/svelte";
+import { FIRST_VISIT_SCRIPT } from "./src/lib/intro/first-visit-script.js";
+
+/**
+ * The first-visit intro's inline script, allowed by its own hash: computed
+ * here from the text hooks.server.ts injects, so the two cannot drift.
+ * @type {`sha256-${string}`}
+ */
+export const FIRST_VISIT_SCRIPT_HASH = `sha256-${createHash("sha256").update(FIRST_VISIT_SCRIPT).digest("base64")}`;
 
 const prismicConfig = JSON.parse(
   readFileSync(new URL("./prismic.config.json", import.meta.url), "utf-8"),
@@ -72,6 +81,21 @@ const originOf = (value) => {
   }
 };
 export const productionOrigin = originOf(process.env.URL) ?? null;
+
+// The theme script in app.html (`<script id="theme-init">`) sets Day on <html>
+// before first paint. script-src has no 'unsafe-inline' and kit nonces only
+// its own scripts, so it is allowed by its hash, computed here from the file
+// rather than transcribed: an edit to the script changes the hash with it. No
+// script there means no hash, and a build that would ship a blocked script.
+const appHtml = readFileSync(new URL("./src/app.html", import.meta.url), "utf-8");
+const themeScript = appHtml.match(/<script id="theme-init">([\s\S]*?)<\/script>/);
+if (!themeScript) {
+  throw new Error(
+    'src/app.html has no <script id="theme-init">; the theme cannot be set before paint.',
+  );
+}
+/** @type {`sha256-${string}`} */
+export const THEME_SCRIPT_HASH = `sha256-${createHash("sha256").update(themeScript[1].replaceAll("\r\n", "\n")).digest("base64")}`;
 
 // SvelteKit 3 refuses `svelte.config.js` (`config_file_unsupported`): its
 // configuration is passed to the `sveltekit(...)` plugin in vite.config.ts,
@@ -149,7 +173,6 @@ const config = {
         "https://static.cdn.prismic.io",
         "https://prismic.io/prismic-toolbar/",
         "https://html2canvas.hertzen.com/dist/html2canvas.min.js",
-        "https://player.vimeo.com",
         // Svelte 5 server-renders `onload="this.__e=event"` (and onerror) on
         // every element carrying an attribute spread — i.e. every
         // `<img {...getImageProps(field)} />` the Prismic helpers produce.
@@ -187,21 +210,31 @@ const config = {
         // workaround.
         "unsafe-hashes",
         SVELTE_EVENT_REPLAY_HASH,
+        // The theme script in app.html, by its computed hash (above).
+        THEME_SCRIPT_HASH,
         // Cloudflare Turnstile contact-form widget (enable via PUBLIC_TURNSTILE_SITE_KEY).
         "https://challenges.cloudflare.com",
+        // The first-visit intro's pre-paint script (src/lib/intro/first-visit-script.js).
+        FIRST_VISIT_SCRIPT_HASH,
       ],
       // Google Fonts stylesheet host (paired with fonts.gstatic.com under
       // font-src). Self-hosted fonts need nothing extra.
       "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
-      "img-src": ["self", "data:", "https://*.prismic.io"],
+      // i.ytimg.com: the YouTube poster a lite embed shows before it is clicked
+      // (LiteYouTube.svelte) when the editor gave no poster of their own.
+      "img-src": ["self", "data:", "https://*.prismic.io", "https://i.ytimg.com"],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
-      "media-src": ["self", "https://*.vimeocdn.com", "https://*.prismic.io"],
+      // Julia's native videos: Prismic's media library now, Cloudflare R2 later
+      // (add the R2 host here when they move). Vimeo is trimmed: nothing uses it.
+      "media-src": ["self", "https://*.prismic.io"],
       "frame-src": [
         "self",
         `https://${prismicRepository}.prismic.io`,
-        "https://player.vimeo.com",
+        // YouTube's privacy-enhanced player, loaded only when a visitor
+        // presses play on a lite embed (LiteYouTube.svelte).
+        "https://www.youtube-nocookie.com",
         // Cloudflare Turnstile renders its challenge in an iframe from this host.
         "https://challenges.cloudflare.com",
       ],

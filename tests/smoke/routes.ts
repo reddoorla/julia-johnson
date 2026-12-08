@@ -1,3 +1,4 @@
+import { INTRO_SEEN_KEY } from "../../src/lib/intro/first-visit-script.js";
 // Committed per-site smoke manifest. `tests/smoke/pages.spec.ts` iterates this
 // list, asserting each route returns its expected status and paints a hydration
 // marker with no console errors. This ships the SAFE DEFAULT every reddoor-starter
@@ -67,6 +68,31 @@ export const HYDRATED = "html[data-hydrated]";
  *  roalson-interests), and the old server-rendered marker never paid for it. */
 export const HYDRATION_TIMEOUT = 20_000;
 
+/** Julia's pages beyond home: her three nav pages and the seven case studies,
+ *  in the Producing grid's order. Each is a Prismic document, so they join
+ *  the list only once a real repository is wired. */
+export const CASE_STUDY_UIDS = [
+  "adidab",
+  "mass-reveal-stream",
+  "nba-2k-mart",
+  "borderlands",
+  "ho2k",
+  "amazon-mgm-studios",
+  "wwe-2k",
+];
+const SITE_ROUTES: SmokeRoute[] = [
+  { path: "/about", name: "about", hydrationMarker: HYDRATED },
+  { path: "/producing", name: "producing", hydrationMarker: HYDRATED },
+  { path: "/nairobi", name: "nairobi", hydrationMarker: HYDRATED },
+  ...CASE_STUDY_UIDS.map((uid) => ({
+    path: `/producing/${uid}`,
+    name: `case study ${uid}`,
+    hydrationMarker: HYDRATED,
+  })),
+];
+
+export { isPlaceholderRepo };
+
 export const smokeRoutes: SmokeRoute[] = [
   isPlaceholderRepo
     ? // Bare starter: home intentionally 404s until Prismic is wired (see the
@@ -80,4 +106,41 @@ export const smokeRoutes: SmokeRoute[] = [
       }
     : { path: "/", name: "home", hydrationMarker: HYDRATED },
   { path: "/privacy", name: "privacy policy", hydrationMarker: HYDRATED },
+  { path: "/contact", name: "contact form", hydrationMarker: HYDRATED },
+  ...(isPlaceholderRepo ? [] : SITE_ROUTES),
 ];
+
+/** A browser that has already seen the first-visit intro
+ *  (src/lib/components/FirstVisitIntro.svelte), for a test about the home page
+ *  itself rather than the intro: a fresh browser landing on `/` first sees the
+ *  intro's cover and lightbox over it. Call before `page.goto`. */
+export async function asReturningVisitor(page: import("@playwright/test").Page): Promise<void> {
+  await page.addInitScript((key) => {
+    try {
+      localStorage.setItem(key, "1");
+    } catch {
+      // Site data blocked: the head script cannot read the flag either, so
+      // no intro starts.
+    }
+  }, INTRO_SEEN_KEY);
+}
+
+/** The first family an element is set in, and whether the page loaded a face
+ *  of that family. A family with no loaded face falls back to a system font
+ *  with no error anywhere (tests/smoke/fonts.spec.ts). */
+export async function faceOf(
+  locator: import("@playwright/test").Locator,
+): Promise<{ family: string; loaded: boolean }> {
+  return locator.evaluate(async (el) => {
+    await document.fonts.ready;
+    const s = getComputedStyle(el);
+    const family = s.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+    // Ask for it, so a face not yet painted (the cover's, once it is gone) is
+    // fetched too.
+    await document.fonts.load(`${s.fontStyle} ${s.fontWeight} 16px "${family}"`).catch(() => []);
+    const loaded = [...document.fonts].some(
+      (f) => f.family.replace(/["']/g, "") === family && f.status === "loaded",
+    );
+    return { family, loaded };
+  });
+}
