@@ -18,7 +18,7 @@ const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]>
     locate: (page) =>
       page
         .getByRole("contentinfo")
-        .getByRole("link", { name: "Julia Johnson, home" })
+        .getByRole("link", { name: /^JJ, Julia Johnson, home$/ })
         .locator("[data-jj-mark]"),
   },
 ];

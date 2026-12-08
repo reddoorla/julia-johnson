@@ -5,8 +5,9 @@
 @source not "../capture";
 
 /* Her three families (her type spec, email of 2026-12-03), self-hosted as
-   woff2 with `font-display: swap` and preloaded in app.html, so nothing waits
-   on a third party beside the video reels. Licences sit beside the files in
+   woff2 with `font-display: swap` (the cover's "JJ Mark" alone blocks, below)
+   and preloaded in app.html, so nothing waits on a third party beside the
+   video reels. Licences sit beside the files in
    static/fonts.
 
    THE SWAP POINT. "JJ Display" is the display face: the logo, page titles and
@@ -14,10 +15,12 @@
    licensed files arrive it is a free stand-in, Archivo (SIL OFL 1.1, Omnibus
    Type) cut to one static instance at weight 850 and width 88%, the nearest
    free match to Finder's proportions. To swap the face, replace the file
-   behind this one `src` (static/fonts/jj-display.woff2) and its licence;
-   the family name, the `--font-display` token, the preload in app.html and
-   every use of them stay as they are. The token is the other lever: point
-   it at another family to try one without touching this face. */
+   (static/fonts/jj-display.woff2, named by this `src` and by "JJ Mark"'s
+   below) and its licence; the family names, the `--font-display` token, the
+   preload in app.html and every use of them stay as they are. The token is
+   the other lever: point it at another family to try one without touching
+   this face, except on the first-visit cover, whose mark reads "JJ Mark"
+   first. */
 @font-face {
   font-family: "JJ Display";
   font-style: normal;

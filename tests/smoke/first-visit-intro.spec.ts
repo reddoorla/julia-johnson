@@ -40,8 +40,8 @@ test.describe("the first-visit intro", () => {
           .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
           .map((f) => f.display),
       );
-      // The stylesheet can be attached twice around hydration, so the face
-      // can be listed twice: every copy must block.
+      // The face can be listed twice (seen once in five `pnpm verify` runs on
+      // the preview build, 2026-12-07): every copy must block.
       expect(faces.length).toBeGreaterThan(0);
       expect(new Set(faces)).toEqual(new Set(["block"]));
     },
@@ -138,7 +138,7 @@ test.describe("the first-visit intro", () => {
       await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
       await page
         .getByRole("contentinfo")
-        .getByRole("link", { name: "Julia Johnson, home" })
+        .getByRole("link", { name: /^JJ, Julia Johnson, home$/ })
         .click();
       await expect(page).toHaveURL(/\/$/);
       await expect(cover(page)).toBeHidden();
