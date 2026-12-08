@@ -244,7 +244,7 @@
      where the 60% white rim alone would not show). Below md they sit in the
      row under the photo, either side of any caption, so they cover none of
      it; from md, and on any short screen, they sit over its sides. Hover
-     fills with coat: a fill, never text (app.css). */
+     fills with white and turns the glyph black (16.7:1). */
   .viewer-arrow {
     position: absolute;
     display: flex;
@@ -263,8 +263,8 @@
       border-color 200ms;
   }
   .viewer-arrow:hover {
-    background: var(--color-coat);
-    border-color: var(--color-coat);
+    background: var(--color-white);
+    border-color: var(--color-white);
     color: var(--color-black);
   }
   /* A short screen (a landscape phone, or 400% zoom: 1280×800 is 320×200)

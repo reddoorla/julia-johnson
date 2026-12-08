@@ -30,12 +30,12 @@ const AA_NORMAL_TEXT = 4.5;
 /** Tokens the template renders as text on a LIGHT ground. */
 // `ground` is text on an `ink` fill (VideoGrid's "show more" on hover): on
 // Night that is black on white.
-const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "accent", "ground"] as const;
+const LIGHT_GROUND_TEXT = ["secondary", "primary", "dark", "black", "ground"] as const;
 /** The light grounds those land on. */
 const LIGHT_GROUNDS = ["background", "white"] as const;
 
 /** Tokens the template renders as text on a DARK ground. */
-const DARK_GROUND_TEXT = ["white", "ink-muted", "sandstone", "ink", "link"] as const;
+const DARK_GROUND_TEXT = ["white", "ink-muted", "ink"] as const;
 /** The dark grounds those land on. */
 const DARK_GROUNDS = ["primary", "dark", "black", "surface", "ground"] as const;
 
@@ -242,7 +242,7 @@ describe("Day's contrast", () => {
   const dayToken = (token: string) => toRgb(day[token] ?? colors[token], token);
 
   it.each(
-    ["ink", "ink-muted", "link"].flatMap((text) =>
+    ["ink", "ink-muted"].flatMap((text) =>
       ["ground", "surface"].map((ground) => ({ text, ground })),
     ),
   )("text-$text on bg-$ground meets AA in Day", ({ text, ground }) => {
@@ -257,7 +257,7 @@ describe("Day's contrast", () => {
   });
 
   it("moves the page: Day's ground and ink differ from Night's", () => {
-    for (const token of ["ground", "ink", "link", "surface", "ink-muted"])
+    for (const token of ["ground", "ink", "surface", "ink-muted"])
       expect(day[token], token).not.toBe(colors[token]);
   });
 
@@ -265,5 +265,57 @@ describe("Day's contrast", () => {
     const night = themeBlock("night");
     expect(Object.keys(night).sort()).toEqual(Object.keys(day).sort());
     for (const [token, value] of Object.entries(night)) expect(value, token).toBe(colors[token]);
+  });
+});
+
+/**
+ * Her palette is desaturated: black, white and warm greys on her black's own
+ * hue (the operator, 2026-12-08: "kill the nairobi colors, happy with just a
+ * desaturated palette"). This is the decision itself, not a pinned value: a
+ * colour token above the ceiling is a Nairobi colour, or any other accent,
+ * coming back. Her black #1f1e1a is OKLCH chroma 0.008 and the line grey
+ * 0.011; the Nairobi accents were 0.05 (sand) to 0.12 (coat).
+ */
+const CHROMA_CEILING = 0.012;
+
+/** OKLCH chroma of an sRGB colour (Ottosson's OKLab). */
+function chroma([r8, g8, b8]: Rgb): number {
+  const [r, g, b] = [r8, g8, b8].map((c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return Math.hypot(a, bb);
+}
+
+describe("a desaturated palette", () => {
+  it("measures chroma: grey is 0, her black is under the ceiling, coat is over it", () => {
+    expect(chroma([128, 128, 128])).toBeLessThan(0.0005);
+    expect(chroma(toRgb("#1f1e1a", "black"))).toBeLessThan(CHROMA_CEILING);
+    expect(chroma(toRgb("#c47a45", "coat"))).toBeGreaterThan(0.1);
+  });
+
+  const all = [
+    ...Object.entries(colors).map(([t, v]) => ({ where: "@theme", t, v })),
+    ...["day", "night"].flatMap((name) =>
+      Object.entries(themeBlock(name)).map(([t, v]) => ({ where: name, t, v })),
+    ),
+  ].filter(({ t }) => !["transparent", "current"].includes(t));
+
+  it("reads every colour token", () => {
+    expect(all.length).toBeGreaterThan(20);
+  });
+
+  it.each(all)("--color-$t ($where) is grey", ({ where, t, v }) => {
+    const c = chroma(toRgb(v, t));
+    expect(
+      c,
+      `--color-${t} in ${where} is ${v}, OKLCH chroma ${c.toFixed(3)}, over ${CHROMA_CEILING}. ` +
+        `Her palette is black, white and warm greys: no accent colour.`,
+    ).toBeLessThanOrEqual(CHROMA_CEILING);
   });
 });

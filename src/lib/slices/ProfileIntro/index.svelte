@@ -78,7 +78,7 @@
               >
                 <span class="type-kicker">{section.label}</span>
                 <ChevronDown
-                  class="shrink-0 stroke-coat transition-transform duration-300 {isOpen
+                  class="shrink-0 stroke-ink-muted transition-transform duration-300 {isOpen
                     ? 'rotate-180'
                     : ''}"
                   size={20}

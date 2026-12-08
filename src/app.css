@@ -91,36 +91,29 @@
   --color-light: #f3f3f4;
   --color-primary: #1f1e1a;
   --color-dark: #1f1e1a;
-  /* Dust, the sheet's Day ink-muted: 5.53:1 on white. */
-  --color-secondary: #756658;
-  /* Saddle, the sheet's Day accent: 6.29:1 on white. Was forest. */
-  --color-accent: #8c5133;
+  /* Day's muted grey, Day `ink-muted`: 5.50:1 on white. */
+  --color-secondary: #6a6964;
 
-  /* The two themes' moving roles (the sheet's tokens.json `ground`, `ink`
-     and `accent`). These are Night's values, the default; `[data-theme="day"]`
+  /* The two themes' moving roles (the sheet's `ground` and `ink`). These are Night's values, the default; `[data-theme="day"]`
      below swaps them, with surface, line and ink-muted, for Day's. A page
      sits on `ground` with `ink` text; `black` and `white` stay her two fixed
      colours, for the video letterboxes, the viewer and the white panels. */
   --color-ground: #1f1e1a;
   --color-ink: #ffffff;
-  /* A link's colour: sandstone on Night (7.85:1), saddle on Day (6.29:1). */
-  --color-link: #e2a577;
 
-  /* The sheet's Night roles. No green: the operator retired forest
-     ("white black and nairobi are her colors", 2026-12-01). */
+  /* The sheet's Night roles. Her palette is black, white and warm greys on
+     her black's own hue (OKLCH hue about 95, chroma under 0.012): the
+     operator dropped the Nairobi colours on 2026-12-08 ("happy with just a
+     desaturated palette"), so a link is `ink` and underlined, and a chevron,
+     arrow or rule is `ink-muted`. theme-contrast.test.ts fails any colour
+     token above that chroma. */
   /* A raised area one step off black: the Producing title band, a panel. */
   --color-surface: #292823;
   /* Hairline dividers: decoration only, under 3:1. */
   --color-line: #3d3b35;
-  /* Stone: captions, credits, secondary text on black (5.46:1) and on
-     surface (4.83:1). Replaces bone-muted. */
-  --color-ink-muted: #9d9282;
-  /* Coat, Nairobi's own colour: a FILL and icon colour (chevrons, arrows,
-     rules), never text on white (3.38:1). Replaces rust. */
-  --color-coat: #c47a45;
-  /* Sandstone, the Night accent: links and the current nav item on black
-     (7.85:1). Never text on white (2.13:1). */
-  --color-sandstone: #e2a577;
+  /* Night's muted grey: captions, credits, secondary text, and the
+     chevrons, arrows and rules, on black (5.48:1) and on surface (4.86:1). */
+  --color-ink-muted: #95948e;
 
   /* Tailwind 4.3 writes 13 of its palette entries with a `none` hue — every
      neutral, zinc-50 and mauve-50, e.g. neutral-900 is `oklch(20.5% 0 none)`.
@@ -487,20 +480,18 @@ main > section.hero-band:first-child {
   [data-theme="day"] {
     --color-ground: #ffffff;
     --color-ink: #1f1e1a;
-    --color-link: #8c5133;
     /* Day's surface is the `light` token, #f3f3f4. */
     --color-surface: #f3f3f4;
     --color-line: #e0e1e4;
-    /* Dust: 5.53:1 on white, 4.99 on surface. */
-    --color-ink-muted: #756658;
+    /* Day's muted grey: 5.50:1 on white, 4.96 on surface. */
+    --color-ink-muted: #6a6964;
   }
   [data-theme="night"] {
     --color-ground: #1f1e1a;
     --color-ink: #ffffff;
-    --color-link: #e2a577;
     --color-surface: #292823;
     --color-line: #3d3b35;
-    --color-ink-muted: #9d9282;
+    --color-ink-muted: #95948e;
   }
   /* Scrollbars and form controls follow the theme. */
   :root {
