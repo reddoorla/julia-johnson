@@ -1,10 +1,14 @@
 import { error, redirect } from "@sveltejs/kit";
 
 import { loadPage } from "$lib/page-load";
+import { isParkedPage } from "$lib/parked-pages";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
 
 export async function load({ params, fetch, cookies }) {
   if (params.uid === "home") redirect(308, "/");
+  // A parked page is still published in Prismic but is not on this site; its
+  // address goes home (see $lib/parked-pages). Checked before the CMS is asked.
+  if (isParkedPage(params.uid)) redirect(301, "/");
 
   // See the root route: an unconfigured template answers 404 rather than
   // asking a repository that does not exist.
@@ -22,5 +26,7 @@ export async function entries() {
   if (isPlaceholderRepo) return [];
 
   const pages = await createClient().getAllByType("page");
-  return pages.filter((page) => page.uid !== "home").map((page) => ({ uid: page.uid }));
+  return pages
+    .filter((page) => page.uid !== "home" && !isParkedPage(page.uid))
+    .map((page) => ({ uid: page.uid }));
 }

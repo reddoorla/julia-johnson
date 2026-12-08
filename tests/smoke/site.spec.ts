@@ -73,7 +73,7 @@ test(
 test.describe("with her content", () => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
 
-  test("the nav reaches all four pages", { tag: "@smoke" }, async ({ page }) => {
+  test("the nav reaches all three pages", { tag: "@smoke" }, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await asReturningVisitor(page);
     await page.goto("/");
@@ -82,7 +82,6 @@ test.describe("with her content", () => {
     for (const [name, path] of [
       ["About", "/about"],
       ["Producing", "/producing"],
-      ["Nairobi", "/nairobi"],
       // Contact took Email's place (design pass, ask 7); the mailto moved to
       // the contact page as a secondary link.
       ["Contact", "/contact"],
@@ -192,11 +191,28 @@ for (const route of smokeRoutes.filter((r) => (r.expectStatus ?? 200) === 200)) 
   });
 }
 
+// Nairobi's page is parked (2026-12-08, $lib/parked-pages): Prismic still
+// publishes it, so only the code keeps it off her site. Its address answers a
+// permanent redirect home, and the nav no longer offers it.
+test(
+  "the parked /nairobi redirects home and is not in the nav",
+  { tag: "@smoke" },
+  async ({ page, request }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const res = await request.get("/nairobi", { maxRedirects: 0 });
+    expect(res.status()).toBe(301);
+    expect(new URL(res.headers()["location"], "http://x").pathname).toBe("/");
+    await page.goto("/nairobi");
+    await expect(page).toHaveURL("/");
+    await expect(page.getByRole("link", { name: "Nairobi" })).toHaveCount(0);
+  },
+);
+
 // The photo viewer is a dialog the page-level axe audit never opens, so it is
 // audited open here: its counter and controls must read on the panel's ground.
 test("the open photo viewer passes axe", { tag: "@smoke" }, async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-  await page.goto("/nairobi");
+  await page.goto("/producing/amazon-mgm-studios");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   await page
     .getByRole("button", { name: /^Open larger:/ })
@@ -244,7 +260,6 @@ test.describe("focus rings, as most visitors see them", () => {
     ["/", true],
     ["/", false],
     ["/about", false],
-    ["/nairobi", false],
     ["/producing/amazon-mgm-studios", false],
     ["/producing/adidab", false],
   ] as const) {

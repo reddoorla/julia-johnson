@@ -117,3 +117,23 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
     ]);
   });
 });
+
+// Nairobi's page is parked (2026-12-08): still published in Prismic, so the
+// CMS query returns it, and the sitemap must not offer an address that
+// redirects home.
+describe("GET /sitemap.xml with a parked page published", () => {
+  it("leaves the parked page out and keeps the rest", async () => {
+    prismic.isPlaceholderRepo = false;
+    prismic.getAllByType.mockImplementation(async (type: string) =>
+      type === "case_study"
+        ? []
+        : [
+            { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
+            { uid: "nairobi", last_publication_date: "2026-09-01T00:00:00Z" },
+          ],
+    );
+    const found = locs(await body("https://www.example.com"));
+    expect(found).toContain("https://www.example.com/about");
+    expect(found).not.toContain("https://www.example.com/nairobi");
+  });
+});

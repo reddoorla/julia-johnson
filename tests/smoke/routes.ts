@@ -83,7 +83,6 @@ export const CASE_STUDY_UIDS = [
 const SITE_ROUTES: SmokeRoute[] = [
   { path: "/about", name: "about", hydrationMarker: HYDRATED },
   { path: "/producing", name: "producing", hydrationMarker: HYDRATED },
-  { path: "/nairobi", name: "nairobi", hydrationMarker: HYDRATED },
   ...CASE_STUDY_UIDS.map((uid) => ({
     path: `/producing/${uid}`,
     name: `case study ${uid}`,

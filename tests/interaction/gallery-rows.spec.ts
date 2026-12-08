@@ -5,7 +5,7 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 // first build let a row of four share one 366px line, at 74.7px each (measured):
 // the slivers Squarespace showed on House of 2K (69px). Geometry, so this is
 // scaffold tier.
-for (const path of ["/producing/nba-2k-mart", "/nairobi", "/producing/borderlands"]) {
+for (const path of ["/producing/nba-2k-mart", "/producing/borderlands"]) {
   test(`${path} at 390: no photo in an uncropped gallery is narrower than a third of the screen`, async ({
     page,
   }) => {
@@ -20,16 +20,3 @@ for (const path of ["/producing/nba-2k-mart", "/nairobi", "/producing/borderland
     expect(Math.min(...widths)).toBeGreaterThan(390 / 3);
   });
 }
-
-// A portrait alone is no larger than in a row, only lonelier, so an uncropped
-// gallery opens alone only on a landscape. Nairobi's first photo is portrait.
-test("/nairobi at 1280: a portrait first photo shares its row", async ({ page }) => {
-  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/nairobi");
-  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-  const tops = await page
-    .locator("main [role=listitem] button")
-    .evaluateAll((els) => els.slice(0, 2).map((el) => Math.round(el.getBoundingClientRect().top)));
-  expect(tops[0]).toBe(tops[1]);
-});
