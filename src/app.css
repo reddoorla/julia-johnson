@@ -6,6 +6,15 @@
 /* The docs are prose: a class named in them (the work journal quotes many)
    would ship as CSS no page uses (reddoorla/julia-johnson#93). */
 @source not "../docs";
+/* Tests are not markup either: a class named in a test's comment or selector
+   would ship as dead CSS (reddoorla/julia-johnson#94). A class a test names
+   that a page really uses is still found in the page's own source. */
+@source not "../tests";
+@source not "../**/*.{test,spec}.{js,ts}";
+@source not "./lib/slices/_test-fixtures.ts";
+/* Scripts are tooling, never served (the Figma-compare README and helper
+   named `sticky`, which pages use only as `lg:sticky`). */
+@source not "../scripts";
 
 /* Her three families (her type spec, email of 2026-12-03), self-hosted as
    woff2 with `font-display: swap` (the cover's "JJ Mark" alone blocks, below)
