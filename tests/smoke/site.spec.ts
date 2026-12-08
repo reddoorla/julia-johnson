@@ -202,9 +202,15 @@ test(
     const res = await request.get("/nairobi", { maxRedirects: 0 });
     expect(res.status()).toBe(301);
     expect(new URL(res.headers()["location"], "http://x").pathname).toBe("/");
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await asReturningVisitor(page);
     await page.goto("/nairobi");
     await expect(page).toHaveURL("/");
-    await expect(page.getByRole("link", { name: "Nairobi" })).toHaveCount(0);
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    // A pass needs the nav seen first: an absent nav would show no Nairobi too.
+    const nav = page.getByRole("navigation").first();
+    await expect(nav.getByRole("link", { name: "About", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Nairobi" })).toHaveCount(0);
   },
 );
 

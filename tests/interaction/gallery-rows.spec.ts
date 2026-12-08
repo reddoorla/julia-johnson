@@ -20,3 +20,17 @@ for (const path of ["/producing/nba-2k-mart", "/producing/borderlands"]) {
     expect(Math.min(...widths)).toBeGreaterThan(390 / 3);
   });
 }
+
+// A portrait alone is no larger than in a row, only lonelier, so an uncropped
+// gallery opens alone only on a landscape. nba-2k-mart's first photo is portrait
+// (Nairobi's was, until that page was parked on 2026-12-08).
+test("/producing/nba-2k-mart at 1280: a portrait first photo shares its row", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/producing/nba-2k-mart");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const tops = await page
+    .locator("main [role=listitem] button")
+    .evaluateAll((els) => els.slice(0, 2).map((el) => Math.round(el.getBoundingClientRect().top)));
+  expect(tops[0]).toBe(tops[1]);
+});

@@ -59,12 +59,13 @@ for (const size of [
 // the bar, the photo and a caption left the photo 35×52px (review round 1 of
 // #10); on a short screen the photo takes the full height and the viewer
 // scrolls to the rest.
-test("/producing/amazon-mgm-studios at 320×200 (400% zoom): the photo fills the screen along its bounding side", async ({
+test("/producing/nba-2k-mart at 320×200 (400% zoom): the photo keeps the screen's height", async ({
   page,
 }) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 320, height: 200 });
-  await page.goto("/producing/amazon-mgm-studios");
+  // Its first photo is a portrait, so the screen's height is what bounds it.
+  await page.goto("/producing/nba-2k-mart");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   const opener = page.getByRole("button", { name: /^Open larger:/ }).first();
   const viewer = page.getByRole("dialog", { name: "Photo viewer" });
@@ -76,10 +77,11 @@ test("/producing/amazon-mgm-studios at 320×200 (400% zoom): the photo fills the
   await expect
     .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
     .toBe(true);
-  // The photo fills the screen along whichever side bounds it: a portrait
-  // keeps the height, a wide landscape (this page's first, 320×171) the width.
-  const { width: w, height: h } = await img.evaluate((el) => el.getBoundingClientRect());
-  expect(h >= 200 * 0.9 || w >= 320 * 0.9, `photo is ${w}×${h}`).toBe(true);
+  expect(await img.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth)).toBe(
+    true,
+  );
+  const h = await img.evaluate((el) => el.getBoundingClientRect().height);
+  expect(h).toBeGreaterThanOrEqual(200 * 0.9);
 });
 
 // A landscape phone opened the viewer scrolled 120px down, with the ✕ and the
@@ -133,8 +135,9 @@ for (const viewport of [
 }
 
 // No photo on the site has a caption yet, so one is written into
-// /producing/amazon-mgm-studios's page data. With a caption a short screen's dialog scrolls: round 5 found the
-// <dialog> itself became a Tab stop with an invisible ring, and Tab parked
+// /producing/amazon-mgm-studios's page data (its carousel captions are set,
+// its photo-grid captions are all empty). With a caption a short screen's
+// dialog scrolls: round 5 found the <dialog> itself became a Tab stop with an invisible ring, and Tab parked
 // Previous and Next under the pinned band, Next's ring reading as the ✕'s.
 // Chromium animates keyboard scrolling, so every reading waits for the scroll
 // to settle (round 6: without that, this case failed 3 runs in 10 unmutated).

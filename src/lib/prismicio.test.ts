@@ -30,6 +30,12 @@ describe("linkResolver", () => {
     expect(linkResolver(doc("page", "our-team"))).toBe("/our-team");
   });
 
+  // Nairobi's page is parked ($lib/parked-pages): its address redirects home,
+  // so a link to it resolves home rather than through the redirect.
+  it("resolves a parked page doc to the root path", () => {
+    expect(linkResolver(doc("page", "nairobi"))).toBe("/");
+  });
+
   it("returns null for non-page types", () => {
     expect(linkResolver(doc("person", "dr-quan"))).toBeNull();
     expect(linkResolver(doc("settings", "x"))).toBeNull();

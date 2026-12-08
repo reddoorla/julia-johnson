@@ -228,9 +228,10 @@ test.describe("the theme toggle", () => {
 
   // The viewer is black in both themes. No photo has a caption yet, and the
   // caption is the viewer's one muted text, so one is written into
-  // /producing/amazon-mgm-studios's
-  // page data (as photo-viewer-fit.spec.ts does; the rewrite needs the CSP
-  // bypassed, since it changes a page kit hashed).
+  // /producing/amazon-mgm-studios's page data (as photo-viewer-fit.spec.ts
+  // does; the rewrite needs the CSP bypassed, since it changes a page kit
+  // hashed). The page's photo-grid captions are all empty; the carousel's are
+  // not, and the rewrite leaves those alone.
   test(
     "the photo viewer stays Night on a Day page, caption included",
     { tag: "@smoke" },
