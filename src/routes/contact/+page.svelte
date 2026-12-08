@@ -66,7 +66,7 @@
         <!-- Positive evidence or nothing: the form cannot be shown as working
              while the ingest variables are unset (CLAUDE.md, "A pass needs
              positive evidence"). Present from load, so not a live region. -->
-        <p class="mb-6 border-l-4 border-ink-muted pl-4 text-body" data-testid="form-unavailable">
+        <p class="mb-6 border-l-4 border-secondary pl-4 text-body" data-testid="form-unavailable">
           This form isn't taking messages yet. {#if data.contactEmail}Please email
             <a href={`mailto:${data.contactEmail}`} class="underline [overflow-wrap:anywhere]">
               {data.contactEmail}

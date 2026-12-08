@@ -78,7 +78,8 @@
   --color-current: currentColor;
   /* Her two fixed colours, from the approved brand sheet (workspace
      brand/2026-12-01-julia-johnson-brand-sheet/): black is the Nairobi photos'
-     shadow cluster, not #000, and replaces charcoal; white replaces bone.
+     shadow cluster, not #000, and replaces charcoal; white replaces bone. The
+     sheet in force is brand/2026-12-08-julia-johnson-brand-sheet-desaturated/.
      Redefining Tailwind's own black and white keeps every bg-black video
      letterbox and overlay on her black too. */
   --color-black: #1f1e1a;
@@ -91,22 +92,25 @@
   --color-light: #f3f3f4;
   --color-primary: #1f1e1a;
   --color-dark: #1f1e1a;
-  /* Day's muted grey, Day `ink-muted`: 5.50:1 on white. */
+  /* Fixed in both themes, for text on the white panels: Day's
+     `ink-muted` value, 5.50:1 on white (3.03 on black). */
   --color-secondary: #6a6964;
 
-  /* The two themes' moving roles (the sheet's `ground` and `ink`). These are Night's values, the default; `[data-theme="day"]`
-     below swaps them, with surface, line and ink-muted, for Day's. A page
-     sits on `ground` with `ink` text; `black` and `white` stay her two fixed
+  /* The two themes' moving roles (the sheet's `ground` and `ink`). These
+     are Night's values, the default; `[data-theme="day"]` below swaps
+     them, with surface, line and ink-muted, for Day's. A page sits on
+     `ground` with `ink` text; `black` and `white` stay her two fixed
      colours, for the video letterboxes, the viewer and the white panels. */
   --color-ground: #1f1e1a;
   --color-ink: #ffffff;
 
-  /* The sheet's Night roles. Her palette is black, white and warm greys on
-     her black's own hue (OKLCH hue about 95, chroma under 0.012): the
-     operator dropped the Nairobi colours on 2026-12-08 ("happy with just a
-     desaturated palette"), so a link is `ink` and underlined, and a chevron,
-     arrow or rule is `ink-muted`. theme-contrast.test.ts fails any colour
-     token above that chroma. */
+  /* The sheet's Night roles. Her palette is black, white and greys: warm
+     greys on her black's own hue for text, and near-neutral light greys for
+     Day's surface and line. The operator dropped the Nairobi colours on
+     2026-12-08 ("happy with just a desaturated palette"), so a link is `ink`
+     and underlined, and a chevron, arrow or rule is `ink-muted`.
+     theme-contrast.test.ts fails any `--color-*` declaration in this file
+     above OKLCH chroma 0.02 (stone, the grey this replaced, was 0.027). */
   /* A raised area one step off black: the Producing title band, a panel. */
   --color-surface: #292823;
   /* Hairline dividers: decoration only, under 3:1. */
