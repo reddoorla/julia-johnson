@@ -156,7 +156,7 @@ for (const width of [390, 1280] as const) {
     test("/about: hero headers in the display face, labels as kickers", async ({ page }) => {
       await open(page, "/about", width);
       expectRole(await style(page, WORDMARK), ROLES.logo, width, "logo");
-      // The display step, or 14% of the column where that is smaller (a word
+      // The display step, or 14.4% of the column where that is smaller (a word
       // never outgrows it): at 390 with a 15px scrollbar the column is 335px.
       const column = await page
         .locator(".headlines")
@@ -165,7 +165,7 @@ for (const width of [390, 1280] as const) {
       const headlines = await style(page, ".headlines");
       // Every property of the role but the size, then the size on its own.
       expectRole({ ...headlines, size: step }, ROLES.display, width, "headlines");
-      expect(headlines.size).toBeCloseTo(Math.min(step, 0.14 * column), 0);
+      expect(headlines.size).toBeCloseTo(Math.min(step, 0.144 * column), 0);
       expectRole(await style(page, "main h2 button > span"), ROLES.kicker, width, "section label");
       await page.locator("main h2 button").first().click();
       expectRole(

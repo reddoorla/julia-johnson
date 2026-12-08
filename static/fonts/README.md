@@ -1,12 +1,16 @@
 # Fonts
 
-Her type spec (email of 2026-12-03): three families, self-hosted.
+Her type spec (email of 2026-12-03): three families, self-hosted. The display
+face she named was Finder; Inter Tight 900 replaced it on 2026-12-07, when she
+liked it for her headlines and the operator chose it for the logo and the JJ
+mark too, so Finder is not being bought. Archivo (weight 850, width 88%) was
+the stand-in before that.
 
-| File                                                 | Family                                                                   | Source                                                                                                                                                                                                                                                                                  | Licence                                   |
-| ---------------------------------------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| `jj-display.woff2`                                   | "JJ Display": the display face (logo, page titles, short project titles) | **Stand-in for Finder** (Brandsemut), which Julia is licensing. Archivo by Omnibus Type, `@fontsource-variable/archivo` 5.3.1 (`archivo-latin-standard-normal.woff2`), cut to one static instance at `wght` 850, `wdth` 88 with fontTools' `instancer` and renamed "JJ Display Archivo" | SIL OFL 1.1, `OFL-jj-display-archivo.txt` |
-| `space-grotesk-latin-wght-normal.woff2`              | Space Grotesk, variable 300 to 700                                       | `@fontsource-variable/space-grotesk` 5.3.1                                                                                                                                                                                                                                              | SIL OFL 1.1, `OFL-space-grotesk.txt`      |
-| `plus-jakarta-sans-latin-wght-{normal,italic}.woff2` | Plus Jakarta Sans, variable 200 to 800                                   | `@fontsource-variable/plus-jakarta-sans` 5.3.1                                                                                                                                                                                                                                          | SIL OFL 1.1, `OFL-plus-jakarta-sans.txt`  |
+| File                                                 | Family                                                                            | Source                                                                                                                                                                                                                                      | Licence                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `jj-display.woff2`                                   | "JJ Display": the display face (logo, JJ mark, page titles, short project titles) | Inter Tight 3.004 by The Inter Project Authors, `@fontsource-variable/inter-tight` 5.3.1 (`inter-tight-latin-wght-normal.woff2`), cut to one static instance at `wght` 900 with fontTools' `instancer` and renamed "JJ Display Inter Tight" | SIL OFL 1.1, `OFL-jj-display-inter-tight.txt` |
+| `space-grotesk-latin-wght-normal.woff2`              | Space Grotesk, variable 300 to 700                                                | `@fontsource-variable/space-grotesk` 5.3.1                                                                                                                                                                                                  | SIL OFL 1.1, `OFL-space-grotesk.txt`          |
+| `plus-jakarta-sans-latin-wght-{normal,italic}.woff2` | Plus Jakarta Sans, variable 200 to 800                                            | `@fontsource-variable/plus-jakarta-sans` 5.3.1                                                                                                                                                                                              | SIL OFL 1.1, `OFL-plus-jakarta-sans.txt`      |
 
 **Swapping the display face:** replace `jj-display.woff2` with the new face's
 woff2 (one weight, registered as 800 in `src/app.css`) and replace its licence
@@ -19,21 +23,34 @@ outlines of this file and do not.
 One check after a swap: three caps are set from this cut's widths, so a wider
 face could break her longest word at 390. `type-display` and
 `type-display-card` (`src/app.css`) cap at `13.72cqi` because "BORDERLANDS"
-is 7.27em wide here, and About's `.headlines`
-(`src/lib/slices/ProfileIntro/index.svelte`) caps at `14cqi` because
-"EXPERIENTIAL" is 7.0em. Measure both words in the new face and set each cap
-to 100 divided by the word's width in em; the 360, 390 and 320 (24px) cases in
+is 7.2728em wide here (100 / 7.2728 = 13.75; the Archivo cut was 7.2691, so
+the cap did not move), and About's `.headlines`
+(`src/lib/slices/ProfileIntro/index.svelte`) caps at `14.4cqi` because
+"EXPERIENTIAL" is 6.9094em (100 / 6.9094 = 14.47; Archivo's 7.0031 gave 14).
+Widths are in capitals at −0.01em tracking with kerning, as Chromium lays them
+out. Measure both words in the new face and set each cap at or just under 100
+divided by the word's width in em; the 360, 390 and 320 (24px) cases in
 `tests/interaction/type-system.spec.ts` go red if a cap is too loose.
 
 The cut was made with:
 
 ```py
+# fontTools 4.61.1, brotli 1.2.0; npm pack @fontsource-variable/inter-tight@5.3.1
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
-f = instancer.instantiateVariableFont(TTFont("archivo-latin-standard-normal.woff2"), {"wght": 850, "wdth": 88})
-# name IDs 1/16 "JJ Display Archivo", 2/17 "Heavy"; OS/2 usWeightClass 800
+f = instancer.instantiateVariableFont(TTFont("inter-tight-latin-wght-normal.woff2"), {"wght": 900})
+name = f["name"]
+for nid in (1, 16): name.setName("JJ Display Inter Tight", nid, 3, 1, 0x409)
+for nid in (2, 17): name.setName("Black", nid, 3, 1, 0x409)
+name.setName("JJ Display Inter Tight Black", 4, 3, 1, 0x409)
+name.setName("JJDisplayInterTight-Black", 6, 3, 1, 0x409)
+f["OS/2"].usWeightClass = 800  # the weight src/app.css registers it at
 f.flavor = "woff2"; f.save("jj-display.woff2")
 ```
+
+`src/lib/fonts.test.ts` reads the family name back out of the file, so a
+different file in its place fails `pnpm test` until the numbers above and
+below are re-measured for it and the test is updated with them.
 
 ## The JJ mark and the favicons
 
@@ -61,12 +78,16 @@ python3 jj-icons.py static/fonts/jj-display.woff2 static
 
 It prints the pair's ink size in font units. Two numbers in the CSS come from
 it, so a new face must be measured: the cover's mark is sized to the old
-monogram's width by dividing by the pair's ink width in em (1.075 in this cut,
+monogram's width by dividing by the pair's ink width in em (1.084 in this cut,
+2220 of 2048 units; 1.075 in the Archivo cut,
 `.intro-mark` in `src/lib/components/FirstVisitIntro.svelte`), and the
-footer's leading of 0.7 makes its box the ink, which keeps its row at its old
+footer's leading of 0.73 makes its box the ink, which keeps its row at its old
 height (`src/lib/components/Footer.svelte`). The box's top meets the J's top
 when the leading is 2 × the J's top − the ascent + the descent's depth, in
-font units: 2 × 688 − 878 + 210 = 708 here, so 0.7 is within 8 units. Measure
+font units: 2 × 1490 − 1984 + 494 = 1490 of 2048 here (0.7275em), so 0.73 is
+within 5 units (in the Archivo cut, 2 × 688 − 878 + 210 = 708 of 1000, and
+0.7). `tests/interaction/type-mark.spec.ts` measures both against the loaded
+face. Measure
 the J's top and the face's ascent and descent again after a swap.
 
 `jj-icons.py`:
