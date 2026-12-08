@@ -1188,3 +1188,38 @@ The phone's 72svh cap is untested, because no thumbnail is portrait. That gap, a
 **An instrument error of my own.** `git checkout -- src/app.css` to restore after a mutant also threw away an uncommitted edit; it was reapplied and committed at once (`929e844`), and every later mutant ran on a committed tree.
 
 **Review:** three rounds of three Opus lenses (correctness, accessibility and UI, conventions), rounds 1 and 2 dirty, round 3 clean with its minors folded (`6a8123d`). Mutations M1 to M4 from the brief all went red on the final tests, plus the card-step and Previous / Next mutants from round 2. `pnpm verify` green on `c3075d9`: 785 unit tests, 77 `@smoke`, 0 axe violations across 15 routes. CI waited on GitHub's Actions outage (no workflow ran in this repo from 9:05pm PT Sun 12-06 to 11:50am PT Mon 12-07), then passed; landed on `staging` at 12:02pm PT. Checked on staging at about 12:05pm PT at 390 and 1280 on home, About, Producing, Borderlands 4 and Contact: all three faces loaded, the right face and size per role, no sideways scroll, the bar's height unchanged; R2 5 of 5, R9 4 of 5, failing on `/` the same way on a build without this PR (#58). Filed: #79 (the home reel centring spec already fails on staging: `main video` matches two elements), #80 (/privacy's email address at 320 with a 24px default, on staging too).
+
+## 2026-12-07 — The JJ mark in her display face: footer, first-visit cover and favicons (#82, `612eaf6`)
+
+**What he asked for.** The operator, Mon 12-07 at about 3:05pm PT: "fix the logo, it's still the old JJ". #78 had set the nav's "JULIA JOHNSON" in the display face, but the traced JJ monogram was still in three places: the footer, the first-visit cover and the favicons. All three are now "JJ" in the display face, in capitals at the logo's −0.01em tracking, following his 12-07 "Julia buys Finder, use it for the logo too". The footer's and the cover's are live text (`type-mark`, `src/app.css`), so they follow the one swap point. The favicons have to be images, so they are the face's outline, made by `jj-icons.py` (recorded in `static/fonts/README.md`). It has to be re-run after a swap.
+
+**Two numbers come from this cut.** The cover's mark keeps the old image's width, `clamp(5.5rem, 24vw, 9rem)`, divided by 1.075, the pair's ink width in em. The footer's leading of 0.7 makes its box the ink, so the capitals are 39px tall (the image was 40) and the footer stays 149px at 390 and 85px at 1280, as on staging. The box's top meets the J's top when the leading is 2 × the J's top − the ascent + the descent's depth: 2 × 688 − 878 + 210 = 708 units, so 0.7 is within 8. Both must be re-measured when Finder arrives.
+
+**"JJ Mark", and why `block`.** The cover reads the same woff2 through a second family, "JJ Mark", with `font-display: block`. With `swap`, a slow connection showed "JJ" in the fallback stack (Arial Narrow, Impact) for the cover's whole run (round 1). One URL, so the file downloads once.
+
+**Beliefs corrected on contact.**
+
+- _`block` keeps the fallback off the cover._ It does only while the file loads. With the file refused outright (iOS Lockdown Mode, a font blocker, a 404), the load fails and the browser draws the fallback at once: "JJ" in Arial Narrow from about 0.26s to 1.95s (round 2). On staging the old JJ was an image, so this could never have happened before. CSS can't stop it, and every real fix touches the intro, which the brief made a stop. The operator chose to gate the mark in the head script (12-07, about 6:50pm PT, workspace `decisions/2026-12-08-0008-julia-johnson-cover-mark-blocked-font.md`). `first-visit-script.js` now asks `document.fonts` for "JJ Mark" and sets `html[data-mark-font]` when a face reports `loaded`. The mark is `visibility: hidden` until then, so a failure shows the cover's ground, then the reel, as a slow face already did. The attribute is not `data-jj-mark`, which the brief suggested, because that already names the mark and every test selects on it.
+- _The font call is harmless where it sits._ My first gate put `document.fonts.load` before the failsafe's `setTimeout`, in the same `try`. In a browser without `document.fonts` the call throws, the 6s failsafe is never set, and a page whose app also failed stays covered for good. All three lenses found it in round 3. The failsafe now comes first and the call is guarded; a nightly test removes `document.fonts` and refuses the app's scripts (M13: the old order turns it red).
+- _Hiding the footer's "JJ" and naming the link "Julia Johnson, home" was enough._ It quieted axe, but a sighted speech user says "click JJ", and the name didn't contain it (WCAG 2.5.3, label in name). Staging's image with `alt=""` failed the same way. The link is now "JJ, Julia Johnson, home" (round 1).
+- _My blocked-face test proved the gate._ Its first draft passed with the gate removed (M10 survived), for two reasons:
+  - `toBeHidden()` retries, so it waited until the reel replaced the cover and passed on a cover that had gone.
+  - My route for the app's JS (`/_app/…js`) missed the dev server's modules, and the smoke gate runs on `vite dev` here unless `REDDOOR_GATE_SERVER=preview`. The path `theme.spec.ts` refuses would have killed the stylesheet on preview, where it sits under `/_app/` too.
+
+  The test now refuses requests by type (`script`), waits for the face to report `error`, and takes one `checkVisibility` reading while the head script's cover stands. The existing nightly failsafe test had the same `/_app/` trap and was red on preview; it is fixed too.
+
+**Instrument errors.**
+
+- In one of five `pnpm verify` runs on the preview build, the "JJ Mark" FontFace was listed twice around hydration, and the first cover test's exact count failed. It now allows copies and requires every copy to block (`c8b2306`).
+- My first M3 and M5 mutants used an inline `style`, which the site's CSP may strip. They were discarded and rerun as classes.
+- M6 (`forced-colors:invert` on the footer mark) survived `footer-mark-forced-colors.spec.ts`. In this container's emulated forced colours the computed `filter` reads `none` even with the class built in, so the mutant drew nothing different. That scaffold spec is unproven; filed as #83.
+
+**Mutations.** M1 to M5, M7 to M13 red (footer and cover face, link name, `swap`, the gate removed, an undeclared family, the gate opened on a rejected load, the round-3 order); M6 survived (#83). The table is in the PR body.
+
+**Review.** Rounds 1, 2 and 3 were three Opus lenses each and dirty; round 2 held for the operator's answer. Round 4 was one Opus reviewer on the round-3 fix alone, minors only, and clean. Its timing minor was folded (`b2b4fb9`: the positive control reads the attribute, not the mark's short visible window). The rest, with round 3's unfolded nits, are #84. `pnpm verify` green on `206f0b4`: 785 unit tests, 79 `@smoke`, 0 axe violations across 15 routes. Landed on `staging` at 7:18pm PT.
+
+**Checked on staging at about 7:20pm PT**, Chromium:
+
+- The footer at 390 and 1280 shows "JJ" in "JJ Display", 39px tall, with the link named "JJ, Julia Johnson, home".
+- A first visit at both widths gets `data-mark-font`, a drawn mark on the cover, then the reel's dialog.
+- The SVG, 32, 16 and touch icons are served as images; the touch icon is the white JJ on the black tile.
