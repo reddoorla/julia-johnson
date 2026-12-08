@@ -3,6 +3,9 @@
 /* The Squarespace capture is source material, not markup: keep its JSON out
    of class detection. */
 @source not "../capture";
+/* The docs are prose: a class named in them (the work journal quotes many)
+   would ship as CSS no page uses (reddoorla/julia-johnson#93). */
+@source not "../docs";
 
 /* Her three families (her type spec, email of 2026-12-03), self-hosted as
    woff2 with `font-display: swap` (the cover's "JJ Mark" alone blocks, below)

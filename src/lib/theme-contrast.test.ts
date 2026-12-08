@@ -281,16 +281,19 @@ describe("Day's contrast", () => {
  * nairobi colors, happy with just a desaturated palette"). The ceiling
  * separates greys from colours, not today's greys from tomorrow's: her black
  * is OKLCH chroma 0.008 and the line grey 0.011, while the Nairobi greys this
- * replaced were 0.026 (stone) and 0.029 (dust) and its accents 0.05 (sand) to
- * 0.12 (coat). A warmer grey can move under the ceiling; a Nairobi colour
+ * replaced were 0.026 (stone) and 0.029 (dust) and its accents on this site
+ * 0.09 (saddle) to 0.12 (coat); the brand palette's sand, 0.05, was never a
+ * site token. A warmer grey can move under the ceiling; a Nairobi colour
  * cannot come back as a `--color-*` declaration anywhere in app.css.
  *
- * Not covered: Tailwind's own palette classes (`text-red-800`, the form's
- * error state), arbitrary values like `text-[#c47a45]`, colours in a
- * component's <style> block, an inline `style=` or SVG fill or stroke
- * attribute, and in app.css itself a colour written on a property
- * (`a { color: #c47a45 }`) or a custom property outside `--color-*`.
- * Those are not her palette tokens.
+ * Not covered: Tailwind's own palette classes (the form's red error
+ * state), arbitrary values (a hex in square brackets after a utility
+ * name), colours in a component's <style> block, an inline `style=` or
+ * SVG fill or stroke attribute, and in app.css itself a colour written on
+ * a property (`a { color: #c47a45 }`) or a custom property outside
+ * `--color-*`.
+ * Those are not her palette tokens. Keep class names out of this comment:
+ * Tailwind scans test files too, and a class written here ships in the CSS.
  */
 const CHROMA_CEILING = 0.02;
 
