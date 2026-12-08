@@ -1,13 +1,3 @@
-# Nairobi's page is parked (src/lib/parked-pages.ts). The server answers its
-# address with a 301 home; this rule answers first, even if a build ever wrote
-# a static nairobi.html, since a static file would otherwise win over the
-# function. Remove it with the uid when the page is un-parked.
-[[redirects]]
-    from = "/nairobi"
-    to = "/"
-    status = 301
-    force = true
-
 [build]
     command = "pnpm run build"
     publish = "build/"

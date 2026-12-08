@@ -1,0 +1,24 @@
+// Fails the build when a parked page was written as a static file.
+//
+// A parked page ($lib/parked-pages) must reach the server function, which
+// answers its address with a 301 home. If the prerender crawler ever follows a
+// link to that address (a web link typed as "/nairobi" in Prismic, say), it
+// writes a meta-refresh page there, and Netlify serves a static file before the
+// function and before any redirect rule: the address would answer 200. Run
+// after `vite build`, so a Netlify deploy, including one a Prismic publish
+// starts without CI, fails and keeps the last good deploy instead.
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { PARKED_PAGE_UIDS } from "../src/lib/parked-pages.ts";
+
+const out = process.argv[2] ?? "build";
+const written = [...PARKED_PAGE_UIDS].flatMap((uid) =>
+  [`${uid}.html`, uid].map((p) => join(out, p)).filter((p) => existsSync(p)),
+);
+if (written.length > 0) {
+  console.error(
+    `check-parked-build: a parked page was prerendered, so it would answer 200 instead of its 301:\n  ${written.join("\n  ")}\nFind the link the crawler followed to it and remove it.`,
+  );
+  process.exit(1);
+}
+console.log(`check-parked-build: no parked page in ${out}/ (${[...PARKED_PAGE_UIDS].join(", ")})`);

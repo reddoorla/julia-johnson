@@ -7,6 +7,10 @@
  *  prerendered, not in the sitemap, and its address redirects home
  *  (reddoor-workspace decisions/2026-12-08-2135-jj-remove-nairobi.md).
  *
+ *  A Prismic preview of a parked page lands on the home page too, since the
+ *  preview resolves through `linkResolver`. `scripts/check-parked-build.mjs`
+ *  fails a build that prerendered one (a typed link to its address would).
+ *
  *  Un-parking a page is deleting its uid here and adding its nav link back. */
 export const PARKED_PAGE_UIDS: ReadonlySet<string> = new Set(["nairobi"]);
 
