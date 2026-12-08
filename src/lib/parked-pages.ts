@@ -12,6 +12,8 @@
  *  fails a build that prerendered one (a typed link to its address would).
  *
  *  Un-parking a page is deleting its uid here and adding its nav link back. */
+// scripts/check-parked-build.mjs loads this file under plain Node, so it takes
+// no imports and only erasable TypeScript syntax (no enum, no namespace).
 export const PARKED_PAGE_UIDS: ReadonlySet<string> = new Set(["nairobi"]);
 
 export const isParkedPage = (uid: string | null | undefined): boolean =>

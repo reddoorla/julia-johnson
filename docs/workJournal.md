@@ -1297,3 +1297,48 @@ The bar holds at 71.16 and 92.70px, the footer at 149 and 85px. The cover's JJ i
 **What changed.** Comment only. It now says Field assumes a white panel, not the page's ground, and what it would cost on Night's ground: the border falls to 3.03:1, and the `primary` focus ring vanishes at 1.00:1. So a new use on a dark ground has to give it the same panel. The built class list is unchanged.
 
 **Review round 1 (Opus) was clean, with two minors folded in.** First, on a dark ground the focused border vanishes too, not only the ring, since both turn `primary`. Second, the dev a11y-fixtures route (404 in production, behind its gate) wrapped its forms in white but not in a light color-scheme. A local preview with `VITE_REDDOOR_GATE_FIXTURES=1` measured `color-scheme: dark` on its inputs in Night, which is the autofill condition Contact's own comment warns about. It now carries `[color-scheme:light]`, and its stale line "this site has no form to restyle" is gone. The comment also no longer names Contact's panel classes, following #95's rule that comments name no class.
+
+## 2026-12-08 — Nairobi's page is parked: off the nav, out of prerender and sitemap, `/nairobi` 301s home (#100)
+
+**Why.** The operator asked twice on 12-08 to take the Nairobi page off: "remove nairobi's page and park it as a second site we'll add to this, probably living in the same repo", then "ok can we remove the nairobi page?". He settled three questions at about 1:44pm PT (workspace `decisions/2026-12-08-2135-jj-remove-nairobi.md`):
+
+- `/nairobi` answers a 301 to `/`.
+- The Prismic document stays published and untouched.
+- Standing up the second site is a task of its own.
+
+**Why the code parks it, not Prismic.** The page is a published `page` document (`nairobi`, id `aw8QDBEAACgAgTb3`). Every published page is prerendered by `[uid]` `entries()` and listed in the sitemap, and the layout's `prerender = "auto"` renders any other uid on demand, so removing the nav link alone would have left the page live. The Prismic connector can't unpublish a published document; its "archive" only removes a change from a release. So `src/lib/parked-pages.ts` lists the uid, and every reader of page documents skips it:
+
+- `load` redirects it home before asking the CMS;
+- `entries()` leaves it out;
+- the sitemap leaves it out;
+- `linkResolver` resolves it to `/`.
+
+No other Prismic document links to it. About names Nairobi only in text, and the About release was not touched.
+
+**Defect found in review, by building it (round 1).** With `<a href="/nairobi">` planted in the footer, the prerender crawler followed it, caught the redirect and wrote `build/nairobi.html`, a meta-refresh page. adapter-netlify does not turn kit's prerendered redirects into `_redirects`, and Netlify serves a static file before the function, so the address would have answered **200**, not 301. `linkResolver` now keeps document links off the address.
+
+**Belief corrected on contact (round 2).** My first backstop was a forced `[[redirects]]` rule in `netlify.toml`, with a comment saying it "answers first". It doesn't. adapter-netlify's single function sits on `/*` with `preferStatic`, and Netlify's request chain matches that, along with any static file, before it reads redirects. The rule could never fire, so it is gone. The real backstop is `scripts/check-parked-build.mjs`, which runs after `vite build` in `build` and so in every Netlify deploy, including the ones a Prismic publish starts without CI. It fails when `build/<uid>.html` or `build/<uid>/` exists for a parked uid:
+
+- on the real build, it passes;
+- on a planted `nairobi.html`, it exits 1;
+- on round 3's build with a planted link, it caught both files the crawler wrote.
+
+Its own spec is #101.
+
+**Tests that used Nairobi as a fixture.**
+
+- Its photo grid was the viewer's fixture. The smoke axe audit of the open viewer, the Night-viewer caption test, palette-no-green and the caption cases of photo-viewer-fit moved to `/producing/amazon-mgm-studios`. Its 14 photo-grid captions are all empty, while its carousel captions are set.
+- Two scaffold cases depend on a **portrait**: the 320×200 zoom case and "a portrait first photo shares its row". Amazon's 14 photos are all landscape. I first widened the zoom assertion to pass a landscape, and round 1 rightly called that loosening, not retargeting. Measured orientations on staging: nba-2k-mart opens PPPPPPLLLLL and ho2k LPPPPPPPP, so both cases moved to nba-2k-mart with their original assertions. The zoom case now also asserts the photo it opened is a portrait.
+- A new `@smoke` test asserts the 301 and the nav. It sees the About link before asserting Nairobi is absent, since an absent nav would pass the absence check too.
+
+**Left as it is.** `static/brand/nairobi-logomark.png` was already orphaned and stays with the parked content. `/nairobi/` takes two hops (the trailing-slash 308, then the 301). A Prismic preview of the Nairobi document lands on home.
+
+**Review.** Opus, one reviewer a round:
+
+- Round 1 was dirty (the crawler defect, plus the journal and the loosened spec).
+- Round 2 was dirty (the redirect that couldn't fire).
+- Round 3 was minors only. Two were folded in: the plain-Node comment on `parked-pages.ts`, and `engines` raised to Node 24 because the check imports a `.ts` file. The third, the check's own spec, is #101.
+
+`pnpm verify` is green: 812 unit tests and 78 smoke tests.
+
+**Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.
