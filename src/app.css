@@ -5,8 +5,9 @@
 @source not "../capture";
 
 /* Her three families (her type spec, email of 2026-12-03), self-hosted as
-   woff2 with `font-display: swap` and preloaded in app.html, so nothing waits
-   on a third party beside the video reels. Licences sit beside the files in
+   woff2 with `font-display: swap` (the cover's "JJ Mark" alone blocks, below)
+   and preloaded in app.html, so nothing waits on a third party beside the
+   video reels. Licences sit beside the files in
    static/fonts.
 
    THE SWAP POINT. "JJ Display" is the display face: the logo, page titles and
@@ -14,15 +15,32 @@
    licensed files arrive it is a free stand-in, Archivo (SIL OFL 1.1, Omnibus
    Type) cut to one static instance at weight 850 and width 88%, the nearest
    free match to Finder's proportions. To swap the face, replace the file
-   behind this one `src` (static/fonts/jj-display.woff2) and its licence;
-   the family name, the `--font-display` token, the preload in app.html and
-   every use of them stay as they are. The token is the other lever: point
-   it at another family to try one without touching this face. */
+   (static/fonts/jj-display.woff2, named by this `src` and by "JJ Mark"'s
+   below) and its licence; the family names, the `--font-display` token, the
+   preload in app.html and every use of them stay as they are. The token is
+   the other lever: point it at another family to try one without touching
+   this face, except on the first-visit cover, whose mark reads "JJ Mark"
+   first. */
 @font-face {
   font-family: "JJ Display";
   font-style: normal;
   font-weight: 800;
   font-display: swap;
+  src: url("/fonts/jj-display.woff2") format("woff2");
+}
+/* The same file again, for the first-visit cover's JJ only. Its whole job is
+   the mark, so it waits for the face (`block`) rather than showing "JJ" in a
+   fallback font for the cover's run, which a slow connection did with `swap`
+   (#82 review, round 1). `block` holds only while the file loads; a failed
+   load is covered by the head script, which shows the mark only once the
+   face has arrived (html[data-mark-font], src/lib/intro/first-visit-script.js;
+   round 2). One URL, so the file downloads once; a swap of the file above
+   swaps this too. */
+@font-face {
+  font-family: "JJ Mark";
+  font-style: normal;
+  font-weight: 800;
+  font-display: block;
   src: url("/fonts/jj-display.woff2") format("woff2");
 }
 @font-face {
@@ -179,6 +197,17 @@
   font-weight: 800;
   text-transform: uppercase;
   font-size: clamp(1.5rem, 1.3906rem + 0.4494vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* The JJ mark (footer, first-visit cover): the logo's face, case and
+   tracking, sized where it is used. Live text, so it follows the display
+   face's one swap point; the favicons are its outline, made by the script in
+   static/fonts/README.md. */
+@utility type-mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
   line-height: 1;
   letter-spacing: -0.01em;
 }

@@ -124,3 +124,23 @@ export async function asReturningVisitor(page: import("@playwright/test").Page):
     }
   }, INTRO_SEEN_KEY);
 }
+
+/** The first family an element is set in, and whether the page loaded a face
+ *  of that family. A family with no loaded face falls back to a system font
+ *  with no error anywhere (tests/smoke/fonts.spec.ts). */
+export async function faceOf(
+  locator: import("@playwright/test").Locator,
+): Promise<{ family: string; loaded: boolean }> {
+  return locator.evaluate(async (el) => {
+    await document.fonts.ready;
+    const s = getComputedStyle(el);
+    const family = s.fontFamily.split(",")[0].replace(/["']/g, "").trim();
+    // Ask for it, so a face not yet painted (the cover's, once it is gone) is
+    // fetched too.
+    await document.fonts.load(`${s.fontStyle} ${s.fontWeight} 16px "${family}"`).catch(() => []);
+    const loaded = [...document.fonts].some(
+      (f) => f.family.replace(/["']/g, "") === family && f.status === "loaded",
+    );
+    return { family, loaded };
+  });
+}

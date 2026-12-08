@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "./routes";
+import { MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
+import { HYDRATED, HYDRATION_TIMEOUT, faceOf, isPlaceholderRepo } from "./routes";
 
 // The first-visit intro (FirstVisitIntro.svelte; the operator, 2026-12-02): the
 // first visit to the home page opens on the JJ mark, then her reel in a
@@ -21,6 +22,77 @@ async function reachLightbox(page: Page) {
 
 test.describe("the first-visit intro", () => {
   test.skip(isPlaceholderRepo, "needs her home page and its reel");
+
+  // The operator, 2026-12-07: "fix the logo, it's still the old JJ". The
+  // cover's mark is "JJ" in her display face, as the footer's is, through
+  // "JJ Mark": the same file with font-display: block, so a slow connection
+  // shows the cover's ground until the face arrives, never "JJ" in a
+  // fallback font (#82 review, round 1).
+  test(
+    "the cover's mark is JJ in the display face, held for it",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.goto("/");
+      const mark = cover(page).locator("[data-jj-mark]");
+      // Drawn: the head script saw the face load and opened the gate. The
+      // attribute, not the mark's visibility, which ends with the cover
+      // (#82 review, round 4).
+      await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
+      await expect(mark).toHaveText("JJ");
+      expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
+      const faces = await page.evaluate(() =>
+        [...document.fonts]
+          .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
+          .map((f) => f.display),
+      );
+      // The face can be listed twice (seen once in five `pnpm verify` runs on
+      // the preview build, 2026-12-07): every copy must block.
+      expect(faces.length).toBeGreaterThan(0);
+      expect(new Set(faces)).toEqual(new Set(["block"]));
+    },
+  );
+
+  // `block` holds only while the face loads; once its file fails (iOS
+  // Lockdown Mode, a font blocker, a 404) the browser would draw "JJ" in the
+  // fallback at once. The head script gates the mark on the face, so the
+  // cover shows its ground instead (#82 review, round 2; the operator,
+  // 2026-12-07). The app's scripts are refused too, so the head script's cover
+  // stands until its failsafe and the check has a cover to look at.
+  test(
+    "with its face blocked, the cover never draws JJ in a fallback font",
+    { tag: "@smoke" },
+    async ({ page }) => {
+      await page.route("**/fonts/jj-display.woff2", (r) => r.abort());
+      // Every script the page asks for, on dev and preview alike; the head
+      // script is inline, so it still runs. Not by path: on preview the
+      // stylesheet that declares "JJ Mark" is under /_app/ too.
+      await page.route("**/*", (r) =>
+        r.request().resourceType() === "script" ? r.abort() : r.fallback(),
+      );
+      await page.goto("/");
+      await expect(page.locator(HYDRATED)).not.toBeAttached();
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            [...document.fonts]
+              .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
+              .map((f) => f.status),
+          ),
+        )
+        .toContain("error");
+      // One reading, not a retrying assertion: a retry would wait out the
+      // failsafe and pass on a cover that has gone.
+      const shown = await page.evaluate(() => {
+        const cover = document.querySelector("[data-intro-cover]");
+        const mark = cover?.querySelector("[data-jj-mark]");
+        const seen = (e: Element | null | undefined) =>
+          !!e?.checkVisibility({ visibilityProperty: true });
+        return { cover: seen(cover), mark: seen(mark) };
+      });
+      expect(shown).toEqual({ cover: true, mark: false });
+      await expect(page.locator("html")).not.toHaveAttribute(MARK_FONT_ATTR, /.*/);
+    },
+  );
 
   test(
     "opens the reel with Play focused outside the frame, and no native controls",
@@ -113,7 +185,7 @@ test.describe("the first-visit intro", () => {
       await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
       await page
         .getByRole("contentinfo")
-        .getByRole("link", { name: "Julia Johnson, home" })
+        .getByRole("link", { name: /^JJ, Julia Johnson, home$/ })
         .click();
       await expect(page).toHaveURL(/\/$/);
       await expect(cover(page)).toBeHidden();

@@ -7,9 +7,30 @@ import { isPlaceholderRepo, HYDRATION_TIMEOUT } from "../smoke/routes";
 
 test("if the app never loads, the cover lifts and the site shows", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
-  // Every module the app is built from, refused: the head script runs,
-  // nothing takes the cover over, and its own 6s failsafe lifts it.
-  await page.route(/\/(_app|node_modules|src|@vite|@fs|\.svelte-kit)\//, (r) => r.abort());
+  // Every script the app is built from, refused: the head script runs,
+  // nothing takes the cover over, and its own 6s failsafe lifts it. By type,
+  // not path: on preview the stylesheet is under /_app/ too, and refusing it
+  // left no cover to lift (found in #82 review, round 3).
+  await page.route("**/*", (r) =>
+    r.request().resourceType() === "script" ? r.abort() : r.fallback(),
+  );
+  await page.goto("/");
+  await expect(page.locator("[data-intro-cover]")).toBeVisible();
+  await expect(page.locator("[data-intro-cover]")).toBeHidden({ timeout: 10_000 });
+});
+
+// The head script also asks document.fonts for the cover's face. A browser
+// without document.fonts (EdgeHTML, old Safari) must still get the failsafe:
+// the font call once came first and its throw skipped the timer (#82 review,
+// round 3). Scripts refused by type, as above.
+test("without document.fonts, the cover still lifts if the app never loads", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.addInitScript(() =>
+    Object.defineProperty(document, "fonts", { value: undefined, configurable: true }),
+  );
+  await page.route("**/*", (r) =>
+    r.request().resourceType() === "script" ? r.abort() : r.fallback(),
+  );
   await page.goto("/");
   await expect(page.locator("[data-intro-cover]")).toBeVisible();
   await expect(page.locator("[data-intro-cover]")).toBeHidden({ timeout: 10_000 });

@@ -7,6 +7,7 @@ import {
   isPlaceholderRepo,
   smokeRoutes,
   asReturningVisitor,
+  faceOf,
 } from "./routes";
 
 // Julia Johnson's site: what a visitor would call a bug if it went missing.
@@ -23,20 +24,25 @@ for (const path of isPlaceholderRepo ? ["/privacy"] : ["/", "/privacy"]) {
   });
 }
 
-// The JJ monogram (design pass, 2026-12-01): it signs the footer, linking home,
-// and the favicon set the head names is really served. A visitor sees a broken
-// image or the browser's blank tab icon when either goes missing.
+// The JJ mark signs the footer, linking home, and the favicon set the head
+// names is really served. Since 2026-12-07 the mark is "JJ" in her display
+// face (the operator: "fix the logo, it's still the old JJ"): the old traced
+// monogram, or the right letters in a fallback font, is the bug he reported.
 test(
-  "the footer's JJ monogram links home and its image loads",
+  "the footer's JJ mark links home, set in the display face",
   { tag: "@smoke" },
   async ({ page }) => {
     await page.goto("/privacy");
-    const home = page.getByRole("contentinfo").getByRole("link", { name: "Julia Johnson, home" });
+    // The name starts with the visible "JJ" (WCAG 2.5.3, label in name), so a
+    // speech user's "click JJ" reaches it.
+    const home = page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: /^JJ, Julia Johnson, home$/ });
     await expect(home).toHaveAttribute("href", "/");
-    const mark = home.locator("img");
-    await expect
-      .poll(() => mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
-      .toBe(true);
+    const mark = home.locator("[data-jj-mark]");
+    await expect(mark).toBeVisible();
+    await expect(mark).toHaveText("JJ");
+    expect(await faceOf(mark)).toEqual({ family: "JJ Display", loaded: true });
   },
 );
 

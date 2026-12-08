@@ -27,7 +27,7 @@ for (const size of [
     await expect(page.locator("main video")).toBeVisible();
     const m = await page.evaluate(() => {
       const footer = document.querySelector("footer")!;
-      const mark = footer.querySelector('a[aria-label="Julia Johnson, home"]')!;
+      const mark = footer.querySelector("[data-jj-mark]")!.closest("a")!;
       const credit = footer.querySelector('[data-testid="site-credit"]')!;
       const social = footer.querySelector("ul a")!;
       const mid = (el: Element) => {
@@ -61,9 +61,7 @@ test("/ at 390: the footer wraps to two rows and stays short", async ({ page }) 
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   const m = await page.evaluate(() => {
     const footer = document.querySelector("footer")!;
-    const mark = footer
-      .querySelector('a[aria-label="Julia Johnson, home"]')!
-      .getBoundingClientRect();
+    const mark = footer.querySelector("[data-jj-mark]")!.closest("a")!.getBoundingClientRect();
     const social = footer.querySelector("ul")!.getBoundingClientRect();
     const credit = footer.querySelector('[data-testid="site-credit"]')!.getBoundingClientRect();
     return {

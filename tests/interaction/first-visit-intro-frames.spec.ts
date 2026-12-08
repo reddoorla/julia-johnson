@@ -87,10 +87,10 @@ test("with reduced motion the mark is still from its first frame", async ({ page
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const mark = page.locator("[data-intro-cover] img");
+  const mark = page.locator("[data-intro-cover] [data-jj-mark]");
   await expect(mark).toBeVisible();
   expect(
-    await mark.evaluate((img) => [img.getAnimations().length, getComputedStyle(img).opacity]),
+    await mark.evaluate((el) => [el.getAnimations().length, getComputedStyle(el).opacity]),
   ).toEqual([0, "1"]);
   await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
 });
@@ -112,7 +112,7 @@ test("in a light forced-colours theme the mark still shows", async ({ browser })
   const context = await browser.newContext({ forcedColors: "active", colorScheme: "light" });
   const page = await context.newPage();
   await page.goto("/");
-  const mark = page.locator("[data-intro-cover] img");
+  const mark = page.locator("[data-intro-cover] [data-jj-mark]");
   await expect(mark).toBeVisible();
   await page.waitForTimeout(1000);
   const shot = await mark.screenshot();

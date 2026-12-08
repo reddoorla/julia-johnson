@@ -12,7 +12,9 @@ Her type spec (email of 2026-12-03): three families, self-hosted.
 woff2 (one weight, registered as 800 in `src/app.css`) and replace its licence
 file. Nothing else changes: the `@font-face` family "JJ Display", the
 `--font-display` token, the preload in `src/app.html` and every `type-*`
-utility stay as they are.
+utility stay as they are. Then re-run the JJ icon script below: the footer's
+and the cover's JJ are live text and follow the swap, but the favicons are
+outlines of this file and do not.
 
 One check after a swap: three caps are set from this cut's widths, so a wider
 face could break her longest word at 390. `type-display` and
@@ -31,4 +33,106 @@ from fontTools.varLib import instancer
 f = instancer.instantiateVariableFont(TTFont("archivo-latin-standard-normal.woff2"), {"wght": 850, "wdth": 88})
 # name IDs 1/16 "JJ Display Archivo", 2/17 "Heavy"; OS/2 usWeightClass 800
 f.flavor = "woff2"; f.save("jj-display.woff2")
+```
+
+## The JJ mark and the favicons
+
+The JJ mark is "JJ" in this face, in capitals, at the logo's −0.01em
+tracking. In the footer and on the first-visit cover it is live text
+(`type-mark` in `src/app.css`). The cover reads this file through a second
+family, "JJ Mark", with `font-display: block`, so a slow connection shows the
+cover's ground until the face arrives rather than "JJ" in a fallback font; it
+names the same `src`, so replacing this file swaps it too. `block` holds only
+while the file loads, so the cover also draws its mark only once the head
+script (`src/lib/intro/first-visit-script.js`) has seen the face arrive and set
+`html[data-mark-font]`: a blocked or missing file leaves the ground. The favicons must be images, so they are the
+outline of the same two J's, made by the script below with fontTools 4.61.1,
+brotli 1.2.0 and Pillow 13.0.0.post1. `favicon.svg` has no tile and switches its ink
+with the colour scheme; the PNGs and `favicon.ico` (16, 32 and 48) are a white
+JJ on the black tile (#1f1e1a), drawn by FreeType at 8× and scaled down, at
+88% of the tile at 16px, 82% at 32 to 64px and 62% from 180px. Save the
+block at the end of this section as `jj-icons.py` and run it from the repo
+root:
+
+```sh
+pip install fonttools==4.61.1 brotli==1.2.0 pillow==13.0.0.post1
+python3 jj-icons.py static/fonts/jj-display.woff2 static
+```
+
+It prints the pair's ink size in font units. Two numbers in the CSS come from
+it, so a new face must be measured: the cover's mark is sized to the old
+monogram's width by dividing by the pair's ink width in em (1.075 in this cut,
+`.intro-mark` in `src/lib/components/FirstVisitIntro.svelte`), and the
+footer's leading of 0.7 makes its box the ink, which keeps its row at its old
+height (`src/lib/components/Footer.svelte`). The box's top meets the J's top
+when the leading is 2 × the J's top − the ascent + the descent's depth, in
+font units: 2 × 688 − 878 + 210 = 708 here, so 0.7 is within 8 units. Measure
+the J's top and the face's ascent and descent again after a swap.
+
+`jj-icons.py`:
+
+```py
+# Outlines "JJ" from the display face and makes the favicon set.
+# Usage (from the repo root): python3 jj-icons.py static/fonts/jj-display.woff2 static
+import io, sys
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
+from PIL import Image, ImageDraw, ImageFont
+
+src, out = sys.argv[1], sys.argv[2]
+TRACK = -0.01   # the logo's tracking, in em
+INK_DARK = "#1f1e1a"
+font = TTFont(src)
+upm = font["head"].unitsPerEm
+gs = font.getGlyphSet()
+J = font.getBestCmap()[ord("J")]
+adv = gs[J].width + TRACK * upm
+# Two J's, y flipped to SVG's downward axis.
+svg = SVGPathPen(gs)
+bounds = BoundsPen(gs)
+for i in range(2):
+    gs[J].draw(TransformPen(svg, (1, 0, 0, -1, i * adv, 0)))
+    gs[J].draw(TransformPen(bounds, (1, 0, 0, -1, i * adv, 0)))
+x0, y0, x1, y1 = bounds.bounds
+w, h = x1 - x0, y1 - y0
+d = svg.getCommands()
+
+def square_svg(pad, tile=None, ink=None):
+    side = max(w, h) * (1 + 2 * pad)
+    vx, vy = x0 + w / 2 - side / 2, y0 + h / 2 - side / 2
+    head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:.1f} {vy:.1f} {side:.1f} {side:.1f}"'
+    if tile:
+        return (head + f'><rect x="{vx:.1f}" y="{vy:.1f}" width="{side:.1f}" height="{side:.1f}" fill="{tile}"/>'
+                f'<path fill="{ink}" d="{d}"/></svg>\n')
+    # No tile: the ink follows the tab's colour scheme.
+    return (head + ' role="img" aria-label="Julia Johnson"><style>path{fill:' + INK_DARK +
+            '}@media (prefers-color-scheme:dark){path{fill:#ffffff}}</style>'
+            f'<path d="{d}"/></svg>\n')
+
+open(f"{out}/favicon.svg", "w").write(square_svg(0.02))
+
+# PNGs: white JJ on a black tile, drawn by FreeType at 8x and scaled down.
+ttf = io.BytesIO(); font.flavor = None; font.save(ttf)
+def png(size, fill):
+    S = size * 8
+    img = Image.new("RGB", (S, S), INK_DARK)
+    scale = S * fill / max(w, h)                  # px per font unit
+    pil = ImageFont.truetype(io.BytesIO(ttf.getvalue()), size=round(scale * upm))
+    asc = pil.getmetrics()[0]                    # FreeType draws from the ascender line
+    left = (S - w * scale) / 2 - x0 * scale
+    top = (S - h * scale) / 2 - y0 * scale       # y0 is -capHeight-ish (SVG axis)
+    dr = ImageDraw.Draw(img)
+    for i in range(2):
+        dr.text((left + i * adv * scale, top - asc), "J", font=pil, fill="#ffffff")
+    return img.resize((size, size), Image.LANCZOS)
+
+for name, size, fill in [("favicon-16.png", 16, 0.88), ("favicon-32.png", 32, 0.82),
+                         ("favicon.png", 64, 0.82), ("apple-touch-icon.png", 180, 0.62),
+                         ("icon-192.png", 192, 0.62), ("icon-512.png", 512, 0.62)]:
+    png(size, fill).save(f"{out}/{name}")
+ico = [png(s, 0.88 if s == 16 else 0.82) for s in (16, 32, 48)]
+ico[-1].save(f"{out}/favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:-1])
+print(f"JJ: {w:.0f} x {h:.0f} units, advance {adv:.0f}")
 ```

@@ -19,6 +19,16 @@
 // home page covered. The component takes over by changing the attribute's
 // value, which the timer leaves alone.
 //
+// The cover's JJ is text in "JJ Mark" (app.css), the display face with
+// font-display: block, so a slow face shows the cover's empty ground, not a
+// fallback "JJ". But `block` holds only while the face is loading: once the
+// load fails (the file blocked or missing), the browser draws the fallback at
+// once. So this script also asks for the face and sets MARK_FONT_ATTR when it
+// has arrived, and the cover shows its mark only then (FirstVisitIntro.svelte).
+// It fails closed: a face that errors, or is not declared, leaves the cover's
+// ground, then the reel (#82 review, round 2; the operator, 2026-12-07). The
+// script runs after the head's stylesheets, so "JJ Mark" is declared by then.
+//
 // The CSP (sveltekit.config.js) allows this script by its sha256, computed from
 // FIRST_VISIT_SCRIPT itself, so the text and its hash cannot drift apart.
 
@@ -37,6 +47,13 @@ export const INTRO_STATE = /** @type {const} */ ({
   closing: "closing",
 });
 
+/** The attribute on <html> that says the cover's face has loaded. Not
+ *  `data-jj-mark`: that names the mark itself, in the cover and the tests. */
+export const MARK_FONT_ATTR = "data-mark-font";
+
+/** The face the cover's mark is set in, as document.fonts.load takes it. */
+export const MARK_FONT = '800 1em "JJ Mark"';
+
 /** How long the pre-paint cover waits for the app before lifting itself. */
 export const INTRO_FAILSAFE_MS = 6000;
 
@@ -46,7 +63,11 @@ export const FIRST_VISIT_SCRIPT =
   `if(location.pathname!=="/"||localStorage.getItem("${INTRO_SEEN_KEY}"))return;` +
   `d.setAttribute("${INTRO_ATTR}","${INTRO_STATE.marked}");` +
   `setTimeout(function(){if(d.getAttribute("${INTRO_ATTR}")==="${INTRO_STATE.marked}")d.removeAttribute("${INTRO_ATTR}")},` +
-  `${INTRO_FAILSAFE_MS})` +
+  `${INTRO_FAILSAFE_MS});` +
+  // After the failsafe, and only where document.fonts exists: a throw here
+  // must never leave the cover without its timer. Opened by a face that has
+  // loaded, not by any face returned (#82 review, round 3).
+  `if(document.fonts)document.fonts.load(${JSON.stringify(MARK_FONT)}).then(function(l){for(var i=0;i<l.length;i++)if(l[i].status==="loaded")return d.setAttribute("${MARK_FONT_ATTR}","")},function(){})` +
   "}catch(e){}})()";
 
 /** Where hooks.server.ts puts the script in app.html: a comment, so a page that
