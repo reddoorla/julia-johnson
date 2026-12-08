@@ -31,8 +31,11 @@
 /* The same file again, for the first-visit cover's JJ only. Its whole job is
    the mark, so it waits for the face (`block`) rather than showing "JJ" in a
    fallback font for the cover's run, which a slow connection did with `swap`
-   (#82 review, round 1). One URL, so the file downloads once; a swap of the
-   file above swaps this too. */
+   (#82 review, round 1). `block` holds only while the file loads; a failed
+   load is covered by the head script, which shows the mark only once the
+   face has arrived (html[data-mark-font], src/lib/intro/first-visit-script.js;
+   round 2). One URL, so the file downloads once; a swap of the file above
+   swaps this too. */
 @font-face {
   font-family: "JJ Mark";
   font-style: normal;

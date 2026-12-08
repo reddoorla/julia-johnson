@@ -42,7 +42,10 @@ tracking. In the footer and on the first-visit cover it is live text
 (`type-mark` in `src/app.css`). The cover reads this file through a second
 family, "JJ Mark", with `font-display: block`, so a slow connection shows the
 cover's ground until the face arrives rather than "JJ" in a fallback font; it
-names the same `src`, so replacing this file swaps it too. The favicons must be images, so they are the
+names the same `src`, so replacing this file swaps it too. `block` holds only
+while the file loads, so the cover also draws its mark only once the head
+script (`src/lib/intro/first-visit-script.js`) has seen the face arrive and set
+`html[data-mark-font]`: a blocked or missing file leaves the ground. The favicons must be images, so they are the
 outline of the same two J's, made by the script below with fontTools 4.61.1,
 brotli 1.2.0 and Pillow 13.0.0.post1. `favicon.svg` has no tile and switches its ink
 with the colour scheme; the PNGs and `favicon.ico` (16, 32 and 48) are a white

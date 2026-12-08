@@ -34,6 +34,9 @@ test.describe("the first-visit intro", () => {
     async ({ page }) => {
       await page.goto("/");
       const mark = cover(page).locator("[data-jj-mark]");
+      // Drawn, first: the cover is gone once the reel is in, about 2s on.
+      await expect(mark).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
       await expect(mark).toHaveText("JJ");
       expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
       const faces = await page.evaluate(() =>
@@ -45,9 +48,6 @@ test.describe("the first-visit intro", () => {
       // the preview build, 2026-12-07): every copy must block.
       expect(faces.length).toBeGreaterThan(0);
       expect(new Set(faces)).toEqual(new Set(["block"]));
-      // And it is drawn: the head script saw the face arrive.
-      await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
-      await expect(mark).toBeVisible();
     },
   );
 

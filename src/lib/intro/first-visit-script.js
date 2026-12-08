@@ -62,9 +62,12 @@ export const FIRST_VISIT_SCRIPT =
   "(function(){try{var d=document.documentElement;" +
   `if(location.pathname!=="/"||localStorage.getItem("${INTRO_SEEN_KEY}"))return;` +
   `d.setAttribute("${INTRO_ATTR}","${INTRO_STATE.marked}");` +
-  `document.fonts.load(${JSON.stringify(MARK_FONT)}).then(function(l){if(l.length)d.setAttribute("${MARK_FONT_ATTR}","")},function(){});` +
   `setTimeout(function(){if(d.getAttribute("${INTRO_ATTR}")==="${INTRO_STATE.marked}")d.removeAttribute("${INTRO_ATTR}")},` +
-  `${INTRO_FAILSAFE_MS})` +
+  `${INTRO_FAILSAFE_MS});` +
+  // After the failsafe, and only where document.fonts exists: a throw here
+  // must never leave the cover without its timer. Opened by a face that has
+  // loaded, not by any face returned (#82 review, round 3).
+  `if(document.fonts)document.fonts.load(${JSON.stringify(MARK_FONT)}).then(function(l){for(var i=0;i<l.length;i++)if(l[i].status==="loaded")return d.setAttribute("${MARK_FONT_ATTR}","")},function(){})` +
   "}catch(e){}})()";
 
 /** Where hooks.server.ts puts the script in app.html: a comment, so a page that
