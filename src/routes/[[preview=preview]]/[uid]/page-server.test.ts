@@ -4,12 +4,13 @@ import { isRedirect } from "@sveltejs/kit";
 // Nairobi's page is parked (2026-12-08, $lib/parked-pages): Prismic still
 // publishes it, so both the prerender list and a request must be kept from it.
 const prismic = vi.hoisted(() => ({
-  getAllByType: vi.fn(async (_type: string) => [] as { uid: string }[]),
-  getByUID: vi.fn(async () => {
+  getAllByType: vi.fn(async (_type: string) => [] as { id?: string; uid: string }[]),
+  getByUID: vi.fn(async (_type: string, _uid: string): Promise<unknown> => {
     throw new Error("the CMS must not be asked for a parked page");
   }),
 }));
-vi.mock("$lib/prismicio", () => ({
+vi.mock("$lib/prismicio", async (importOriginal) => ({
+  linkResolver: (await importOriginal<typeof import("$lib/prismicio")>()).linkResolver,
   isPlaceholderRepo: false,
   createClient: () => ({ getAllByType: prismic.getAllByType, getByUID: prismic.getByUID }),
 }));
@@ -32,12 +33,38 @@ describe("a parked page", () => {
     expect(prismic.getByUID).not.toHaveBeenCalled();
   });
 
+  it("redirects its address whatever its case", async () => {
+    const thrown = await loadUid("Nairobi").then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(thrown).toMatchObject({ status: 301, location: "/" });
+  });
+
+  // Renaming the uid in Prismic must not un-park it: the id still matches.
+  it("redirects home under a renamed uid, found by its document id", async () => {
+    prismic.getByUID.mockResolvedValueOnce({
+      id: "aw8QDBEAACgAgTb3",
+      uid: "nairobi-home",
+      type: "page",
+      lang: "en-us",
+      data: { title: [], slices: [], meta_title: null, meta_description: null, meta_image: {} },
+    });
+    const thrown = await loadUid("nairobi-home").then(
+      () => null,
+      (e: unknown) => e,
+    );
+    expect(isRedirect(thrown)).toBe(true);
+    expect(thrown).toMatchObject({ status: 301, location: "/" });
+  });
+
   it("is not prerendered, while every other published page is", async () => {
     prismic.getAllByType.mockResolvedValueOnce([
       { uid: "home" },
       { uid: "about" },
       { uid: "nairobi" },
       { uid: "producing" },
+      { id: "aw8QDBEAACgAgTb3", uid: "nairobi-home" },
     ]);
     expect(await entries()).toEqual([{ uid: "about" }, { uid: "producing" }]);
   });

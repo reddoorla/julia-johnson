@@ -1,5 +1,5 @@
 import { isNetlifyMirrorHost } from "$lib/indexability";
-import { isParkedPage } from "$lib/parked-pages";
+import { isParkedDoc } from "$lib/parked-pages";
 import { PRIVACY_PATH, PRIVACY_POLICY_DRAFT } from "$lib/privacy/policy";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
 import type { RequestHandler } from "./$types";
@@ -38,7 +38,7 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   const pageEntries: Entry[] = [
     // A parked page is published but not on this site ($lib/parked-pages).
     ...pages
-      .filter((page) => !isParkedPage(page.uid))
+      .filter((page) => !isParkedDoc(page))
       .map((page) => ({
         path: page.uid === "home" ? "/" : `/${page.uid}`,
         lastmod: lastmod(page),

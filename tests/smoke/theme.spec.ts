@@ -226,7 +226,7 @@ test.describe("the theme toggle", () => {
     expect(found).toEqual([]);
   });
 
-  // The viewer is black in both themes. No photo has a caption yet, and the
+  // The viewer is black in both themes. No photo-grid photo has a caption yet, and the
   // caption is the viewer's one muted text, so one is written into
   // /producing/amazon-mgm-studios's page data (as photo-viewer-fit.spec.ts
   // does; the rewrite needs the CSP bypassed, since it changes a page kit

@@ -211,6 +211,7 @@ test(
     const nav = page.getByRole("navigation").first();
     await expect(nav.getByRole("link", { name: "About", exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Nairobi" })).toHaveCount(0);
+    await expect(nav.locator('a[href="/nairobi"]')).toHaveCount(0);
   },
 );
 

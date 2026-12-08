@@ -29,6 +29,14 @@ test("/producing/nba-2k-mart at 1280: a portrait first photo shares its row", as
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/producing/nba-2k-mart");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  // The case needs a portrait first: a landscape rightly opens alone.
+  const first = page.locator("main [role=listitem] button img").first();
+  await expect
+    .poll(() => first.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
+  expect(await first.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth)).toBe(
+    true,
+  );
   const tops = await page
     .locator("main [role=listitem] button")
     .evaluateAll((els) => els.slice(0, 2).map((el) => Math.round(el.getBoundingClientRect().top)));

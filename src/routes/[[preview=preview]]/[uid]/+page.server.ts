@@ -1,7 +1,7 @@
 import { error, redirect } from "@sveltejs/kit";
 
 import { loadPage } from "$lib/page-load";
-import { isParkedPage } from "$lib/parked-pages";
+import { isParkedDoc, isParkedPage } from "$lib/parked-pages";
 import { createClient, isPlaceholderRepo } from "$lib/prismicio";
 
 export async function load({ params, fetch, cookies }) {
@@ -14,7 +14,10 @@ export async function load({ params, fetch, cookies }) {
   // asking a repository that does not exist.
   if (isPlaceholderRepo) error(404, "Page not found");
 
-  return loadPage(createClient({ fetch, cookies }), params.uid);
+  const data = await loadPage(createClient({ fetch, cookies }), params.uid);
+  // A parked document whose uid was renamed in Prismic is still parked.
+  if (isParkedDoc(data.page)) redirect(301, "/");
+  return data;
 }
 
 // Prerender every page document at its real route. "home" renders at "/" via
@@ -27,6 +30,6 @@ export async function entries() {
 
   const pages = await createClient().getAllByType("page");
   return pages
-    .filter((page) => page.uid !== "home" && !isParkedPage(page.uid))
+    .filter((page) => page.uid !== "home" && !isParkedDoc(page))
     .map((page) => ({ uid: page.uid }));
 }

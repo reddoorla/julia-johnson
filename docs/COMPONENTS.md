@@ -67,7 +67,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
 | [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
-| [`parked-pages.ts`](../src/lib/parked-pages.ts) | `PARKED_PAGE_UIDS`, `isParkedPage` | — | Page documents the site does not show, though Prismic still publishes them |
+| [`parked-pages.ts`](../src/lib/parked-pages.ts) | `PARKED_PAGE_UIDS`, `PARKED_PAGE_IDS`, `isParkedPage`, `isParkedDoc` | — | Page documents the site does not show, though Prismic still publishes them |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 5 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 |  |
 | [`services.ts`](../src/lib/privacy/services.ts) | `SERVICE_HOSTS`, `maskComments`, `startsAnalytics`, `CSP_FALLBACK`, `cspAdmits`, `deriveBuildServices`, `withRuntime` | 26 |  |

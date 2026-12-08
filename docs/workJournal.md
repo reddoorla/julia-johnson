@@ -1337,8 +1337,25 @@ Its own spec is #101.
 
 - Round 1 was dirty (the crawler defect, plus the journal and the loosened spec).
 - Round 2 was dirty (the redirect that couldn't fire).
-- Round 3 was minors only. Two were folded in: the plain-Node comment on `parked-pages.ts`, and `engines` raised to Node 24 because the check imports a `.ts` file. The third, the check's own spec, is #101.
+- Round 3 was minors only (one reviewer; `AUTONOMY.md` asks three lenses of a `feat`, so round 4 ran three). Two were folded in: the plain-Node comment on `parked-pages.ts`, and `engines` raised to Node 24 because the check imports a `.ts` file. The third, the check's own spec, is #101.
 
 `pnpm verify` is green: 812 unit tests and 78 smoke tests.
+
+**Round 4 (three Opus lenses: correctness, tests and gates, content and ops) was dirty, with three should-fix items.**
+
+- **A uid rename would un-park the page.** Prismic lets a published document's uid change, and the next publish would then have prerendered and sitemapped Nairobi under its new uid. A page is now parked by its document id as well, in `entries()`, the sitemap, `linkResolver`, and in `load` after the fetch. The build check can still see only uids.
+- **The parked list is a deny-list over the shared `page` type.** A new `page` document published for the second site would appear on Julia's site at once. `parked-pages.ts` now says second-site content needs its own custom type, or must be parked before it is published. That is for the second-site task to settle.
+- **The arrows-in-view loop had lost its only portrait.** All of Nairobi's photos were portrait, so dropping its leg left only landscapes. nba-2k-mart joined the loop.
+
+Minors folded in:
+
+- addresses now match without case (`/Nairobi` answered 404);
+- the build check requires `build/index.html` first, so an absence in the wrong directory can't pass;
+- the un-parking note lists all four steps;
+- the gallery-row case first asserts nba-2k-mart opens on a portrait;
+- the smoke test also counts `a[href="/nairobi"]` in the nav;
+- two comments were corrected.
+
+The operator settled the 301 (a browser caches it, which would matter only if `/nairobi` returned on this domain).
 
 **Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.

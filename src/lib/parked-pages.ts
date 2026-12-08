@@ -3,18 +3,32 @@
  *  Nairobi's page left Julia's site on 2026-12-08 to become a second site of
  *  its own later (the operator: "remove nairobi's page and park it as a second
  *  site"). Its Prismic document stays published and untouched so that site can
- *  read it, so the code is what keeps it off this one: a parked uid is not
- *  prerendered, not in the sitemap, and its address redirects home
- *  (reddoor-workspace decisions/2026-12-08-2135-jj-remove-nairobi.md).
+ *  read it, so the code is what keeps it off this one: a parked page is not
+ *  prerendered, not in the sitemap, links to it resolve home, and its address
+ *  redirects home (reddoor-workspace decisions/2026-12-08-2135-jj-remove-nairobi.md).
  *
- *  A Prismic preview of a parked page lands on the home page too, since the
- *  preview resolves through `linkResolver`. `scripts/check-parked-build.mjs`
- *  fails a build that prerendered one (a typed link to its address would).
+ *  A page is parked by its document id as well as its uid, so renaming its uid
+ *  in Prismic does not un-park it. `scripts/check-parked-build.mjs` can only
+ *  check uids: it fails a build that prerendered a parked address (a typed link
+ *  to it would). A Prismic preview of a parked page lands on the home page too.
  *
- *  Un-parking a page is deleting its uid here and adding its nav link back. */
+ *  This is a deny-list over the shared `page` type: a NEW `page` document is on
+ *  Julia's site the moment it is published. Content for the second site must
+ *  get its own custom type, or be parked here before it is published.
+ *
+ *  Un-parking a page: delete its uid and id here; put its nav link back in
+ *  site-config.json; put its route back in package.json `reddoor.a11yRoutes`
+ *  and in tests/smoke/routes.ts `SITE_ROUTES`; and delete the smoke test that
+ *  asserts its 301 (tests/smoke/site.spec.ts). */
 // scripts/check-parked-build.mjs loads this file under plain Node, so it takes
 // no imports and only erasable TypeScript syntax (no enum, no namespace).
 export const PARKED_PAGE_UIDS: ReadonlySet<string> = new Set(["nairobi"]);
+export const PARKED_PAGE_IDS: ReadonlySet<string> = new Set(["aw8QDBEAACgAgTb3"]);
 
+/** An address: matched without case, since /Nairobi is the same page to a visitor. */
 export const isParkedPage = (uid: string | null | undefined): boolean =>
-  !!uid && PARKED_PAGE_UIDS.has(uid);
+  !!uid && PARKED_PAGE_UIDS.has(uid.toLowerCase());
+
+/** A document: parked by id or by uid. */
+export const isParkedDoc = (doc: { id?: string | null; uid?: string | null }): boolean =>
+  (!!doc.id && PARKED_PAGE_IDS.has(doc.id)) || isParkedPage(doc.uid);

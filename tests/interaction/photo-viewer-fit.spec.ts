@@ -13,7 +13,9 @@ for (const size of [
   { width: 1280, height: 800 },
   { width: 320, height: 568 },
 ]) {
-  for (const path of ["/producing/amazon-mgm-studios"]) {
+  // Amazon's photos are all landscape; nba-2k-mart opens on a portrait, the
+  // tall photo that pushes the arrows down on a phone.
+  for (const path of ["/producing/amazon-mgm-studios", "/producing/nba-2k-mart"]) {
     test(`${path} at ${size.width}×${size.height}: the viewer's arrows are in view unscrolled`, async ({
       page,
     }) => {

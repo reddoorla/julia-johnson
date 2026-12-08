@@ -12,6 +12,14 @@ import { join } from "node:path";
 import { PARKED_PAGE_UIDS } from "../src/lib/parked-pages.ts";
 
 const out = process.argv[2] ?? "build";
+// An absence proves nothing if this is not the build's output: require the
+// home page the build always writes before trusting that a parked file is absent.
+if (!existsSync(join(out, "index.html"))) {
+  console.error(
+    `check-parked-build: no ${join(out, "index.html")}, so ${out}/ is not the build output`,
+  );
+  process.exit(1);
+}
 const written = [...PARKED_PAGE_UIDS].flatMap((uid) =>
   [`${uid}.html`, uid].map((p) => join(out, p)).filter((p) => existsSync(p)),
 );

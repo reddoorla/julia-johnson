@@ -68,10 +68,9 @@ export const HYDRATED = "html[data-hydrated]";
  *  roalson-interests), and the old server-rendered marker never paid for it. */
 export const HYDRATION_TIMEOUT = 20_000;
 
-/** Julia's pages beyond home: the two nav pages Prismic holds (About,
- *  Producing) and the seven case studies,
- *  in the Producing grid's order. Each is a Prismic document, so they join
- *  the list only once a real repository is wired. */
+/** Julia's seven case studies, in the Producing grid's order. Each is a
+ *  Prismic document, so they join the list only once a real repository is
+ *  wired. */
 export const CASE_STUDY_UIDS = [
   "adidab",
   "mass-reveal-stream",
