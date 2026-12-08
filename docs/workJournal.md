@@ -1223,3 +1223,41 @@ The phone's 72svh cap is untested, because no thumbnail is portrait. That gap, a
 - The footer at 390 and 1280 shows "JJ" in "JJ Display", 39px tall, with the link named "JJ, Julia Johnson, home".
 - A first visit at both widths gets `data-mark-font`, a drawn mark on the cover, then the reel's dialog.
 - The SVG, 32, 16 and touch icons are served as images; the touch icon is the white JJ on the black tile.
+
+## 2026-12-08 — Inter Tight 900 is her display face everywhere, and Finder is not bought (#86, `c276354`)
+
+**What he asked for.** The operator, Mon 12-07 at about 7:40pm PT: "copy julia liked inter tight as the primary headline". His answer about 7:45pm PT (workspace `decisions/2026-12-08-0340-julia-johnson-inter-tight-headlines.md`) was Inter Tight 900 everywhere, with Finder not bought: the page and card titles, the nav's "JULIA JOHNSON", the footer's and the cover's JJ, and the favicons. It replaces his 12-07 "Julia buys Finder, use it for the logo too", so the 12-07 entries' "Finder stand-in" is no longer what the face is.
+
+**The swap was one file and four numbers, as #78 built it to be.** `static/fonts/jj-display.woff2` is Inter Tight 3.004 (`@fontsource-variable/inter-tight` 5.3.1), cut with fontTools 4.61.1's `instancer` to one static instance at `wght` 900, 22.4KB against Archivo's 14.5KB. The families, the token, the preload and `MARK_FONT` are unchanged: the face is still registered at 800, so #82's gate needed nothing. Re-measured from the cut:
+
+- the cover's divisor, 1.075 → **1.084** (the pair's ink, 2220 of 2048 units);
+- the footer's leading, 0.7 → **0.73** (2 × 1490 − 1984 + 494 = 1490 of 2048 = 0.7275);
+- About's cap, 14 → **14.4cqi** ("EXPERIENTIAL" is 6.9094em, against 7.0031);
+- "BORDERLANDS" keeps **13.72cqi** (7.2728em).
+
+The bar holds at 71.16 and 92.70px, the footer at 149 and 85px. The cover's JJ inks 93.60px at 390 and 144.00px at 1280, the old monogram's width, and the footer's capitals are 41px (the image was 40). About's phone titles are 48px again; 14cqi had held them at 46.9.
+
+**Beliefs corrected on contact.**
+
+- _Inter Tight is wider, so every cap needs re-measuring._ In em it isn't: "BORDERLANDS" is 7.2728 against the Archivo cut's 7.2691, and fontTools and a standalone Chromium page agreed to four places. Yet with 13.72cqi unchanged, the 335px-column test went red: the word ran to 356.0px, past 355.0. Chromium on Linux rounds each glyph's advance to a whole pixel, so a word's width swings with its size: "BORDERLANDS" ran 7.22 to 7.41em across 20 to 64px in Inter Tight, and **7.18 to 7.43em in the Archivo cut too**. At 45.96px, a 335px column's cap, Archivo happened to land on 7.2223em and fit. So #78's 13.72cqi held only at the sizes the tests use, and the hole was already on staging. `text-rendering: geometricPrecision` on `type-display` and `type-display-card` makes it 7.2728 to 7.2735em at every size, and "EXPERIENTIAL" 6.9096 to 6.9101em. I chose it over lowering the cap to the rounded worst case, about 13.45cqi, which would have set every phone's titles near 47px instead of her 48.
+- _Canvas `measureText` gives a glyph's ink._ It rounds ink bounds outward by about 1%, even at 2048px: 1504 units for a J that is 1490. That is more than the numbers above move, so the new scaffold spec `type-mark.spec.ts` draws "JJ" at 1000px and scans the pixels. It was proven on staging's state (Archivo, 1.075, 0.7) before any red from it counted.
+
+**Instruments that lied first.** An in-page probe that reused one span across sizes reported the same width at every size; a fresh span per size gave the real swing above. Twice, a `pkill` raced a new Vite server and left a stale one holding the port, so a mutation run "failed" without starting. A run that never started is not a red; those mutants were re-run on a clean port.
+
+**The favicons.** `jj-icons.py` redrew them from the new file. At 16px, Inter Tight's first J's stem and the second J's hook nearly joined. The script now adds 0.08em between the J's at 16px and in `favicon.svg`, which is what Chrome, Edge and Firefox draw in a 16px tab. Measured as the ink (0 to 225) of the two columns between the J's at rows 10 and 11 on white, the SVG went from 162/162 and 73/86 to 45/47 and 0/1 (staging's Archivo: 90/96 and 18/36). The SVG mark is about 11% lighter at 16px than staging's, a nit left as is.
+
+**Mutations.** M1 (the Archivo file back), M2 (divisor at 1.075), M3 (13.72cqi without `geometricPrecision`), M3b (14cqi), M4 (About at 14.6cqi) and M5 (leading at 0.7) all went red. Nothing checks the favicons' content but the eye.
+
+**Review.** Three Opus lenses a round (correctness, accessibility and UI, conventions); rounds 1 to 3 dirty, round 4 clean.
+
+- Round 1: a gate unit test read the face's name out of the woff2, which put a design value in `pnpm test`. It was removed; `type-mark.spec.ts` still catches the Archivo file put back. The 16px PNG's J's nearly touched.
+- Round 2: the same blur in `favicon.svg`, the icon most browsers actually draw.
+- Round 3: the PR body's favicon capture predated round 2's fix, and its dark panel never applied the dark scheme. Re-captured in `be74a16`.
+- Round 4: clean. The correctness lens re-derived 1.084 and 0.73 from the woff2's metrics and reproduced all eight icon files byte for byte from the README's script. Its one nit, the install line pinning `pillow==13.0.0.post1`, which PyPI does not have, was folded (`153faf4`).
+- Filed: #87, "Amazon MGM Studios" inks 0.02px past its card column at 566px with a 24px default.
+
+`pnpm verify` green on `153faf4`: 785 unit tests, 79 `@smoke`, 0 axe violations across 15 routes; the type, About and mark specs 42 of 42. Landed on `staging` at 11:10pm PT Mon 12-07.
+
+**Honest accounting.** Most of the time went to review rounds and their evidence; the swap itself was one file and four numbers. The `geometricPrecision` fix is the one real behaviour change beyond the face, and it closes a hole that Archivo had too.
+
+**Checked on staging at about 11:15pm PT**, Chromium, at 390 and 1280, 66 of 66 checks. On home, About, Producing and Borderlands 4, the page loads `jj-display.woff2` whose hash is the Inter Tight file's (8b3b509166), and "JJ Display" reports `loaded`. The nav name, the titles, the card titles and the footer's JJ are set in it, and none is wider than its box. There is no sideways scroll. The bar is 71.16 and 92.70px tall, and the footer 149 and 85px. The first-visit cover gets `data-mark-font`, and its "JJ" is drawn in "JJ Mark" from about 0.7s to 1.5s, then the reel. The SVG, 32, 16 and touch icons are served as images. The check was proven first: told to expect Archivo's hash (b08386d629), it failed the font checks on every page. Two instrument errors of mine, both fixed before any result counted: my first bar measure read `<header>`, which is not the bar (the bar is the `nav` holding `[data-wordmark]`); and my first cover screenshot was blank because it caught the mark's fade-in at opacity 0, which `checkVisibility()` does not test.
