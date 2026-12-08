@@ -60,10 +60,17 @@
   // the other. Kept as a literal so Tailwind's source scan still sees every
   // class.
   //
+  // Field assumes a white panel, not the page's ground: Contact sets its form
+  // on `bg-white text-black` with a light color-scheme in both themes, and the
+  // ratios below are against that white. On Night's ground (#1f1e1a) the
+  // border would fall to 3.03:1 and the `primary` focus ring would vanish
+  // (1.00:1), so a new use on a dark ground gives it the same white panel.
+  //
   // `border-secondary` replaces `border-light`: --color-light is #f3f3f4, which
-  // measures 1.11:1 against the white page — the fields read as invisible boxes
-  // and a visitor has to hunt for where to type. --color-secondary (#6a6964) is
-  // 5.50:1, clearing WCAG 1.4.11's 3:1 non-text minimum with room to spare.
+  // measures 1.11:1 against the white panel — the fields read as invisible
+  // boxes and a visitor has to hunt for where to type. --color-secondary
+  // (#6a6964) is 5.50:1, clearing WCAG 1.4.11's 3:1 non-text minimum with room
+  // to spare.
   //
   // `focus:outline-hidden`, NOT the outline utility's `-none` form: in Tailwind
   // v4 that one resolves to `outline-style: none` and takes the forced-colors
