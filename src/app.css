@@ -93,8 +93,8 @@
   --color-primary: #1f1e1a;
   --color-dark: #1f1e1a;
   /* Fixed in both themes, meant for text on the white panels: Day's
-     `ink-muted` value, 5.50:1 on white. Four slices also set it on the
-     page ground, 3.03:1 on Night (reddoorla/julia-johnson#92). */
+     `ink-muted` value, 5.50:1 on white. Three slices also set it on
+     the page ground, 3.03:1 on Night (reddoorla/julia-johnson#92). */
   --color-secondary: #6a6964;
 
   /* The two themes' moving roles (the sheet's `ground` and `ink`). These

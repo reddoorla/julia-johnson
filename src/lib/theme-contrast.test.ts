@@ -120,10 +120,12 @@ function contrast(a: Rgb, b: Rgb): number {
 // throws "The URL must be of scheme file". Vitest's cwd is the repo root.
 const REPO_ROOT = process.cwd();
 // Comments stripped: a comment that quotes `--color-x: value` would
-// otherwise be read as a declaration, or swallow the real one after it.
+// otherwise be read as a declaration, or swallow the real one after it. A
+// quoted string is kept whole, so a `/*` inside one (`content: "/*"`, an
+// @source glob) cannot start a comment.
 const css = readFileSync(resolve(REPO_ROOT, "src/app.css"), "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
+  /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\/\*[\s\S]*?\*\//g,
+  (_match, quoted: string | undefined) => quoted ?? "",
 );
 const colors = parseThemeColors(css);
 
@@ -277,16 +279,17 @@ describe("Day's contrast", () => {
  * Her palette is desaturated: black, white, warm greys on her black's own hue
  * and near-neutral light greys for Day (the operator, 2026-12-08: "kill the
  * nairobi colors, happy with just a desaturated palette"). The ceiling
- * separates greys from colours, not today's greys from tomorrow's: her black is OKLCH chroma 0.008 and the line grey
- * 0.011, while the Nairobi greys this replaced were 0.026 (stone) and 0.029
- * (dust) and its accents 0.05 (sand) to 0.12 (coat). A warmer grey can move
- * under the ceiling; a Nairobi colour cannot come back as a `--color-*`
- * declaration anywhere in app.css.
+ * separates greys from colours, not today's greys from tomorrow's: her black
+ * is OKLCH chroma 0.008 and the line grey 0.011, while the Nairobi greys this
+ * replaced were 0.026 (stone) and 0.029 (dust) and its accents 0.05 (sand) to
+ * 0.12 (coat). A warmer grey can move under the ceiling; a Nairobi colour
+ * cannot come back as a `--color-*` declaration anywhere in app.css.
  *
  * Not covered: Tailwind's own palette classes (`text-red-800`, the form's
  * error state), arbitrary values like `text-[#c47a45]`, colours in a
- * component's <style> block, and in app.css itself a colour written on a
- * property (`a { color: #c47a45 }`) or a custom property outside `--color-*`.
+ * component's <style> block, an inline `style=` or SVG fill or stroke
+ * attribute, and in app.css itself a colour written on a property
+ * (`a { color: #c47a45 }`) or a custom property outside `--color-*`.
  * Those are not her palette tokens.
  */
 const CHROMA_CEILING = 0.02;
@@ -315,7 +318,7 @@ describe("a desaturated palette", () => {
 
   // Every `--color-*` declaration in app.css, in any block: @theme, the theme
   // blocks, `:root[data-theme="day"]`, a second @theme, a base-layer :root.
-  const all = [...css.matchAll(/--color-([a-z0-9-]+)\s*:\s*([^;}]+)/g)]
+  const all = [...css.matchAll(/--color-([A-Za-z0-9_-]+)\s*:\s*([^;}]+)/g)]
     .map((m, i) => ({ i, t: m[1], v: m[2].trim() }))
     .filter(({ t }) => !["transparent", "current"].includes(t));
 
