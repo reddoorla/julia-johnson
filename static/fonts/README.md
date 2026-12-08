@@ -84,7 +84,7 @@ block at the end of this section as `jj-icons.py` and run it from the repo
 root:
 
 ```sh
-pip install fonttools==4.61.1 brotli==1.2.0 pillow==13.0.0.post1
+pip install fonttools==4.61.1 brotli==1.2.0 pillow==13.0.0
 python3 jj-icons.py static/fonts/jj-display.woff2 static
 ```
 
