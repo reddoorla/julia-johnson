@@ -285,12 +285,14 @@ describe("Day's contrast", () => {
  * 0.12 (coat). A warmer grey can move under the ceiling; a Nairobi colour
  * cannot come back as a `--color-*` declaration anywhere in app.css.
  *
- * Not covered: Tailwind's own palette classes (`text-red-800`, the form's
- * error state), arbitrary values like `text-[#c47a45]`, colours in a
- * component's <style> block, an inline `style=` or SVG fill or stroke
- * attribute, and in app.css itself a colour written on a property
- * (`a { color: #c47a45 }`) or a custom property outside `--color-*`.
- * Those are not her palette tokens.
+ * Not covered: Tailwind's own palette classes (the form's red error
+ * state), arbitrary values (a hex in square brackets after a utility
+ * name), colours in a component's <style> block, an inline `style=` or
+ * SVG fill or stroke attribute, and in app.css itself a colour written on
+ * a property (`a { color: #c47a45 }`) or a custom property outside
+ * `--color-*`.
+ * Those are not her palette tokens. Keep class names out of this comment:
+ * Tailwind scans test files too, and a class written here ships in the CSS.
  */
 const CHROMA_CEILING = 0.02;
 
