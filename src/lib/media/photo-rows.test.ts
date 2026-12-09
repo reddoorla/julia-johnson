@@ -18,6 +18,11 @@ const adidab = [1.5, 0.66, 0.8, 1.5, 1.51, 1.25, 1.25, 1.51, 1.51, 0.66, 1.51, 0
 const amazon = [1.78, 1.33, 1.78, 1.33, 1.47, 1.78, 1.78, 1.78, 1.78, 1.78, 1.78, 1.8, 1.33, 1.78];
 const ho2k = [1.5, 0.67, 0.67, 0.67, 0.67, 0.67, 0.67, 0.68, 0.67];
 const nba = [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1.25, 1.25, 1.25, 1.25, 1.25];
+// Borderlands' two galleries of several photos.
+const borderlands = [
+  1.497, 1.497, 1.497, 1.497, 1.498, 1.778, 1.778, 1.497, 0.668, 0.668, 0.668, 0.668, 0.667,
+];
+const borderlandsNyfw = [0.8, 0.8, 0.8, 0.8, 0.8];
 
 describe("photoRowOptions", () => {
   it("packs adidab in even rows, four a row", () => {
@@ -44,7 +49,7 @@ describe("photoRowOptions", () => {
     expect(sum(thin)).toBeLessThan(7.2);
     expect(narrowest(thin, 1200)).toBeLessThan(PHOTO_FLOOR);
     expect(fits(r(thin), sum(thin))).toBe(false);
-    // Five 3:2s: wide enough (220px), but a sum of 7.5.
+    // Five 3:2s: wide enough (227px), but a sum of 7.5.
     const long = [1.5, 1.5, 1.5, 1.5, 1.5];
     expect(narrowest(long, 1200)).toBeGreaterThan(PHOTO_FLOOR);
     expect(fits(r(long), sum(long))).toBe(false);
@@ -59,7 +64,7 @@ describe("photoRowOptions", () => {
   });
 
   it("keeps every live gallery's photos at the floor at 1280, and in each tablet tier", () => {
-    for (const ratios of [adidab, amazon, ho2k, nba]) {
+    for (const ratios of [adidab, amazon, ho2k, nba, borderlands, borderlandsNyfw]) {
       const rows = pack(ratios);
       for (const row of rows) {
         const rs = row.items.map((p) => p.item.ratio);
@@ -79,18 +84,20 @@ describe("photoRowOptions", () => {
   });
 
   it("never gives a phone photo less than a third of a 390 screen", () => {
-    // A phone line is 338px between gutters and the gap.
-    const shapes = [0.5625, 0.667, 0.8, 1, 1.25, 1.5, 1.78, 2, 2.35];
+    // With a classic scrollbar a 390 phone's line is 335px, less a 12px gap:
+    // 323px shared by the pair. Pairs at exactly 1.5x (2:3 and 1:1, 4:3 and
+    // 2:1) came out 129px.
+    const shapes = [0.5625, 0.667, 0.8, 1, 1.25, 1.333, 1.5, 1.78, 2, 2.35];
+    let pairs = 0;
     for (const a of shapes)
       for (const b of shapes)
         for (const c of shapes)
           for (const line of pack([a, b, c, a]).flatMap((r) => r.lines))
-            if (line.length === 2)
-              expect(
-                narrowest(
-                  line.map((p) => p.item.ratio),
-                  350,
-                ),
-              ).toBeGreaterThan(130);
+            if (line.length === 2) {
+              pairs++;
+              const [x, y] = line.map((p) => p.item.ratio);
+              expect((323 * Math.min(x, y)) / (x + y), `${x} beside ${y}`).toBeGreaterThan(130);
+            }
+    expect(pairs).toBeGreaterThan(100);
   });
 });

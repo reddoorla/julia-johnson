@@ -64,9 +64,9 @@ for (const path of dense) {
 
 // A row of five in the 704px column at 768 left a portrait 69px wide (adidab),
 // and at 1024 the rows sized for 1280 left borderlands' narrowest at 119px. So
-// between 768 and 1279 a dense row may stand as two lines. A one-photo grid
-// is a banner, so only the grids of several photos count. Geometry, so
-// scaffold tier.
+// between 768 and 1279 each tablet tier packs the gallery again under a
+// 120px floor. A one-photo grid is a banner, so only the grids of several
+// photos count. Geometry, so scaffold tier.
 for (const size of [
   { width: 768, height: 1024 },
   { width: 1024, height: 768 },
@@ -91,6 +91,31 @@ for (const size of [
       );
       expect(widths.length).toBeGreaterThan(4);
       expect(Math.min(...widths)).toBeGreaterThanOrEqual(120);
+    });
+  }
+}
+
+// Between 768 and 1279 the rows dissolve into tablet tiers, and with them went
+// the 80svh cap: Mass Reveal's one 3:2 stood 800px on a 1279×800 screen. Each
+// photo carries the cap there. Geometry, so scaffold tier.
+for (const size of [
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1279, height: 800 },
+]) {
+  for (const path of ["/producing/mass-reveal-stream", "/producing/borderlands"]) {
+    test(`${path} at ${size.width}×${size.height}: no gallery photo stands taller than 80% of the screen`, async ({
+      page,
+    }) => {
+      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      const heights = await page
+        .locator("main [data-slice-type=photo_grid] [role=listitem] button")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+      expect(heights.length).toBeGreaterThan(0);
+      expect(Math.max(...heights)).toBeLessThanOrEqual(size.height * 0.8 + 1);
     });
   }
 }

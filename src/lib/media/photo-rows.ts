@@ -11,7 +11,7 @@ import type { PackOptions, RowItem } from "./rows";
 
 /** Below this ratio a photo counts as a portrait. */
 export const PORTRAIT_BELOW = 1.2;
-/** No photo in a row is narrower than this at 1280, nor at 768 or 1024 where a split can help. */
+/** No photo in a row of several is narrower than this at 1280, nor from 768 to 1279, where each tablet tier packs the gallery again. */
 export const PHOTO_FLOOR = 120;
 
 const narrowest = (items: RowItem[], sum: number, width: number) =>
@@ -35,13 +35,14 @@ export const photoRowOptions: PackOptions<RowItem> = {
   // portrait among landscapes stays wide.
   rowFits: (items, sum) => sum <= 7.2 && narrowest(items, sum, 1200) >= PHOTO_FLOOR,
   // On a phone two neighbours share a line only when they are of a like shape
-  // and neither ratio is more than half again the other's: a portrait beside
+  // and neither ratio is more than 1.45 times the other's (the narrower then
+  // gets 41% of the line, 132px across 323 with a scrollbar): a portrait beside
   // a landscape left the portrait thinner than a third of a 390 screen (100px
   // on Borderlands in the prototype).
   phonePair: () => true,
   phonePairWith: (a, b) =>
     portraitish(a) === portraitish(b) &&
-    Math.max(a.ratio, b.ratio) <= 1.5 * Math.min(a.ratio, b.ratio),
+    Math.max(a.ratio, b.ratio) <= 1.45 * Math.min(a.ratio, b.ratio),
   portraitBelow: PORTRAIT_BELOW,
   // Between 768 and 1279px the rows sized for 1280 leave photos thin (69px on
   // adidab at 768 in the first build, 119px on borderlands at 1024), and
