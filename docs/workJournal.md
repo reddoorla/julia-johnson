@@ -1410,3 +1410,27 @@ Round 1 was three Opus lenses: correctness was clean, and docs and tests found t
 - a comment says the parked-address-while-building case pins the order of checks and does not test the new branch.
 
 Round 2 (one Opus agent, three lenses) was clean: minors only, folded in. The runtime renamed-uid case now asserts nothing is logged, because a `console.error` moved above `if (building)` had passed every case. The journal's account of what Kit hands `handleHttpError` was corrected before merge, and one comment was rewrapped. Dirty rounds: 1 of the five allowed.
+
+## 2026-12-09 — The nav tabs are set in capitals (Julia's 12-08 email, #105)
+
+Julia, by email on 12-08 at 4:30pm PT: "About producing contact tabs i think lets do all capa", read as all caps. `type-nav` (the desktop tabs) now sets `text-transform: uppercase` with `0.06em` of tracking, close to the kicker's `0.08em` because capitals at 14 to 15px want some air. The phone menu's 36px links take `uppercase` with `0.02em`. The labels stay in sentence case in `site-config.json`.
+
+**Each tab is named in her own case** with `aria-label={item.label}`, as the logo already was ("Chrome would put the transform's capitals into a name from content", `Nav.svelte`). Measured in Chromium's own accessibility tree (CDP `Accessibility.getFullAXTree`):
+
+- without the label, the links were `ABOUT`, `PRODUCING`, `CONTACT`;
+- with it, they are `About`, `Producing`, `Contact` at 1280 and in the open menu at 390.
+
+The visible text (`innerText`) is in capitals at both widths.
+
+**Beliefs corrected on contact, twice, before merge.**
+
+- Round 0 said Chromium exposed the capitals. That was true, but it was measured with `innerText`, which is the rendered text and not the name.
+- Round 1 of review asked for the claim to be proven. I "corrected" it with Playwright's `ariaSnapshot()`, which read `link "About"`, and wrote that the name keeps the source case. That was wrong. Playwright computes names from the DOM and ignores `text-transform`; the browser's tree, which a screen reader reads, did not. Round 2 caught it with CDP.
+
+So the smoke tests that match `exact: true` on "About" (`tests/smoke/site.spec.ts`, `page-swap.spec.ts`) cannot see the transform at all. They pass with or without the `aria-label`, and prove nothing about it.
+
+Round 1 also put `uppercase` on every nav container, to reach the dropdown and `navLinks` paths. Round 2 found that this also capitalised the sr-only "Opening About…" status text, which Chromium read as `OPENING ABOUT…`. The containers are back as they were. The capitals live on the two link paths that render, and the dropdown (no item in `site-config.json` has children) and the `navLinks` override (#50), which render nothing today, stay in sentence case.
+
+No test guards the name, because Playwright cannot see it; that is filed as #106. Round 3 caught a review screenshot committed to the repo root by my own probe script, which ran from the repo, and it was removed before merge. Round 4 was clean (minors only). Dirty rounds: 3 of the five allowed.
+
+At 390 the open menu's widest link, "PRODUCING", is 262px, with no sideways scroll. The footer has no tabs. `pnpm verify` is green: 821 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.

@@ -226,7 +226,10 @@
     </a>
 
     {#if items.length > 0}
-      <!-- Desktop: inline top items. An item with children is a disclosure —
+      <!-- The tabs are set in capitals (Julia, 2026-12-08), by transform on the
+           links that render. Like the logo, each is named in her own case:
+           Chrome would put the transform's capitals into a name from content.
+           Desktop: inline top items. An item with children is a disclosure —
            click toggles it (aria-expanded), and hover/focus-within also reveal it
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
@@ -268,7 +271,7 @@
               </ul>
             </li>
           {:else if item.href}
-            <li><a href={item.href} class="type-nav">{item.label}</a></li>
+            <li><a href={item.href} class="type-nav" aria-label={item.label}>{item.label}</a></li>
           {:else}
             <li><span>{item.label}</span></li>
           {/if}
@@ -406,7 +409,10 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium transition-opacity{pendingClass(item.href)}"
+            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity{pendingClass(
+              item.href,
+            )}"
+            aria-label={item.label}
             onclick={closeForLink}
           >
             {item.label}
