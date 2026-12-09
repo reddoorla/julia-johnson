@@ -43,6 +43,8 @@ const kenyaOffice = {
   data: { title: [], slices: [], meta_title: null, meta_description: null, meta_image: {} },
 };
 
+const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
 describe("a parked page", () => {
   // Each case starts from a CMS that refuses, so no case leans on the order.
   beforeEach(() => {
@@ -51,6 +53,7 @@ describe("a parked page", () => {
     prismic.getAllByType.mockReset();
     prismic.getAllByType.mockResolvedValue([]);
     app.building = false;
+    log.mockClear();
   });
 
   it("redirects its address home with a 301", async () => {
@@ -96,11 +99,13 @@ describe("a parked page", () => {
     );
     expect(isRedirect(thrown)).toBe(false);
     expect(isHttpError(thrown, 500)).toBe(true);
-    expect(String((thrown as { body: { message: string } }).body.message)).toContain(
-      "/kenya-office",
-    );
+    // Kit never logs a 500's message, so the build log has the reason only if
+    // load prints it.
+    expect(log).toHaveBeenCalledWith(expect.stringContaining("/kenya-office"));
   });
 
+  // The parked address is redirected before the CMS is asked, so the new
+  // branch is never reached: this pins that order, should the check move.
   it("still redirects its own address with a 301 during the prerender", async () => {
     app.building = true;
     const thrown = await loadUid("nairobi").then(

@@ -12,9 +12,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PARKED_PAGE_UIDS } from "../src/lib/parked-pages";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const script = join(repoRoot, "scripts", "check-parked-build.mjs");
+// The first parked uid (Nairobi's, since 2026-12-08); un-parking it all ends
+// the check and this test with it (see $lib/parked-pages).
+const [uid] = PARKED_PAGE_UIDS;
+const Uid = uid.charAt(0).toUpperCase() + uid.slice(1);
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -45,28 +50,28 @@ describe("check-parked-build", () => {
     expect(r.status).toBe(0);
   });
 
-  it("fails a build that wrote nairobi.html", () => {
+  it("fails a build that wrote <uid>.html", () => {
     const dir = buildDir();
-    writeFileSync(join(dir, "nairobi.html"), "<!doctype html>");
+    writeFileSync(join(dir, `${uid}.html`), "<!doctype html>");
     const r = check(dir);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("nairobi.html");
+    expect(r.stderr).toContain(`${uid}.html`);
   });
 
-  it("fails a build that wrote a nairobi/ directory", () => {
+  it("fails a build that wrote a <uid>/ directory", () => {
     const dir = buildDir();
-    mkdirSync(join(dir, "nairobi"));
+    mkdirSync(join(dir, uid));
     const r = check(dir);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("nairobi");
+    expect(r.stderr).toContain(join(dir, uid));
   });
 
   it("fails a build that wrote the parked page in another case", () => {
     const dir = buildDir();
-    writeFileSync(join(dir, "Nairobi.html"), "<!doctype html>");
+    writeFileSync(join(dir, `${Uid}.html`), "<!doctype html>");
     const r = check(dir);
     expect(r.status).toBe(1);
-    expect(r.stderr).toContain("Nairobi.html");
+    expect(r.stderr).toContain(`${Uid}.html`);
   });
 
   it("fails a directory that is not a build's output, rather than trust an absence", () => {

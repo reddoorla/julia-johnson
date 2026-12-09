@@ -1,5 +1,6 @@
 // Fails the build when a parked uid was written as a static file. (A page
-// parked only by its id, under a renamed uid, is outside what it can see.)
+// parked only by its id, under a renamed uid, is outside what it can see; the
+// prerender fails on that one instead, in [uid]/+page.server.ts, #102.)
 //
 // A parked page ($lib/parked-pages) must reach the server function, which
 // answers its address with a 301 home. If the prerender crawler ever follows a
