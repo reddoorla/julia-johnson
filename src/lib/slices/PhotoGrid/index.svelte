@@ -5,6 +5,7 @@
   import MediaRows from "$lib/components/MediaRows.svelte";
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
   import { packRows, ratioOf, type Placed, type Row } from "$lib/media/rows";
+  import { photoRowOptions } from "$lib/media/photo-rows";
   import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
@@ -42,33 +43,35 @@
   // "original" keeps each photo's own shape, in justified rows: the photos in
   // a row share one height and take widths that follow their shapes, so
   // nothing is cropped and no column runs short. (The CSS-columns masonry this
-  // replaced gave every photo the same weight and left ragged bottoms.) The
-  // story opens on one large photo: the first, when it is landscape (a
-  // portrait alone stands no larger than in a row, only lonelier), unless the
-  // editor sets `size`.
+  // replaced gave every photo the same weight and left ragged bottoms.)
+  // Rows are dense: up to six photos, packed into even rows near a ratio sum
+  // of 5.6 (three or four landscapes, or six portraits), none with a photo
+  // under 120px wide at 1280, so a gallery reads as a spread rather than an
+  // endless scroll (Julia's email of 2026-12-08; the operator chose this
+  // density, option C, the same day). No photo opens alone by default any
+  // more; the editor's `size: "feature"` still gives one a row of its own.
+  // The packing itself is $lib/media/photo-rows.
   const rows = $derived(
     packRows(
-      photos.map((p, i) => {
-        const ratio = ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2);
-        const auto = (p.size ?? "auto") === "auto";
-        // Two photos share a row rather than a band and one left over.
-        const opens = i === 0 && auto && ratio > 1 && photos.length !== 2;
-        return { ratio, feature: p.size === "feature" || opens };
-      }),
-      { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: (p) => p.ratio < 1.2 },
+      photos.map((p) => ({
+        ratio: ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2),
+        feature: p.size === "feature",
+      })),
+      photoRowOptions,
     ),
   );
   // The share of the screen a photo takes, for the browser's pick from srcset.
   // 1216px is the content width at max-w-7xl less its gutters.
-  // On a phone a pair splits its line by ratio too.
+  // From 768 to 1279 a photo shares its tablet row, and on a phone its line.
   const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
     const { ratio } = placed.item;
+    const sumOf = (ps: Placed<{ ratio: number }>[]) => ps.reduce((s, p) => s + p.item.ratio, 0);
     const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
-    const lineSum = line.reduce((s, p) => s + p.item.ratio, 0);
     return (
       `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
-      `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
-      `${Math.min(100, Math.ceil((100 * ratio) / lineSum))}vw`
+      `(min-width: 1024px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw, ` +
+      `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw, ` +
+      `${Math.min(100, Math.ceil((100 * ratio) / sumOf(line)))}vw`
     );
   };
 

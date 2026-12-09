@@ -94,8 +94,8 @@ describe("PhotoGrid slice", () => {
     expect(getByRole("button", { name: "Open larger: Photo 1 of 1" })).toBeTruthy();
   });
 
-  // "original" keeps each photo's shape in justified rows, and the story
-  // opens on one large photo unless the editor says otherwise.
+  // "original" keeps each photo's shape in justified rows. Since option C
+  // (2026-12-08) no photo opens alone unless the editor makes it a feature.
   const uncropped = (firstSize?: string) =>
     slice("photo_grid", {
       heading: "",
@@ -117,20 +117,20 @@ describe("PhotoGrid slice", () => {
     );
   };
 
-  it("opens an uncropped gallery on its first photo, alone and large, and keeps every photo", () => {
+  it("shares a landscape first photo's row with the next, and keeps every photo", () => {
     const { getAllByRole, getByRole } = render(PhotoGrid, {
       props: { ...ctx, slice: uncropped() },
     });
     expect(getAllByRole("listitem")).toHaveLength(4);
-    expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
-  });
-
-  it("lets the editor turn the opening feature off", () => {
-    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
     expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
   });
 
-  it("lets two photos share a row rather than open on one and leave one", () => {
+  it("gives a photo the editor marks as a feature a row of its own", () => {
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("feature") } });
+    expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
+  });
+
+  it("lets two landscapes share a row", () => {
     const s = slice("photo_grid", {
       heading: "",
       columns: "4",
@@ -142,5 +142,40 @@ describe("PhotoGrid slice", () => {
     });
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
     expect(rowOf(getByRole, "wide")).toContain("Open larger: other");
+  });
+
+  // On a phone two photos share a line only when their ratios are within
+  // 1.45× of each other: beside a 2.5 panorama a 1.25 landscape would get a
+  // third of the line.
+  it("gives a landscape and a panorama a phone line each, and two like landscapes one", () => {
+    const lines = (ratios: [number, number][]) => {
+      const s = slice("photo_grid", {
+        heading: "",
+        columns: "4",
+        aspect: "original",
+        photos: ratios.map(([w, h], i) => ({
+          image: img(`p${i}`, w, h, `${i}.jpg`),
+          caption: "",
+        })),
+      });
+      const { container } = render(PhotoGrid, { props: { ...ctx, slice: s } });
+      const counts = [...container.querySelectorAll(".media-line")].map(
+        (l) => l.querySelectorAll("[role=listitem]").length,
+      );
+      cleanup();
+      return counts;
+    };
+    expect(
+      lines([
+        [1250, 1000],
+        [2500, 1000],
+      ]),
+    ).toEqual([1, 1]);
+    expect(
+      lines([
+        [1500, 1000],
+        [1780, 1000],
+      ]),
+    ).toEqual([2]);
   });
 });
