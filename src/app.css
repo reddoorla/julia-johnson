@@ -282,13 +282,16 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
 }
-/* Nav links: Plus Jakarta Sans 500, 14px to 15px, 1.2, sentence case. */
+/* Nav links: Plus Jakarta Sans 500, 14px to 15px, 1.2, ALL CAPS, +0.06em. */
 @utility type-nav {
   font-family: var(--font-body);
   font-weight: 500;
   font-size: var(--text-ui);
   line-height: 1.2;
-  letter-spacing: 0;
+  /* The tabs are set in capitals (Julia, 2026-12-08: "lets do all capa", read
+     as all caps), with the little air capitals want at this size. */
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 /* Kickers and eyebrows: 500, ALL CAPS, 11px to 12px, 1.2, +0.08em. */
 @utility type-kicker {
