@@ -1,4 +1,5 @@
 import { error, redirect } from "@sveltejs/kit";
+import { building } from "$app/env";
 
 import { loadPage } from "$lib/page-load";
 import { isParkedDoc, isParkedPage } from "$lib/parked-pages";
@@ -16,7 +17,21 @@ export async function load({ params, fetch, cookies }) {
 
   const data = await loadPage(createClient({ fetch, cookies }), params.uid);
   // A parked document whose uid was renamed in Prismic is still parked.
-  if (isParkedDoc(data.page)) redirect(301, "/");
+  if (isParkedDoc(data.page)) {
+    // The prerender only reaches it by following a link to the new uid. A
+    // redirect there would be written as a 200 meta-refresh file that Netlify
+    // serves before the function, and scripts/check-parked-build.mjs, which
+    // knows only the parked uids, could not see it. So fail the build
+    // (reddoorla/julia-johnson#102). Kit logs a 500 only as its status, path
+    // and referrer (sveltekit.config.js `handleHttpError`), never the error's
+    // message, so the reason is printed here first.
+    if (building) {
+      const reason = `/${data.page.uid} is a parked page (its uid was renamed in Prismic); remove the link to it`;
+      console.error(`parked page: ${reason}`);
+      error(500, reason);
+    }
+    redirect(301, "/");
+  }
   return data;
 }
 
