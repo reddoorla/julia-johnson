@@ -1382,8 +1382,10 @@ Dirty rounds: 1, 2, 4 and 5, so four of the five allowed.
 
 **Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.
 
-## 2026-12-09 — The nav tabs are set in capitals (Julia's 12-08 email)
+## 2026-12-09 — The nav tabs are set in capitals (Julia's 12-08 email, #105)
 
-Julia, by email on 12-08 at 4:30pm PT: "About producing contact tabs i think lets do all capa", read as all caps. `type-nav` now sets `text-transform: uppercase` with `0.06em` of tracking, close to the kicker's `0.08em` because capitals at 14 to 15px want some air. The phone menu's 36px links (`text-4xl`, not `type-nav`) take `uppercase` with `0.02em`, so the tabs read the same on every screen.
+Julia, by email on 12-08 at 4:30pm PT: "About producing contact tabs i think lets do all capa", read as all caps. `type-nav` now sets `text-transform: uppercase` with `0.06em` of tracking, close to the kicker's `0.08em` because capitals at 14 to 15px want some air. The phone menu's 36px links (`text-4xl`, not `type-nav`) take `uppercase` with `0.02em`. Each nav container (the desktop bar, both phone menus, and the `navLinks` override bar) also carries `uppercase`, so dropdowns and the override follow if they are ever used. Today `site-config.json` has no children and no route passes `navLinks` (#50).
 
-The labels stay in sentence case in `site-config.json`, so only CSS changed. Chromium's accessibility tree reports the rendered text: Playwright read `ABOUT`, `PRODUCING`, `CONTACT` in the open menu. No test needed changing, because the nav specs match names without case. The footer has no tabs, only the privacy link and the credit, so it is unchanged. `pnpm verify` is green: 814 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.
+The labels stay in sentence case in `site-config.json`, so only CSS changed. **The accessible name keeps the source case.** Playwright's ARIA snapshot reads `link "About"`; an exact `name: "ABOUT"` matches nothing. That is why the two smoke tests that match `exact: true` on "About", "Producing" and "Contact" (`tests/smoke/site.spec.ts`) still pass, rightly. The first version of this entry, and the PR body, said Chromium exposed the capitals. That claim came from `innerText`, which applies `text-transform`; review round 1 caught it before merge.
+
+At 390 the open menu's widest link, "PRODUCING", is 262px, and the page does not scroll sideways. The footer has no tabs, only the privacy link and the credit, so it is unchanged. `pnpm verify` is green: 814 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.

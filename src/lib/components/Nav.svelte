@@ -167,7 +167,7 @@
   >
     <a href="/" class="text-lg font-bold">Logo</a>
 
-    <div class="hidden items-center gap-8 lg:flex">
+    <div class="hidden items-center gap-8 uppercase lg:flex">
       {#each navLinks as link (link.href)}
         <a href={link.href}>{link.text}</a>
       {/each}
@@ -226,12 +226,14 @@
     </a>
 
     {#if items.length > 0}
-      <!-- Desktop: inline top items. An item with children is a disclosure —
+      <!-- Every nav container carries `uppercase` (Julia, 2026-12-08: the tabs in
+           capitals), so dropdowns and the navLinks override follow too.
+           Desktop: inline top items. An item with children is a disclosure —
            click toggles it (aria-expanded), and hover/focus-within also reveal it
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-      <ul class="hidden items-center gap-8 lg:flex">
+      <ul class="hidden items-center gap-8 uppercase lg:flex">
         {#each items as item, i (i)}
           {#if item.children && item.children.length > 0}
             <li class="group relative">
@@ -308,7 +310,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary uppercase lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -347,7 +349,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary uppercase lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
