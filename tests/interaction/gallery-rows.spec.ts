@@ -63,19 +63,34 @@ for (const path of dense) {
 }
 
 // A row of five in the 704px column at 768 left a portrait 69px wide (adidab),
-// so a dense row stands as two lines on a tablet. Geometry, so scaffold tier.
-for (const path of dense) {
-  test(`${path} at 768: no photo in an uncropped gallery is narrower than 120px`, async ({
-    page,
-  }) => {
-    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-    await page.setViewportSize({ width: 768, height: 1024 });
-    await page.goto(path);
-    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-    const widths = await page
-      .locator("main [data-slice-type=photo_grid] [role=listitem] button")
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
-    expect(widths.length).toBeGreaterThan(4);
-    expect(Math.min(...widths)).toBeGreaterThanOrEqual(120);
-  });
+// and at 1024 the rows sized for 1280 left borderlands' narrowest at 119px. So
+// between 768 and 1279 a dense row may stand as two lines. A one-photo grid
+// is a banner, so only the grids of several photos count. Geometry, so
+// scaffold tier.
+for (const size of [
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+]) {
+  for (const path of dense) {
+    test(`${path} at ${size.width}: no photo in an uncropped gallery is narrower than 120px`, async ({
+      page,
+    }) => {
+      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      const widths = await page.locator("main [data-slice-type=photo_grid]").evaluateAll((gs) =>
+        gs
+          .map((g) =>
+            [...g.querySelectorAll("[role=listitem] button")].map(
+              (b) => b.getBoundingClientRect().width,
+            ),
+          )
+          .filter((ws) => ws.length > 1)
+          .flat(),
+      );
+      expect(widths.length).toBeGreaterThan(4);
+      expect(Math.min(...widths)).toBeGreaterThanOrEqual(120);
+    });
+  }
 }

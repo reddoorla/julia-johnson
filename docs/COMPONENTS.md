@@ -63,6 +63,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`index.ts`](../src/lib/index.ts) | — | — | place files you want to import through the `$lib` alias in this folder |
 | [`indexability.ts`](../src/lib/indexability.ts) | `MIRROR_ROBOTS_TAG`, `isNetlifyMirrorHost` | 6 | Which HOST a request arrived on decides whether it may be indexed (#140) |
 | [`first-visit-script.js`](../src/lib/intro/first-visit-script.js) | `INTRO_SEEN_KEY`, `INTRO_ATTR`, `INTRO_STATE`, `MARK_FONT_ATTR`, `MARK_FONT`, `INTRO_FAILSAFE_MS`, `FIRST_VISIT_SCRIPT`, `FIRST_VISIT_PLACEHOLDER` | — | The first-visit intro's pre-paint decision: the inline <head> script, its storage key and its states, for FirstVisitIntro.svelte, hooks.server.ts and the CSP's hash |
+| [`photo-rows.ts`](../src/lib/media/photo-rows.ts) | `PORTRAIT_BELOW`, `PHOTO_FLOOR`, `photoRowOptions` | 6 | How PhotoGrid packs an uncropped gallery: dense rows (option C, the operator's choice of 2026-12-08, after Julia's email asked for more photos on each line and less endless scrolling). Kept here, out of the slice, so the tests pack with exactly what ships |
 | [`rows.ts`](../src/lib/media/rows.ts) | `ratioOf`, `packRows` | 28 | Justified rows for photos and videos: each item keeps its own shape, and the items in a row share one height. A row's items get widths in proportion to their aspect ratios (width / height), so nothing is cropped or letterboxed |
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
 | [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
@@ -92,4 +93,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-74 modules, 503 tests behind them.
+75 modules, 509 tests behind them.

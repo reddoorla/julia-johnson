@@ -5,6 +5,7 @@
   import MediaRows from "$lib/components/MediaRows.svelte";
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
   import { packRows, ratioOf, type Placed, type Row } from "$lib/media/rows";
+  import { photoRowOptions } from "$lib/media/photo-rows";
   import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
@@ -47,63 +48,29 @@
   // of 5.6 (three or four landscapes, or six portraits), none with a photo
   // under 120px wide at 1280, so a gallery reads as a spread rather than an
   // endless scroll (Julia's email of 2026-12-08; the operator chose this
-  // density, option C, the same day). No photo opens
-  // alone by default any more; the editor's `size: "feature"` still gives one
-  // a row of its own.
-  const portraitish = (p: { ratio: number }) => p.ratio < 1.2;
+  // density, option C, the same day). No photo opens alone by default any
+  // more; the editor's `size: "feature"` still gives one a row of its own.
+  // The packing itself is $lib/media/photo-rows.
   const rows = $derived(
     packRows(
       photos.map((p) => ({
         ratio: ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2),
         feature: p.size === "feature",
       })),
-      {
-        maxPerRow: 6,
-        targets: [5.2, 6],
-        maxSum: 6.4,
-        // On a phone two neighbours share a line only when they are of a like
-        // shape and neither ratio is more than half again the other's: a
-        // portrait beside a landscape left the portrait thinner than a third
-        // of a 390 screen (100px on Borderlands in the prototype).
-        phonePair: () => true,
-        phonePairWith: (a, b) =>
-          portraitish(a) === portraitish(b) &&
-          Math.max(a.ratio, b.ratio) <= 1.5 * Math.min(a.ratio, b.ratio),
-        // Even rows: a greedy pass left adidab's last row 393px tall under
-        // rows of 190 and 209 at 1280 (review, round 1).
-        balance: true,
-        // A row fits while its narrowest photo is 120px or wider across the
-        // 1216px column at 1280, up to a sum of 7.2: Amazon's fourteen
-        // landscapes make four rows (four 16:9s are 292px each), where a
-        // flat 6.4 made five, and a portrait among landscapes stays wide.
-        rowFits: (items, sum) =>
-          sum <= 7.2 &&
-          (Math.min(...items.map((p) => p.ratio)) * (1216 - (items.length - 1) * 16)) / sum >= 120,
-        // On a tablet a row of five left adidab's narrowest portrait 69px
-        // wide across the 704px column at 768, so a row whose narrowest photo
-        // would be under 120px breaks onto a second line there.
-        tablet: { width: 704, gap: 16, floor: 120 },
-      },
+      photoRowOptions,
     ),
   );
   // The share of the screen a photo takes, for the browser's pick from srcset.
   // 1216px is the content width at max-w-7xl less its gutters.
-  // On a tablet a photo shares its half of the row, and on a phone its line.
+  // From 768 to 1279 a photo shares its tablet row, and on a phone its line.
   const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
     const { ratio } = placed.item;
     const sumOf = (ps: Placed<{ ratio: number }>[]) => ps.reduce((s, p) => s + p.item.ratio, 0);
-    const at = row.items.indexOf(placed);
-    const half =
-      row.split === undefined
-        ? row.items
-        : at < row.split
-          ? row.items.slice(0, row.split)
-          : row.items.slice(row.split);
     const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
     return (
       `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
-      `(min-width: 1024px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
-      `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / sumOf(half)))}vw, ` +
+      `(min-width: 1024px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw, ` +
+      `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw, ` +
       `${Math.min(100, Math.ceil((100 * ratio) / sumOf(line)))}vw`
     );
   };
