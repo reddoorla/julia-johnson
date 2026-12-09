@@ -32,7 +32,7 @@
         <div class="media-line">
           {#each line as placed (placed.index)}
             {#if row.split !== undefined && row.items[row.split] === placed}
-              <!-- A zero-height item a whole line wide: the row wraps here. -->
+              <!-- An item a whole line wide and one gap tall: the row wraps here. -->
               <div class="media-break" aria-hidden="true"></div>
             {/if}
             <!-- flex-grow is the ratio scaled up: grow factors that sum to

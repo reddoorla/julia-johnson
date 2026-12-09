@@ -28,7 +28,7 @@ export interface Row<T> {
   lines: Placed<T>[][];
   /**
    * On a tablet the row breaks onto a second line before this item (its
-   * position in `items`), when `halve` asked for a split.
+   * position in `items`), when the `tablet` option asked for a split.
    */
   split?: number;
   /** The sum of the row's ratios: the row's width over its height. */
@@ -64,11 +64,27 @@ export interface PackOptions<T> {
    */
   phonePairWith?: (a: T, b: T) => boolean;
   /**
-   * Whether a row stands as two lines on a tablet (MediaRows, 768 to 1023px):
-   * a dense row there leaves its narrowest items thin. The split evens the
-   * two halves' sums. No row splits unless given.
+   * Pack each run of items between features into rows of even sums (a
+   * linear partition), rather than closing rows greedily at the targets: a
+   * greedy pass left a dense gallery's last row twice as tall as the rest.
+   * The row count is the run's sum over the targets' mean, rounded; no row
+   * passes maxPerRow or maxSum. targets alternate only without it.
    */
-  halve?: (row: { items: T[]; sum: number }) => boolean;
+  balance?: boolean;
+  /**
+   * With `balance`, whether these items may share a row, in place of maxSum
+   * (a sum says little: four 16:9s at 7.1 are wide enough, while one portrait
+   * among them would be thin). A row of one always fits.
+   */
+  rowFits?: (items: T[], sum: number) => boolean;
+  /**
+   * A tablet (MediaRows, 768 to 1023px): a row whose narrowest item would be
+   * under `floor` px across a `width` px column breaks onto a second line.
+   * The break goes where the narrowest item comes out widest, never leaving
+   * a line shorter than a ratio of 1.2 (a lone portrait would stand taller
+   * than the screen). No row splits unless given.
+   */
+  tablet?: { width: number; gap: number; floor: number };
 }
 
 /** A ratio from a width and height, or the fallback when either is missing. */
@@ -124,32 +140,19 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     flush();
   };
 
-  items.forEach((item, index) => {
-    const placed = { item, index, solo: false };
-    if (item.feature) {
-      settle();
-      rows.push({ items: [placed], lines: [], sum: item.ratio, feature: true });
-      return;
-    }
-    if (current.length && total(current) + item.ratio > o.maxSum) flush();
-    current.push(placed);
-    if (current.length >= o.maxPerRow || total(current) >= target()) flush();
-  });
-  settle();
-
   // Phones: two neighbours that may pair, and suit each other, share a line;
   // anything else, and every feature, takes a line of its own.
   // Pairing runs from the row's end by default, so an odd one out leads its
   // row and a gallery ends on a pair, not on one tall photo. With
   // pairFrom "start" an odd one out ends its row instead (the video wall).
   const fromEnd = (o.pairFrom ?? "end") === "end";
-  for (const row of rows) {
-    const list = fromEnd ? [...row.items].reverse() : row.items;
+  const phoneLines = (items: Placed<T>[], feature: boolean) => {
+    const list = fromEnd ? [...items].reverse() : items;
     const lines: Placed<T>[][] = [];
     for (let i = 0; i < list.length; i++) {
       const next = list[i + 1];
       if (
-        !row.feature &&
+        !feature &&
         next &&
         o.phonePair(list[i].item) &&
         o.phonePair(next.item) &&
@@ -157,23 +160,117 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
       ) {
         lines.push(fromEnd ? [next, list[i]] : [list[i], next]);
         i++;
-      } else {
-        list[i].solo = true;
-        lines.push([list[i]]);
-      }
+      } else lines.push([list[i]]);
     }
-    row.lines = fromEnd ? lines.reverse() : lines;
+    return fromEnd ? lines.reverse() : lines;
+  };
 
-    // Tablets: the split that leaves the two lines' sums closest.
-    if (
-      !row.feature &&
-      row.items.length > 1 &&
-      o.halve?.({ items: row.items.map((p) => p.item), sum: row.sum })
-    ) {
-      const gap = (at: number) => Math.abs(row.sum - 2 * total(row.items.slice(0, at)));
-      let best = 1;
-      for (let k = 2; k < row.items.length; k++) if (gap(k) < gap(best)) best = k;
-      row.split = best;
+  // Balanced: the partition of a run into k rows whose sums stray least
+  // from the run's mean, by dynamic programming over the break points.
+  const partition = (run: Placed<T>[]) => {
+    const n = run.length;
+    if (!n) return;
+    const pre = [0];
+    for (const p of run) pre.push(pre.at(-1)! + p.item.ratio);
+    const sumOf = (a: number, b: number) => pre[b] - pre[a];
+    const mean = o.targets.reduce((a, b) => a + b, 0) / o.targets.length;
+    const fits = (a: number, b: number) =>
+      b - a <= o.maxPerRow &&
+      (b - a === 1 ||
+        (o.rowFits
+          ? o.rowFits(
+              run.slice(a, b).map((p) => p.item),
+              sumOf(a, b),
+            )
+          : sumOf(a, b) <= o.maxSum));
+    for (let k = Math.max(1, Math.round(pre[n] / mean)); k <= n; k++) {
+      const ideal = pre[n] / k;
+      // cost[j][i]: the best j rows over the first i items; from[j][i]: where
+      // the last of them starts.
+      const cost = Array.from({ length: k + 1 }, () => Array(n + 1).fill(Infinity));
+      const from = Array.from({ length: k + 1 }, () => Array(n + 1).fill(0));
+      cost[0][0] = 0;
+      for (let j = 1; j <= k; j++)
+        for (let i = j; i <= n; i++)
+          for (let a = j - 1; a < i; a++) {
+            if (!fits(a, i) || cost[j - 1][a] === Infinity) continue;
+            // A portrait a phone would leave alone on a line stands about
+            // 500px tall at 390: it costs as much as a row a whole ratio off.
+            const lonePortraits = phoneLines(run.slice(a, i), false).filter(
+              (l) => l.length === 1 && l[0].item.ratio < 1,
+            ).length;
+            const c = cost[j - 1][a] + (sumOf(a, i) - ideal) ** 2 + lonePortraits;
+            if (c < cost[j][i]) {
+              cost[j][i] = c;
+              from[j][i] = a;
+            }
+          }
+      if (cost[k][n] === Infinity) continue;
+      const cuts: number[] = [];
+      for (let j = k, i = n; j > 0; i = from[j][i], j--) cuts.unshift(from[j][i]);
+      cuts.push(n);
+      for (let j = 0; j < k; j++) {
+        const its = run.slice(cuts[j], cuts[j + 1]);
+        rows.push({ items: its, lines: [], sum: total(its), feature: false });
+      }
+      return;
+    }
+  };
+
+  items.forEach((item, index) => {
+    const placed = { item, index, solo: false };
+    if (item.feature) {
+      if (o.balance) {
+        partition(current);
+        current = [];
+      } else settle();
+      rows.push({ items: [placed], lines: [], sum: item.ratio, feature: true });
+      return;
+    }
+    if (o.balance) {
+      current.push(placed);
+      return;
+    }
+    if (current.length && total(current) + item.ratio > o.maxSum) flush();
+    current.push(placed);
+    if (current.length >= o.maxPerRow || total(current) >= target()) flush();
+  });
+  if (o.balance) partition(current);
+  else settle();
+
+  for (const row of rows) {
+    row.lines = phoneLines(row.items, row.feature);
+    for (const line of row.lines) if (line.length === 1) line[0].solo = true;
+
+    // Tablets: split a row whose narrowest item would be under the floor.
+    const t = o.tablet;
+    if (t && row.items.length > 1) {
+      const narrowest = (ps: Placed<T>[]) =>
+        (Math.min(...ps.map((p) => p.item.ratio)) * (t.width - (ps.length - 1) * t.gap)) /
+        total(ps);
+      const whole = narrowest(row.items);
+      if (whole < t.floor) {
+        // The candidate whose narrowest item is widest, the evener sums
+        // breaking a tie (within half a pixel).
+        let best: { k: number; score: number; gap: number } | undefined;
+        for (let k = 1; k < row.items.length; k++) {
+          const a = row.items.slice(0, k);
+          const b = row.items.slice(k);
+          if (total(a) < 1.2 || total(b) < 1.2) continue;
+          const c = {
+            k,
+            score: Math.min(narrowest(a), narrowest(b)),
+            gap: Math.abs(total(a) - total(b)),
+          };
+          if (
+            !best ||
+            c.score > best.score + 0.5 ||
+            (c.score > best.score - 0.5 && c.gap < best.gap)
+          )
+            best = c;
+        }
+        if (best && best.score > whole) row.split = best.k;
+      }
     }
   }
   return rows;

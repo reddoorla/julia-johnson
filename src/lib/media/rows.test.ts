@@ -192,22 +192,100 @@ describe("packRows", () => {
     expect(phoneLines(rows)).toEqual([[0, 1]]);
   });
 
-  it("splits a row in two balanced halves for a tablet when asked, and only then", () => {
-    const items = [1.5, 0.66, 0.8, 1.5, 1.51].map((r) => photo(r));
-    expect(packRows(items, dense)[0].split).toBeUndefined();
-    const split = packRows(items, { ...dense, halve: () => true });
-    // 2.96 against 3.01: the closest the two sums can be.
-    expect(split[0].split).toBe(3);
+  const tablet = { width: 704, gap: 16, floor: 120 };
+  // The narrowest item of a line across the tablet's column, as MediaRows
+  // draws it.
+  const narrowest = (ratios: number[]) =>
+    (Math.min(...ratios) * (704 - (ratios.length - 1) * 16)) / ratios.reduce((a, b) => a + b, 0);
+
+  it("pairs like shapes only within half again of each other's ratio", () => {
+    // PhotoGrid's own rule: a 16:9 beside a 4:1 panorama is two landscapes,
+    // but the 16:9 would get 31% of the line.
+    const rule = {
+      ...dense,
+      phonePairWith: (a: RowItem, b: RowItem) =>
+        a.ratio < 1.2 === b.ratio < 1.2 &&
+        Math.max(a.ratio, b.ratio) <= 1.5 * Math.min(a.ratio, b.ratio),
+    };
+    expect(phoneLines(packRows([photo(1.25), photo(2.5)], rule))).toEqual([[0], [1]]);
+    expect(phoneLines(packRows([photo(1.5), photo(1.78)], rule))).toEqual([[0, 1]]);
+  });
+
+  it("splits a row for a tablet where its narrowest item comes out widest", () => {
+    // A 9:16 portrait and four 3:2s: 55px in one line. Evening the sums would
+    // break after three (the portrait 106px); breaking after two gives 188.
+    const items = [0.5625, 1.5, 1.5, 1.5, 1.5].map((r) => photo(r));
+    const rows = packRows(items, { ...dense, maxSum: 9, tablet });
+    expect(rows).toHaveLength(1);
+    expect(rows[0].split).toBe(2);
+    expect(narrowest([0.5625, 1.5])).toBeGreaterThan(120);
     // The phone's lines are the same with or without the split.
-    expect(phoneLines(split)).toEqual(phoneLines(packRows(items, dense)));
+    expect(phoneLines(rows)).toEqual(phoneLines(packRows(items, { ...dense, maxSum: 9 })));
   });
 
-  it("never splits a feature", () => {
-    const rows = packRows([photo(1.5, true)], { ...dense, halve: () => true });
-    expect(rows[0].split).toBeUndefined();
+  it("leaves a row whole on a tablet when nothing in it is thin, or without the option", () => {
+    const landscapes = [1.78, 1.33, 1.78, 1.33].map((r) => photo(r));
+    expect(packRows(landscapes, { ...dense, tablet })[0].split).toBeUndefined();
+    const thin = [1.5, 0.66, 0.8, 1.5, 1.51].map((r) => photo(r));
+    expect(packRows(thin, dense)[0].split).toBeUndefined();
+    expect(packRows(thin, { ...dense, tablet })[0].split).toBeDefined();
   });
 
-  it("fills dense rows: twelve landscapes make rows of three and four, never one alone", () => {
+  it("never leaves a tablet line shorter than a ratio of 1.2", () => {
+    // A lone 2:3 on a line of its own would stand 1056px tall at 768.
+    const ratios = [0.5625, 0.5625, 0.5625, 0.5625, 0.5625, 2, 0.667];
+    const rows = packRows(
+      ratios.map((r) => photo(r)),
+      { ...dense, balance: true, tablet },
+    );
+    for (const r of rows)
+      if (r.split !== undefined) {
+        expect(r.items.slice(0, r.split).reduce((s, p) => s + p.item.ratio, 0)).toBeGreaterThan(
+          1.2,
+        );
+        expect(r.items.slice(r.split).reduce((s, p) => s + p.item.ratio, 0)).toBeGreaterThan(1.2);
+      }
+  });
+
+  it("balances rows: adidab's twelve photos no longer end on a row half as full", () => {
+    // Greedy, the last row held three photos at a sum of 2.97 under rows of
+    // 5.97 and 5.52, and stood twice as tall at 1280 (review, round 1).
+    const ratios = [1.5, 0.66, 0.8, 1.5, 1.51, 1.25, 1.25, 1.51, 1.51, 0.66, 1.51, 0.8];
+    const items = ratios.map((r) => photo(r));
+    const greedy = packRows(items, dense).map((r) => r.sum);
+    expect(Math.min(...greedy) / Math.max(...greedy)).toBeLessThan(0.6);
+    const even = packRows(items, { ...dense, balance: true });
+    const sums = even.map((r) => r.sum);
+    expect(Math.min(...sums) / Math.max(...sums)).toBeGreaterThan(0.75);
+    expect(even.flatMap((r) => r.items.map((p) => p.index))).toEqual(ratios.map((_, i) => i));
+  });
+
+  it("balances without leaving a phone a lone portrait it could avoid", () => {
+    // ho2k: a landscape and eight portraits. The evenest rows (1+3 | 5) leave
+    // two portraits alone on a phone, each about 500px tall at 390; 1+4 | 4
+    // pairs every portrait.
+    const items = [1.5, ...Array.from({ length: 8 }, () => 0.67)].map((r) => photo(r));
+    const rows = packRows(items, { ...dense, balance: true });
+    const lone = rows.flatMap((r) => r.lines).filter((l) => l.length === 1 && l[0].item.ratio < 1);
+    expect(lone).toEqual([]);
+  });
+
+  it("balances within maxSum and maxPerRow, and around a feature", () => {
+    const items = [
+      ...Array.from({ length: 9 }, () => photo(0.5625)),
+      photo(1.5, true),
+      ...Array.from({ length: 7 }, () => photo(1.78)),
+    ];
+    const rows = packRows(items, { ...dense, balance: true });
+    for (const r of rows) {
+      expect(r.items.length).toBeLessThanOrEqual(6);
+      expect(r.sum).toBeLessThanOrEqual(6.4);
+    }
+    expect(rows.find((r) => r.feature)!.items.map((p) => p.index)).toEqual([9]);
+    expect(rows.flatMap((r) => r.items.map((p) => p.index))).toEqual(items.map((_, i) => i));
+  });
+
+  it("fills dense rows: twelve landscapes make rows of four, never one alone", () => {
     const rows = packRows(
       Array.from({ length: 12 }, () => photo(1.5)),
       dense,

@@ -130,7 +130,7 @@ describe("PhotoGrid slice", () => {
     expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
   });
 
-  it("lets two photos share a row rather than open on one and leave one", () => {
+  it("lets two landscapes share a row", () => {
     const s = slice("photo_grid", {
       heading: "",
       columns: "4",
@@ -142,5 +142,40 @@ describe("PhotoGrid slice", () => {
     });
     const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: s } });
     expect(rowOf(getByRole, "wide")).toContain("Open larger: other");
+  });
+
+  // On a phone two photos share a line only when their ratios are within half
+  // again of each other: beside a 2.5 panorama a 1.25 landscape would get a
+  // third of the line.
+  it("gives a landscape and a panorama a phone line each, and two like landscapes one", () => {
+    const lines = (ratios: [number, number][]) => {
+      const s = slice("photo_grid", {
+        heading: "",
+        columns: "4",
+        aspect: "original",
+        photos: ratios.map(([w, h], i) => ({
+          image: img(`p${i}`, w, h, `${i}.jpg`),
+          caption: "",
+        })),
+      });
+      const { container } = render(PhotoGrid, { props: { ...ctx, slice: s } });
+      const counts = [...container.querySelectorAll(".media-line")].map(
+        (l) => l.querySelectorAll("[role=listitem]").length,
+      );
+      cleanup();
+      return counts;
+    };
+    expect(
+      lines([
+        [1250, 1000],
+        [2500, 1000],
+      ]),
+    ).toEqual([1, 1]);
+    expect(
+      lines([
+        [1500, 1000],
+        [1780, 1000],
+      ]),
+    ).toEqual([2]);
   });
 });

@@ -43,10 +43,11 @@
   // a row share one height and take widths that follow their shapes, so
   // nothing is cropped and no column runs short. (The CSS-columns masonry this
   // replaced gave every photo the same weight and left ragged bottoms.)
-  // Rows are dense: up to six photos, closing at a ratio sum of about 5.2 to
-  // 6.4 (three or four landscapes, or six portraits), so a gallery reads as a
-  // spread rather than an endless scroll (Julia's email of 2026-12-08; the
-  // operator chose this density, option C, the same day). No photo opens
+  // Rows are dense: up to six photos, packed into even rows near a ratio sum
+  // of 5.6 (three or four landscapes, or six portraits), none with a photo
+  // under 120px wide at 1280, so a gallery reads as a spread rather than an
+  // endless scroll (Julia's email of 2026-12-08; the operator chose this
+  // density, option C, the same day). No photo opens
   // alone by default any more; the editor's `size: "feature"` still gives one
   // a row of its own.
   const portraitish = (p: { ratio: number }) => p.ratio < 1.2;
@@ -68,11 +69,20 @@
         phonePairWith: (a, b) =>
           portraitish(a) === portraitish(b) &&
           Math.max(a.ratio, b.ratio) <= 1.5 * Math.min(a.ratio, b.ratio),
-        // On a tablet a row of six would leave a portrait 69px wide (adidab
-        // at 768), so a row stands as two lines there when its narrowest
-        // photo would be under 120px across the 704px column at 768.
-        halve: ({ items, sum }) =>
-          (Math.min(...items.map((p) => p.ratio)) * (704 - (items.length - 1) * 16)) / sum < 120,
+        // Even rows: a greedy pass left adidab's last row 393px tall under
+        // rows of 190 and 209 at 1280 (review, round 1).
+        balance: true,
+        // A row fits while its narrowest photo is 120px or wider across the
+        // 1216px column at 1280, up to a sum of 7.2: Amazon's fourteen
+        // landscapes make four rows (four 16:9s are 292px each), where a
+        // flat 6.4 made five, and a portrait among landscapes stays wide.
+        rowFits: (items, sum) =>
+          sum <= 7.2 &&
+          (Math.min(...items.map((p) => p.ratio)) * (1216 - (items.length - 1) * 16)) / sum >= 120,
+        // On a tablet a row of five left adidab's narrowest portrait 69px
+        // wide across the 704px column at 768, so a row whose narrowest photo
+        // would be under 120px breaks onto a second line there.
+        tablet: { width: 704, gap: 16, floor: 120 },
       },
     ),
   );

@@ -12,6 +12,7 @@ const dense = [
   "/producing/borderlands",
   "/producing/amazon-mgm-studios",
   "/producing/adidab",
+  "/producing/ho2k",
 ];
 for (const path of dense) {
   test(`${path} at 390: no photo in an uncropped gallery is narrower than a third of the screen`, async ({
@@ -22,7 +23,7 @@ for (const path of dense) {
     await page.goto(path);
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
     const widths = await page
-      .locator("main [role=listitem] button")
+      .locator("main [data-slice-type=photo_grid] [role=listitem] button")
       .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
     expect(widths.length).toBeGreaterThan(4);
     expect(Math.min(...widths)).toBeGreaterThan(390 / 3);
@@ -61,7 +62,7 @@ for (const path of dense) {
   });
 }
 
-// A row of six in the 704px column at 768 left a portrait 69px wide (adidab),
+// A row of five in the 704px column at 768 left a portrait 69px wide (adidab),
 // so a dense row stands as two lines on a tablet. Geometry, so scaffold tier.
 for (const path of dense) {
   test(`${path} at 768: no photo in an uncropped gallery is narrower than 120px`, async ({

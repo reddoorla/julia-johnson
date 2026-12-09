@@ -25,7 +25,7 @@
 
 <!-- The story opens on its picture and its name, and the title is visible
      (it was a visually hidden <h1>; the page opened on a slice).
-     The picture is whole, at its own shape: her thumbnails are wide art with
+     On a phone the picture is whole, at its own shape: her thumbnails are wide art with
      titles baked in, and the 4:3 phone crop and the 21:9 desktop crop both
      cut them (2026-12-02). On a phone it runs edge to edge, never taller than
      72svh.
