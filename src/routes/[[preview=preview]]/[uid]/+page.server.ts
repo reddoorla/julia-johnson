@@ -1,4 +1,5 @@
 import { error, redirect } from "@sveltejs/kit";
+import { building } from "$app/env";
 
 import { loadPage } from "$lib/page-load";
 import { isParkedDoc, isParkedPage } from "$lib/parked-pages";
@@ -16,7 +17,20 @@ export async function load({ params, fetch, cookies }) {
 
   const data = await loadPage(createClient({ fetch, cookies }), params.uid);
   // A parked document whose uid was renamed in Prismic is still parked.
-  if (isParkedDoc(data.page)) redirect(301, "/");
+  if (isParkedDoc(data.page)) {
+    // The prerender only reaches it by following a link to the new uid. A
+    // redirect there would be written as a 200 meta-refresh file that Netlify
+    // serves before the function, and scripts/check-parked-build.mjs, which
+    // knows only the parked uids, could not see it. So fail the build, which
+    // names the page that linked here (reddoorla/julia-johnson#102).
+    if (building) {
+      error(
+        500,
+        `/${data.page.uid} is a parked page (its uid was renamed in Prismic); remove the link to it`,
+      );
+    }
+    redirect(301, "/");
+  }
   return data;
 }
 
