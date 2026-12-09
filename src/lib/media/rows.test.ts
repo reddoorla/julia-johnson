@@ -82,8 +82,9 @@ describe("packRows", () => {
   });
 
   it("evens out a lone last item that cannot join a full row", () => {
-    // Borderlands' five NYFW portraits: four fill a row, and the fifth would
-    // sit alone (Squarespace's orphan). The rows become three and two.
+    // Five portraits under the options before option C: four fill a row, and
+    // the fifth would sit alone (Squarespace's orphan, on Borderlands' NYFW
+    // gallery). The rows become three and two.
     const rows = packRows(
       Array.from({ length: 5 }, () => photo(0.8)),
       {
@@ -98,7 +99,8 @@ describe("packRows", () => {
     ]);
   });
 
-  // PhotoGrid's own options (review round 1 found a lone landscape survived).
+  // PhotoGrid's options before option C (review round 1 found a lone
+  // landscape survived); its options now are tested in photo-rows.test.ts.
   const gallery = { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: opts.phonePair };
 
   it("leaves no lone landscape at the end: seven 3:2 photos after a feature", () => {
@@ -158,5 +160,159 @@ describe("packRows", () => {
     expect(solo).toEqual([true, false, false, true, true]);
     const lines = rows.flatMap((r) => r.lines.map((l) => l.map((p) => p.index)));
     expect(lines).toEqual([[0], [1, 2], [3], [4]]);
+  });
+
+  // The options PhotoGrid's dense rows brought (option C, 2026-12-08), each
+  // on its own. PhotoGrid's real settings are pinned in photo-rows.test.ts.
+  const dense = {
+    maxPerRow: 6,
+    targets: [5.2, 6],
+    maxSum: 6.4,
+    phonePair: () => true,
+    phonePairWith: (a: RowItem, b: RowItem) => a.ratio < 1.2 === b.ratio < 1.2,
+  };
+  const phoneLines = (rows: ReturnType<typeof packRows<RowItem>>) =>
+    rows.flatMap((r) => r.lines.map((l) => l.map((p) => p.index)));
+  const tablet = { width: 704, gap: 16, floor: 120, target: 5.6 };
+  // A tier's rows, as the item indices each one holds, from the start marks.
+  const tierRows = (rows: ReturnType<typeof packRows<RowItem>>, tier: number) => {
+    const out: number[][] = [];
+    for (const p of rows.flatMap((r) => r.items)) {
+      if (p.tiers[tier].start) out.push([]);
+      out.at(-1)!.push(p.index);
+    }
+    return out;
+  };
+  const narrowest = (ratios: number[], width: number) =>
+    (Math.min(...ratios) * (width - (ratios.length - 1) * 16)) / ratios.reduce((a, b) => a + b, 0);
+
+  it("pairs only like shapes on a phone when a pair rule is given", () => {
+    // Its prototype paired any two neighbours, and a portrait beside a
+    // landscape came out 100px wide at 390.
+    const ratios = [0.8, 1.5, 1.5, 0.8, 0.8, 1.5];
+    const rows = packRows(
+      ratios.map((r) => photo(r)),
+      dense,
+    );
+    const pairs = phoneLines(rows).filter((l) => l.length === 2);
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const [a, b] of pairs) expect(ratios[a] < 1.2).toBe(ratios[b] < 1.2);
+  });
+
+  it("pairs any two that may pair when no pair rule is given", () => {
+    const { phonePairWith: _, ...anyTwo } = dense;
+    expect(phoneLines(packRows([photo(0.8), photo(1.5)], anyTwo))).toEqual([[0, 1]]);
+  });
+
+  it("packs a tablet tier again from the gallery's own items, rows apart", () => {
+    // nba-2k-mart: six 4:5s then five 5:4s, two rows at 1280. Halving those
+    // rows at 768 gave lines of 274, 274 and 100px; packed again, the tier's
+    // rows are even and every photo stays at the floor.
+    const ratios = [
+      ...Array.from({ length: 6 }, () => 0.8),
+      ...Array.from({ length: 5 }, () => 1.25),
+    ];
+    const items = ratios.map((r) => photo(r));
+    const rows = packRows(items, { ...dense, balance: true, tablets: [tablet] });
+    const tier = tierRows(rows, 0);
+    expect(tier.flat()).toEqual(ratios.map((_, i) => i));
+    expect(tier.length).toBe(3);
+    for (const r of tier)
+      expect(
+        narrowest(
+          r.map((i) => ratios[i]),
+          704,
+        ),
+      ).toBeGreaterThanOrEqual(120);
+    const sums = tier.map((r) => r.reduce((a, i) => a + ratios[i], 0));
+    expect(Math.min(...sums) / Math.max(...sums)).toBeGreaterThan(0.75);
+    // Each item carries its tier row's sum, for `sizes`.
+    for (const r of tier)
+      for (const i of r)
+        expect(rows.flatMap((x) => x.items)[i].tiers[0].sum).toBeCloseTo(
+          r.reduce((a, k) => a + ratios[k], 0),
+        );
+    // The phone's lines and the wide screen's rows are the same without it.
+    const plain = packRows(items, { ...dense, balance: true });
+    expect(phoneLines(rows)).toEqual(phoneLines(plain));
+    expect(rows.map((r) => r.items.length)).toEqual(plain.map((r) => r.items.length));
+  });
+
+  it("gives a feature a tablet row of its own, and marks nothing without tiers", () => {
+    const items = [photo(1.5), photo(1.5), photo(1.5, true), photo(1.5), photo(1.5)];
+    const rows = packRows(items, { ...dense, balance: true, tablets: [tablet] });
+    expect(tierRows(rows, 0)).toEqual([[0, 1], [2], [3, 4]]);
+    expect(packRows(items, dense)[0].items[0].tiers).toEqual([]);
+  });
+
+  it("packs each tier on its own column and target", () => {
+    // Twelve 4:5s sum to 9.6, two rows at 5.6: six across 688 would be 101px,
+    // so that tier takes three rows of four (160px); six across 944 are 144px.
+    const ratios = Array.from({ length: 12 }, () => 0.8);
+    const rows = packRows(
+      ratios.map((r) => photo(r)),
+      {
+        ...dense,
+        balance: true,
+        tablets: [
+          { ...tablet, width: 688 },
+          { ...tablet, width: 944 },
+        ],
+      },
+    );
+    expect(tierRows(rows, 0).map((r) => r.length)).toEqual([4, 4, 4]);
+    expect(tierRows(rows, 1).map((r) => r.length)).toEqual([6, 6]);
+  });
+
+  it("balances rows: adidab's twelve photos no longer end on a row half as full", () => {
+    // Greedy, the last row held three photos at a sum of 2.97 under rows of
+    // 5.97 and 5.52, and stood twice as tall at 1280 (review, round 1).
+    const ratios = [1.5, 0.66, 0.8, 1.5, 1.51, 1.25, 1.25, 1.51, 1.51, 0.66, 1.51, 0.8];
+    const items = ratios.map((r) => photo(r));
+    const greedy = packRows(items, dense).map((r) => r.sum);
+    expect(Math.min(...greedy) / Math.max(...greedy)).toBeLessThan(0.6);
+    const even = packRows(items, { ...dense, balance: true });
+    const sums = even.map((r) => r.sum);
+    expect(Math.min(...sums) / Math.max(...sums)).toBeGreaterThan(0.75);
+    expect(even.flatMap((r) => r.items.map((p) => p.index))).toEqual(ratios.map((_, i) => i));
+  });
+
+  it("balances without leaving a phone a lone portrait it could avoid", () => {
+    // ho2k: a landscape and eight portraits. The evenest rows (1+3 | 5) leave
+    // two portraits alone on a phone, each about 500px tall at 390; the
+    // weight picks rows that pair every portrait.
+    const items = [1.5, ...Array.from({ length: 8 }, () => 0.67)].map((r) => photo(r));
+    const rows = packRows(items, { ...dense, balance: true });
+    const lone = rows.flatMap((r) => r.lines).filter((l) => l.length === 1 && l[0].item.ratio < 1);
+    expect(lone).toEqual([]);
+  });
+
+  it("balances within maxSum and maxPerRow, and around a feature", () => {
+    const items = [
+      ...Array.from({ length: 9 }, () => photo(0.5625)),
+      photo(1.5, true),
+      ...Array.from({ length: 7 }, () => photo(1.78)),
+    ];
+    const rows = packRows(items, { ...dense, balance: true });
+    for (const r of rows) {
+      expect(r.items.length).toBeLessThanOrEqual(6);
+      expect(r.sum).toBeLessThanOrEqual(6.4);
+    }
+    expect(rows.find((r) => r.feature)!.items.map((p) => p.index)).toEqual([9]);
+    expect(rows.flatMap((r) => r.items.map((p) => p.index))).toEqual(items.map((_, i) => i));
+  });
+
+  it("never drops an item when the row count would pass the item count", () => {
+    // Two panoramas against a target of 2: four rows for two items.
+    const rows = packRows([photo(4), photo(4)], { ...dense, targets: [2], balance: true });
+    expect(rows.flatMap((r) => r.items.map((p) => p.index))).toEqual([0, 1]);
+  });
+
+  it("fills dense rows greedily: twelve 3:2s make rows of four", () => {
+    const rows = packRows(
+      Array.from({ length: 12 }, () => photo(1.5)),
+      dense,
+    );
+    expect(rows.map((r) => r.items.length)).toEqual([4, 4, 4]);
   });
 });

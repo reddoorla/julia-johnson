@@ -20,6 +20,11 @@ export interface Placed<T> {
   index: number;
   /** Takes a line of its own on a phone, rather than sharing one. */
   solo: boolean;
+  /**
+   * Per `tablets` tier: whether a row starts at this item in that tier's
+   * widths, and that row's sum. Empty without the option.
+   */
+  tiers: { start: boolean; sum: number }[];
 }
 
 export interface Row<T> {
@@ -51,8 +56,40 @@ export interface PackOptions<T> {
    * row; or from its start, for rows of one shape where the end can't be tall.
    */
   pairFrom?: "start" | "end";
-  /** Whether two neighbours may share a line on a phone. */
+  /** Whether an item may share a line on a phone at all. */
   phonePair: (item: T) => boolean;
+  /**
+   * Whether two neighbours that each may pair suit each other: a portrait
+   * beside a landscape gets thin. Any two may, unless given.
+   */
+  phonePairWith?: (a: T, b: T) => boolean;
+  /**
+   * Pack each run of items between features into rows of even sums (a
+   * linear partition), rather than closing rows greedily at the targets: a
+   * greedy pass left a dense gallery's last row twice as tall as the rest.
+   * The row count starts at the run's sum over the targets' mean, rounded (at
+   * most one row an item), and grows until the rows fit: no row passes
+   * maxPerRow, nor maxSum (or `rowFits`, when given). ho2k's nine photos round
+   * to one row and pack in two. targets alternate only without it.
+   */
+  balance?: boolean;
+  /**
+   * With `balance`, whether these items may share a row, in place of maxSum
+   * (a sum says little: four 16:9s at 7.1 are wide enough, while one portrait
+   * among them would be thin). A row of one always fits.
+   */
+  rowFits?: (items: T[], sum: number) => boolean;
+  /**
+   * Tablet tiers (MediaRows: the first from 768 to 1023px, the second from
+   * 1024 to 1279px). In each, the whole run of items is packed again, in
+   * balanced rows aiming at `target` across a `width` px column, none with an
+   * item under `floor` px unless it stands alone. A wide screen's rows, cut
+   * into halves, left lines of 100 and 311px side by side at 768. No tiers
+   * unless given.
+   */
+  tablets?: { width: number; gap: number; floor: number; target: number }[];
+  /** Below this ratio an item counts as a portrait (for phone lines). */
+  portraitBelow?: number;
 }
 
 /** A ratio from a width and height, or the fallback when either is missing. */
@@ -108,39 +145,140 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     flush();
   };
 
+  // Phones: two neighbours that may pair, and suit each other, share a line;
+  // anything else, and every feature, takes a line of its own.
+  // Pairing runs from the row's end by default, so an odd one out leads its
+  // row and a gallery ends on a pair, not on one tall photo. With
+  // pairFrom "start" an odd one out ends its row instead (the video wall).
+  const fromEnd = (o.pairFrom ?? "end") === "end";
+  const phoneLines = (items: Placed<T>[], feature: boolean) => {
+    const list = fromEnd ? [...items].reverse() : items;
+    const lines: Placed<T>[][] = [];
+    for (let i = 0; i < list.length; i++) {
+      const next = list[i + 1];
+      if (
+        !feature &&
+        next &&
+        o.phonePair(list[i].item) &&
+        o.phonePair(next.item) &&
+        (o.phonePairWith?.(list[i].item, next.item) ?? true)
+      ) {
+        lines.push(fromEnd ? [next, list[i]] : [list[i], next]);
+        i++;
+      } else lines.push([list[i]]);
+    }
+    return fromEnd ? lines.reverse() : lines;
+  };
+
+  // Balanced: the partition of a run into k rows whose sums stray least from
+  // the run's sum over k, by dynamic programming over the break points. k
+  // starts at the run's sum over `mean`, rounded, and grows until the rows
+  // fit; `weigh` adds a cost of its own to a row.
+  const cutRun = (
+    run: Placed<T>[],
+    mean: number,
+    fits: (items: Placed<T>[], sum: number) => boolean,
+    weigh: (items: Placed<T>[]) => number = () => 0,
+  ): Placed<T>[][] => {
+    const n = run.length;
+    if (!n) return [];
+    const pre = [0];
+    for (const p of run) pre.push(pre.at(-1)! + p.item.ratio);
+    const sumOf = (a: number, b: number) => pre[b] - pre[a];
+    const ok = (a: number, b: number) =>
+      b - a <= o.maxPerRow && (b - a === 1 || fits(run.slice(a, b), sumOf(a, b)));
+    for (let k = Math.min(n, Math.max(1, Math.round(pre[n] / mean))); k <= n; k++) {
+      const ideal = pre[n] / k;
+      // cost[j][i]: the best j rows over the first i items; from[j][i]: where
+      // the last of them starts.
+      const cost = Array.from({ length: k + 1 }, () => Array(n + 1).fill(Infinity));
+      const from = Array.from({ length: k + 1 }, () => Array(n + 1).fill(0));
+      cost[0][0] = 0;
+      for (let j = 1; j <= k; j++)
+        for (let i = j; i <= n; i++)
+          for (let a = j - 1; a < i; a++) {
+            if (!ok(a, i) || cost[j - 1][a] === Infinity) continue;
+            const c = cost[j - 1][a] + (sumOf(a, i) - ideal) ** 2 + weigh(run.slice(a, i));
+            if (c < cost[j][i]) {
+              cost[j][i] = c;
+              from[j][i] = a;
+            }
+          }
+      if (cost[k][n] === Infinity) continue;
+      const cuts: number[] = [];
+      for (let j = k, i = n; j > 0; i = from[j][i], j--) cuts.unshift(from[j][i]);
+      cuts.push(n);
+      return cuts.slice(0, -1).map((c, j) => run.slice(c, cuts[j + 1]));
+    }
+    return run.map((p) => [p]);
+  };
+  const mean = o.targets.reduce((a, b) => a + b, 0) / o.targets.length;
+  const partition = (run: Placed<T>[]) => {
+    for (const its of cutRun(
+      run,
+      mean,
+      (ps, sum) =>
+        o.rowFits
+          ? o.rowFits(
+              ps.map((p) => p.item),
+              sum,
+            )
+          : sum <= o.maxSum,
+      // A portrait a phone would leave alone on a line stands about 500px
+      // tall at 390: it costs as much as a row a whole ratio off.
+      (ps) =>
+        phoneLines(ps, false).filter(
+          (l) => l.length === 1 && l[0].item.ratio < (o.portraitBelow ?? 1),
+        ).length,
+    ))
+      rows.push({ items: its, lines: [], sum: total(its), feature: false });
+  };
+
   items.forEach((item, index) => {
-    const placed = { item, index, solo: false };
+    const placed: Placed<T> = { item, index, solo: false, tiers: [] };
     if (item.feature) {
-      settle();
+      if (o.balance) {
+        partition(current);
+        current = [];
+      } else settle();
       rows.push({ items: [placed], lines: [], sum: item.ratio, feature: true });
+      return;
+    }
+    if (o.balance) {
+      current.push(placed);
       return;
     }
     if (current.length && total(current) + item.ratio > o.maxSum) flush();
     current.push(placed);
     if (current.length >= o.maxPerRow || total(current) >= target()) flush();
   });
-  settle();
+  if (o.balance) partition(current);
+  else settle();
 
-  // Phones: two neighbours that may pair share a line; anything else, and
-  // every feature, takes a line of its own.
-  // Pairing runs from the row's end by default, so an odd one out leads its
-  // row and a gallery ends on a pair, not on one tall photo. With
-  // pairFrom "start" an odd one out ends its row instead (the video wall).
-  const fromEnd = (o.pairFrom ?? "end") === "end";
   for (const row of rows) {
-    const list = fromEnd ? [...row.items].reverse() : row.items;
-    const lines: Placed<T>[][] = [];
-    for (let i = 0; i < list.length; i++) {
-      const next = list[i + 1];
-      if (!row.feature && next && o.phonePair(list[i].item) && o.phonePair(next.item)) {
-        lines.push(fromEnd ? [next, list[i]] : [list[i], next]);
-        i++;
-      } else {
-        list[i].solo = true;
-        lines.push([list[i]]);
-      }
+    row.lines = phoneLines(row.items, row.feature);
+    for (const line of row.lines) if (line.length === 1) line[0].solo = true;
+  }
+
+  // Tablets: each tier packs the whole gallery again, features alone.
+  const all = rows.flatMap((r) => r.items);
+  for (const t of o.tablets ?? []) {
+    const fits = (ps: Placed<T>[], sum: number) =>
+      (Math.min(...ps.map((p) => p.item.ratio)) * (t.width - (ps.length - 1) * t.gap)) / sum >=
+      t.floor;
+    const tierRows: Placed<T>[][] = [];
+    let run: Placed<T>[] = [];
+    for (const p of all) {
+      if (p.item.feature) {
+        tierRows.push(...cutRun(run, t.target, fits), [p]);
+        run = [];
+      } else run.push(p);
     }
-    row.lines = fromEnd ? lines.reverse() : lines;
+    tierRows.push(...cutRun(run, t.target, fits));
+    for (const r of tierRows) {
+      const sum = total(r);
+      r.forEach((p, i) => p.tiers.push({ start: i === 0, sum }));
+    }
   }
   return rows;
 }

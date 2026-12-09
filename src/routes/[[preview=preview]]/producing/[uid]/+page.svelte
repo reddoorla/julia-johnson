@@ -14,24 +14,27 @@
     thumbnail.dimensions ? thumbnail.dimensions.width / thumbnail.dimensions.height : null,
   );
   // The width the picture renders at (the class below), so the browser picks
-  // a rendition no larger than it needs: 960 for 769px at 1024, not 1280.
+  // a rendition no larger than it needs. From md it fills the header, up to
+  // 120rem; on a phone it is never wider than 72svh lets it be.
   const sizes = $derived.by(() => {
     if (!ratio) return "100vw";
     const svh = (72 * ratio).toFixed(2);
-    const band = ((100 * 9 * ratio) / 21).toFixed(2);
-    return `(min-width: 48rem) min(100vw, 120rem, ${svh}svh, ${band}vw), min(100vw, ${svh}svh)`;
+    return `(min-width: 48rem) min(100vw, 120rem), min(100vw, ${svh}svh)`;
   });
 </script>
 
 <!-- The story opens on its picture and its name, and the title is visible
      (it was a visually hidden <h1>; the page opened on a slice).
-     The picture is whole, at its own shape: her thumbnails are wide art with
+     On a phone the picture is whole, at its own shape: her thumbnails are wide art with
      titles baked in, and the 4:3 phone crop and the 21:9 desktop crop both
      cut them (2026-12-02). On a phone it runs edge to edge, never taller than
-     72svh. From md it is never taller than the old 21:9 band (capped at
-     72svh). For any picture narrower than 21:9 (all of hers) that is the old
-     band's height, so the title sits where it did, and a 16:9 picture is
-     narrower and centred instead of cropped. -->
+     72svh.
+     From md it fills the header's width, with no dark bands either side (the
+     operator, 2026-12-08, on Julia's "margin of black space"), at 2:1. A
+     16:9 loses 11% of its height and a 3:2 25%, all from the bottom: House
+     of 2K's title and 2K Mart's sign touch the top edge, and the lowest
+     baked-in text, ADIDAB's 2K27 logo, ends 81% down. The old 21:9 band took
+     24% and cut that logo when pinned to the top. -->
 <header class="mx-auto w-full max-w-[120rem]">
   {#if isFilled.image(thumbnail)}
     <PrismicImage
@@ -41,7 +44,7 @@
       loading="eager"
       fetchpriority="high"
       style="--r: {ratio}"
-      class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:w-[min(100%,72svh*var(--r),100%*9/21*var(--r))]"
+      class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:aspect-[2/1] md:w-full md:object-cover md:object-top"
     />
   {/if}
   <!-- @container: the display title sizes to this column (app.css). -->
