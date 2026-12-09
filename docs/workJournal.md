@@ -1381,3 +1381,9 @@ Dirty rounds: 1, 2, 4 and 5, so four of the five allowed.
 **At the head**, after round 6's minors: `pnpm verify` is green, with 814 unit tests and 78 smoke tests. The check exits 1 on a planted mixed-case `Nairobi.html`.
 
 **Control.** Before landing, at 1:47pm PT, production and staging both answered `/nairobi` **200**, each nav with one `href="/nairobi"`. The deploy preview answered 301 → `/` with no nav link.
+
+## 2026-12-09 — The nav tabs are set in capitals (Julia's 12-08 email)
+
+Julia, by email on 12-08 at 4:30pm PT: "About producing contact tabs i think lets do all capa", read as all caps. `type-nav` now sets `text-transform: uppercase` with `0.06em` of tracking, close to the kicker's `0.08em` because capitals at 14 to 15px want some air. The phone menu's 36px links (`text-4xl`, not `type-nav`) take `uppercase` with `0.02em`, so the tabs read the same on every screen.
+
+The labels stay in sentence case in `site-config.json`, so only CSS changed. Chromium's accessibility tree reports the rendered text: Playwright read `ABOUT`, `PRODUCING`, `CONTACT` in the open menu. No test needed changing, because the nav specs match names without case. The footer has no tabs, only the privacy link and the credit, so it is unchanged. `pnpm verify` is green: 814 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.

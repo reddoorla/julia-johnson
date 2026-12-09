@@ -406,7 +406,9 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium transition-opacity{pendingClass(item.href)}"
+            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity{pendingClass(
+              item.href,
+            )}"
             onclick={closeForLink}
           >
             {item.label}
