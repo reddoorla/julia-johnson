@@ -58,12 +58,12 @@
       <!-- The first card leads, full width from sm: seven cards read 1 + 3
            rows of 2 rather than 2-2-2-1, as a portfolio opens on its best
            piece. Each title is her "Name - Role", set as the name and a muted
-           kicker (CaseTitle): a short name in the display face, a long one in
-           Space Grotesk, the lead's a step up. -->
+           kicker (CaseTitle): every name in the display face, the lead's a step
+           up. -->
       <ul class="grid gap-x-6 gap-y-10 sm:grid-cols-2 md:gap-y-14">
         {#each cards as card, i (card.href)}
           {@const lead = i === 0}
-          <!-- @container: a short title sizes to its card (app.css). -->
+          <!-- @container: a title sizes to its card (app.css). -->
           <li class="@container {lead ? 'sm:col-span-2' : ''}">
             <!-- Named with her title as written: Chrome puts the capitals of a
                  text-transform into a name from content (julia-johnson#36). -->
@@ -93,7 +93,6 @@
                   title={card.title}
                   nameClass="group-hover:underline"
                   displayClass={lead ? "type-display" : "type-display-card"}
-                  headingClass={lead ? "type-banner" : "type-card"}
                 />
               </h3>
             </a>

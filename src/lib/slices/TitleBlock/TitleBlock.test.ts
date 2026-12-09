@@ -37,4 +37,23 @@ describe("TitleBlock slice", () => {
     });
     expect(getByRole("heading", { level: 2, name: "ALL DAY I DREAM ABOUT BALL" })).toBeTruthy();
   });
+
+  // Named by her text as written: the heading may be set in capitals by a
+  // text-transform, and Chrome folds those into a name from content (#36).
+  it("names its heading by her text as written", () => {
+    const { getByRole } = render(TitleBlock, {
+      props: {
+        ...ctx,
+        slice: slice("title_block", {
+          logo: {},
+          heading: "Quit Earth Campaign",
+          text: [],
+          background: "charcoal",
+        }),
+      },
+    });
+    expect(getByRole("heading", { level: 2 }).getAttribute("aria-label")).toBe(
+      "Quit Earth Campaign",
+    );
+  });
 });

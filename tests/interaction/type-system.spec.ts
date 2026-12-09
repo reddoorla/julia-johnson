@@ -87,14 +87,6 @@ const ROLES = {
     tracking: -0.01,
     caps: false,
   },
-  card: {
-    family: "Space Grotesk",
-    weight: "600",
-    size: [22, 26],
-    leading: 1.15,
-    tracking: -0.01,
-    caps: false,
-  },
   body: {
     family: "Plus Jakarta Sans",
     weight: "400",
@@ -103,15 +95,16 @@ const ROLES = {
     tracking: 0,
     caps: false,
   },
+  // In capitals since #105 (Julia, 12-08: "lets do all capa"), +0.06em.
   nav: {
     family: "Plus Jakarta Sans",
     weight: "500",
     size: [14, 15],
     leading: 1.2,
-    tracking: 0,
-    caps: false,
+    tracking: 0.06,
+    caps: true,
   },
-  // A short title on a card or a Previous / Next link.
+  // A title on a card or a Previous / Next link, and a short section header.
   displayCard: {
     family: "JJ Display",
     weight: "800",
@@ -140,7 +133,7 @@ function expectRole(actual: Style, role: Role, width: 390 | 1280, what: string) 
 }
 
 const WORDMARK = "nav [data-wordmark]";
-const CARD_TITLE = (name: string) => `main li h3 > span[data-title-face]:text-is("${name}")`;
+const CARD_TITLE = (name: string) => `main li h3 > span[data-case-name]:text-is("${name}")`;
 
 for (const width of [390, 1280] as const) {
   test.describe(`at ${width}`, () => {
@@ -176,18 +169,17 @@ for (const width of [390, 1280] as const) {
       );
     });
 
-    test("/producing: kicker, banner, and both sides of the title rule", async ({ page }) => {
+    test("/producing: kicker, banner, and every card title in the display face", async ({
+      page,
+    }) => {
       await open(page, "/producing", width);
       expectRole(await style(page, "main h2"), ROLES.kicker, width, "eyebrow");
       expectRole(await style(page, "main h2 + div p"), ROLES.banner, width, "positioning banner");
-      // 25 characters: Space Grotesk. 11 characters: the display face.
-      const long = page.locator(CARD_TITLE("NBA 2K Global Mass Reveal"));
-      const short = page.locator(CARD_TITLE("NBA 2K Mart"));
-      await expect(long).toHaveAttribute("data-title-face", "heading");
-      await expect(short).toHaveAttribute("data-title-face", "display");
+      // 25 characters and 11: one face (her 12-03 20-character rule is
+      // retired, Julia 2026-12-08).
       expectRole(
         await style(page, CARD_TITLE("NBA 2K Global Mass Reveal")),
-        ROLES.card,
+        ROLES.displayCard,
         width,
         "long title",
       );
@@ -204,7 +196,7 @@ for (const width of [390, 1280] as const) {
       await open(page, "/producing/borderlands", width);
       // The display step, or 13.72% of the title's column where that is
       // smaller: at 390 with a 15px scrollbar the column is 335px, not 350.
-      const title = "main h1 > span[data-title-face]";
+      const title = "main h1 > span[data-case-name]";
       const column = await page
         .locator("main h1")
         .evaluate(
@@ -220,12 +212,38 @@ for (const width of [390, 1280] as const) {
       expectRole(await style(page, "main h1 > span.type-kicker"), ROLES.kicker, width, "h1 role");
     });
 
-    test("a case study: a long title is Space Grotesk", async ({ page }) => {
+    test("a case study: a long title and its headers are in the display face", async ({ page }) => {
       await open(page, "/producing/mass-reveal-stream", width);
-      const h1 = page.locator("main h1 > span[data-title-face]");
-      await expect(h1).toHaveAttribute("data-title-face", "heading");
-      expectRole(await style(page, "main h1 > span[data-title-face]"), ROLES.banner, width, "h1");
+      const h1 = await style(page, "main h1 > span[data-case-name]");
+      const column = await page.locator("main h1").evaluate((el) => {
+        const box = el.parentElement as HTMLElement;
+        const s = getComputedStyle(box);
+        return box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      });
+      const step = ROLES.display.size[width === 390 ? 0 : 1];
+      expectRole({ ...h1, size: step }, ROLES.display, width, "h1");
+      expect(h1.size).toBeCloseTo(Math.min(step, 0.1372 * column), 0);
+      // A section header that names something: the display face at the card step.
+      expectRole(
+        await style(page, 'main h2:text-is("NBA 2K GLOBAL REVEAL STREAM")'),
+        ROLES.displayCard,
+        width,
+        "section header",
+      );
       expectRole(await style(page, "main dt"), ROLES.kicker, width, "credit role");
+    });
+
+    test("a case study: a sentence-long header stays Space Grotesk", async ({ page }) => {
+      await open(page, "/producing/ho2k", width);
+      expectRole(
+        await style(
+          page,
+          'main h2:text-is("Broadcast commercial spots, Event content, & Talent led BTS")',
+        ),
+        ROLES.banner,
+        width,
+        "long header",
+      );
     });
 
     test("contact: the page title and body", async ({ page }) => {
@@ -252,7 +270,7 @@ test("at 834: every fluid step sits on its line between 390 and 1280", async ({ 
   });
   expect((await style(page, WORDMARK)).size, "logo").toBeCloseTo(at(ROLES.logo), 0);
   expect((await style(page, "body")).size, "body").toBeCloseTo(at(ROLES.body), 0);
-  expect((await style(page, "main h1 > span[data-title-face]")).size, "display").toBeCloseTo(
+  expect((await style(page, "main h1 > span[data-case-name]")).size, "display").toBeCloseTo(
     Math.min(at(ROLES.display), 0.1372 * column),
     0,
   );
@@ -264,8 +282,8 @@ test("at 834: every fluid step sits on its line between 390 and 1280", async ({ 
   expect((await style(page, "main h2 + div p")).size, "banner").toBeCloseTo(at(ROLES.banner), 0);
   expect(
     (await style(page, CARD_TITLE("NBA 2K Global Mass Reveal"))).size,
-    "card title",
-  ).toBeCloseTo(at(ROLES.card), 0);
+    "long card title",
+  ).toBeCloseTo(at(ROLES.displayCard), 0);
   expect((await style(page, CARD_TITLE("NBA 2K Mart"))).size, "short card title").toBeCloseTo(
     at(ROLES.displayCard),
     0,
@@ -284,6 +302,8 @@ const TITLE_PAGES = [
   "/producing/amazon-mgm-studios",
   "/producing/nba-2k-mart",
   "/producing/mass-reveal-stream",
+  "/producing/adidab",
+  "/producing/wwe-2k",
 ];
 // A reader who sets a 24px default (WCAG 1.4.4 and 1.4.10): every step is in
 // rem, so only the column caps keep "BORDERLANDS 4" on the screen at 320
@@ -320,7 +340,7 @@ for (const { path, width, font } of TITLE_CASES) {
     const bad = await page.evaluate(() => {
       const out: string[] = [];
       const titles = document.querySelectorAll(
-        "nav [data-wordmark], main h1:not(.sr-only), .headlines p, [data-title-face]",
+        "nav [data-wordmark], main h1:not(.sr-only), .headlines p, [data-case-name], main h2.type-display-card",
       );
       // The wordmark is on every page, so count the page's own titles.
       if (titles.length === document.querySelectorAll("nav [data-wordmark]").length)
@@ -336,9 +356,16 @@ for (const { path, width, font } of TITLE_CASES) {
             const rects = [...r.getClientRects()].filter((q) => q.width > 0);
             const lines = new Set(rects.map((q) => Math.round(q.top)));
             const right = Math.max(...rects.map((q) => q.right));
-            // The title's column: its own box if it is a block, else its
-            // parent's content box (a span is inline-block site-wide).
-            const box = getComputedStyle(el).display === "block" ? el : el.parentElement!;
+            // The title's column: its own box if it is a block in normal
+            // flow, else its parent's content box. A span is inline-block
+            // site-wide, and a flex item (TitleBlock's centred h2) grows to
+            // its widest word, so its own box would hide a spill.
+            const parent = el.parentElement!;
+            const box =
+              getComputedStyle(el).display === "block" &&
+              !getComputedStyle(parent).display.includes("flex")
+                ? el
+                : parent;
             const column =
               box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
             if (lines.size > 1) out.push(`"${m[0]}" breaks over ${lines.size} lines`);
@@ -381,7 +408,12 @@ for (const width of [390, 1280]) {
     expect(cards.length).toBeGreaterThan(2);
     for (const c of cards) {
       expect(c.ok).toBe(true);
-      expect(c.image).toBe("linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 60%)");
+      // The same ramp either way round: the production build's minifier
+      // rewrites "to top, 0.8, 0 at 60%" as "0 at 40%, 0.8" (dev keeps hers).
+      expect([
+        "linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0) 60%)",
+        "linear-gradient(rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.8))",
+      ]).toContain(c.image);
       expect(c.cover).toBe(true);
     }
   });
