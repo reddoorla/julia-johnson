@@ -82,8 +82,9 @@ describe("packRows", () => {
   });
 
   it("evens out a lone last item that cannot join a full row", () => {
-    // Borderlands' five NYFW portraits: four fill a row, and the fifth would
-    // sit alone (Squarespace's orphan). The rows become three and two.
+    // Five portraits under the options before option C: four fill a row, and
+    // the fifth would sit alone (Squarespace's orphan, on Borderlands' NYFW
+    // gallery). The rows become three and two.
     const rows = packRows(
       Array.from({ length: 5 }, () => photo(0.8)),
       {
@@ -98,7 +99,8 @@ describe("packRows", () => {
     ]);
   });
 
-  // PhotoGrid's own options (review round 1 found a lone landscape survived).
+  // PhotoGrid's options before option C (review round 1 found a lone
+  // landscape survived); its options now are tested in photo-rows.test.ts.
   const gallery = { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: opts.phonePair };
 
   it("leaves no lone landscape at the end: seven 3:2 photos after a feature", () => {

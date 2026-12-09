@@ -144,8 +144,8 @@ describe("PhotoGrid slice", () => {
     expect(rowOf(getByRole, "wide")).toContain("Open larger: other");
   });
 
-  // On a phone two photos share a line only when their ratios are within half
-  // again of each other: beside a 2.5 panorama a 1.25 landscape would get a
+  // On a phone two photos share a line only when their ratios are within
+  // 1.45× of each other: beside a 2.5 panorama a 1.25 landscape would get a
   // third of the line.
   it("gives a landscape and a panorama a phone line each, and two like landscapes one", () => {
     const lines = (ratios: [number, number][]) => {

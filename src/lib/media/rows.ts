@@ -67,9 +67,10 @@ export interface PackOptions<T> {
    * Pack each run of items between features into rows of even sums (a
    * linear partition), rather than closing rows greedily at the targets: a
    * greedy pass left a dense gallery's last row twice as tall as the rest.
-   * The row count is the run's sum over the targets' mean, rounded (at most
-   * one row an item); no row passes maxPerRow, nor maxSum unless `rowFits` is
-   * given. targets alternate only without it.
+   * The row count starts at the run's sum over the targets' mean, rounded (at
+   * most one row an item), and grows until the rows fit: no row passes
+   * maxPerRow, nor maxSum (or `rowFits`, when given). ho2k's nine photos round
+   * to one row and pack in two. targets alternate only without it.
    */
   balance?: boolean;
   /**

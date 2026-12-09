@@ -97,25 +97,76 @@ for (const size of [
 
 // Between 768 and 1279 the rows dissolve into tablet tiers, and with them went
 // the 80svh cap: Mass Reveal's one 3:2 stood 800px on a 1279×800 screen. Each
-// photo carries the cap there. Geometry, so scaffold tier.
+// cell carries the cap there. The screens are short ones, where the cap binds:
+// on a 768×1024 portrait tablet no photo reaches 80% uncapped, so that case
+// could not go red. Geometry, so scaffold tier.
 for (const size of [
-  { width: 768, height: 1024 },
-  { width: 1024, height: 768 },
+  { width: 768, height: 540 },
+  { width: 1024, height: 600 },
   { width: 1279, height: 800 },
 ]) {
-  for (const path of ["/producing/mass-reveal-stream", "/producing/borderlands"]) {
-    test(`${path} at ${size.width}×${size.height}: no gallery photo stands taller than 80% of the screen`, async ({
-      page,
-    }) => {
-      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-      await page.setViewportSize(size);
-      await page.goto(path);
-      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-      const heights = await page
-        .locator("main [data-slice-type=photo_grid] [role=listitem] button")
-        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-      expect(heights.length).toBeGreaterThan(0);
-      expect(Math.max(...heights)).toBeLessThanOrEqual(size.height * 0.8 + 1);
+  test(`/producing/mass-reveal-stream at ${size.width}×${size.height}: no gallery photo stands taller than 80% of the screen`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize(size);
+    await page.goto("/producing/mass-reveal-stream");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const heights = await page
+      .locator("main [data-slice-type=photo_grid] [role=listitem] button")
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    expect(Math.max(...heights)).toBeLessThanOrEqual(size.height * 0.8 + 1);
+  });
+}
+
+// A capped line of several photos must narrow as a block. Round 4 of #109
+// found each frame capped and centred in its own uncapped cell: two 9:16s
+// stood 248px apart at 1279×800. No live page has such a line, so the test
+// makes one: it keeps the first two cells of the first gallery that has two,
+// and gives them a 9:16 ratio, which the layout reads from CSS variables.
+for (const size of [
+  { width: 1279, height: 800 },
+  { width: 1024, height: 768 },
+  { width: 800, height: 600 },
+]) {
+  test(`at ${size.width}×${size.height}: a capped line of two portraits keeps one gap between them`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize(size);
+    await page.goto("/producing/borderlands");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const lists = page.locator("main [data-slice-type=photo_grid] [role=list]");
+    await lists.evaluateAll((all) => {
+      const list = (all as HTMLElement[]).find(
+        (l) => l.querySelectorAll("[role=listitem]").length >= 2,
+      )!;
+      list.setAttribute("data-test-line", "");
+      list.querySelectorAll("[aria-hidden=true]").forEach((el) => el.remove());
+      const cells = [...list.querySelectorAll<HTMLElement>("[role=listitem]")];
+      cells.slice(2).forEach((el) => el.remove());
+      for (const cell of cells.slice(0, 2)) {
+        cell.style.setProperty("--r", String(9 / 16));
+        cell.style.setProperty("--g", String((9 / 16) * 1000));
+      }
+      // Chromium's headless shell kept the old aspect-ratio after a change to
+      // the variable alone (measured: --r 0.5625, aspect-ratio 1.497), so
+      // the line is taken out of layout and put back.
+      list.style.display = "none";
+      void list.offsetHeight;
+      list.style.display = "";
     });
-  }
+    const [a, b] = await page
+      .locator("[data-test-line] [role=listitem]")
+      .evaluateAll((els) =>
+        els.map((el) => el.firstElementChild!.getBoundingClientRect().toJSON() as DOMRect),
+      );
+    const gap = b.left - a.right;
+    const heights = [a.height, b.height];
+    // Capped: each stands at 80% of the screen, not at the line's full width.
+    for (const h of heights) expect(Math.abs(h - size.height * 0.8)).toBeLessThanOrEqual(1);
+    expect(gap).toBeGreaterThanOrEqual(15);
+    expect(gap).toBeLessThanOrEqual(17);
+  });
 }

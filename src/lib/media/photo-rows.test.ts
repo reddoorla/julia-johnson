@@ -87,7 +87,7 @@ describe("photoRowOptions", () => {
     // With a classic scrollbar a 390 phone's line is 335px, less a 12px gap:
     // 323px shared by the pair. Pairs at exactly 1.5x (2:3 and 1:1, 4:3 and
     // 2:1) came out 129px.
-    const shapes = [0.5625, 0.667, 0.8, 1, 1.25, 1.333, 1.5, 1.78, 2, 2.35];
+    const shapes = [0.5625, 0.667, 0.8, 1, 1.25, 4 / 3, 1.5, 1.78, 2, 2.35];
     let pairs = 0;
     for (const a of shapes)
       for (const b of shapes)
@@ -99,5 +99,13 @@ describe("photoRowOptions", () => {
               expect((323 * Math.min(x, y)) / (x + y), `${x} beside ${y}`).toBeGreaterThan(130);
             }
     expect(pairs).toBeGreaterThan(100);
+  });
+
+  it("pairs like shapes only on a phone: a 1:1 and a 5:4 get a line each", () => {
+    // Within 1.45x of each other, but the square counts as a portrait (under
+    // 1.2) and the 5:4 as a landscape. Two 5:4s, the control, share a line.
+    const lines = (ratios: number[]) => pack(ratios).flatMap((r) => r.lines.map((l) => l.length));
+    expect(lines([1.25, 1.25])).toEqual([2]);
+    expect(lines([1, 1.25])).toEqual([1, 1]);
   });
 });
