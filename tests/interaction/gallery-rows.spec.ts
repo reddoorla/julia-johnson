@@ -99,25 +99,40 @@ for (const size of [
 // the 80svh cap: Mass Reveal's one 3:2 stood 800px on a 1279×800 screen. Each
 // cell carries the cap there. The screens are short ones, where the cap binds:
 // on a 768×1024 portrait tablet no photo reaches 80% uncapped, so that case
-// could not go red. Geometry, so scaffold tier.
-for (const size of [
-  { width: 768, height: 540 },
-  { width: 1024, height: 600 },
-  { width: 1279, height: 800 },
-]) {
-  test(`/producing/mass-reveal-stream at ${size.width}×${size.height}: no gallery photo stands taller than 80% of the screen`, async ({
-    page,
-  }) => {
-    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-    await page.setViewportSize(size);
-    await page.goto("/producing/mass-reveal-stream");
-    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-    const heights = await page
-      .locator("main [data-slice-type=photo_grid] [role=listitem] button")
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-    expect(heights.length).toBeGreaterThan(0);
-    expect(Math.max(...heights)).toBeLessThanOrEqual(size.height * 0.8 + 1);
-  });
+// could not go red. Each case below is red with the cap removed. Geometry, so
+// scaffold tier.
+for (const [path, sizes] of [
+  [
+    "/producing/mass-reveal-stream",
+    [
+      { width: 768, height: 540 },
+      { width: 1024, height: 600 },
+      { width: 1279, height: 800 },
+    ],
+  ],
+  [
+    "/producing/borderlands",
+    [
+      { width: 1024, height: 600 },
+      { width: 1279, height: 800 },
+    ],
+  ],
+] as const) {
+  for (const size of sizes) {
+    test(`${path} at ${size.width}×${size.height}: no gallery photo stands taller than 80% of the screen`, async ({
+      page,
+    }) => {
+      test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+      await page.setViewportSize(size);
+      await page.goto(path);
+      await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+      const heights = await page
+        .locator("main [data-slice-type=photo_grid] [role=listitem] button")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
+      expect(heights.length).toBeGreaterThan(0);
+      expect(Math.max(...heights)).toBeLessThanOrEqual(size.height * 0.8 + 1);
+    });
+  }
 }
 
 // A capped line of several photos must narrow as a block. Round 4 of #109
@@ -162,6 +177,11 @@ for (const size of [
       .evaluateAll((els) =>
         els.map((el) => el.firstElementChild!.getBoundingClientRect().toJSON() as DOMRect),
       );
+    const line = await page
+      .locator("[data-test-line]")
+      .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    // Centred as a block: as much room to its left as to its right.
+    expect(Math.abs(a.left - line.left - (line.right - b.right))).toBeLessThanOrEqual(1);
     const gap = b.left - a.right;
     const heights = [a.height, b.height];
     // Capped: each stands at 80% of the screen, not at the line's full width.
