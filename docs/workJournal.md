@@ -1429,8 +1429,8 @@ The visible text (`innerText`) is in capitals at both widths.
 
 So the smoke tests that match `exact: true` on "About" (`tests/smoke/site.spec.ts`, `page-swap.spec.ts`) cannot see the transform at all. They pass with or without the `aria-label`, and prove nothing about it.
 
-Round 1 also put `uppercase` on every nav container, to reach the dropdown and `navLinks` paths. Round 2 found that this also capitalised the sr-only "Opening About…" status text, which Chromium read as `OPENING ABOUT…`. The containers are back as they were. The capitals live on the two link paths that render, and the dropdown and override paths, which render nothing today (#50), stay in sentence case.
+Round 1 also put `uppercase` on every nav container, to reach the dropdown and `navLinks` paths. Round 2 found that this also capitalised the sr-only "Opening About…" status text, which Chromium read as `OPENING ABOUT…`. The containers are back as they were. The capitals live on the two link paths that render, and the dropdown (no item in `site-config.json` has children) and the `navLinks` override (#50), which render nothing today, stay in sentence case.
 
-No test guards the name, because Playwright cannot see it; that is filed as #106. Round 3 caught a review screenshot committed to the repo root by my own probe script, which ran from the repo, and it was removed before merge.
+No test guards the name, because Playwright cannot see it; that is filed as #106. Round 3 caught a review screenshot committed to the repo root by my own probe script, which ran from the repo, and it was removed before merge. Round 4 was clean (minors only). Dirty rounds: 3 of the five allowed.
 
 At 390 the open menu's widest link, "PRODUCING", is 262px, with no sideways scroll. The footer has no tabs. `pnpm verify` is green: 821 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.
