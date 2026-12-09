@@ -18,17 +18,23 @@ file. Nothing else changes: the `@font-face` family "JJ Display", the
 `--font-display` token, the preload in `src/app.html` and every `type-*`
 utility stay as they are. Then re-run the JJ icon script below: the footer's
 and the cover's JJ are live text and follow the swap, but the favicons are
-outlines of this file and do not.
+outlines of this file and do not. After re-running it, bump the `?v=` on the
+icon links in `src/app.html` and in `static/manifest.webmanifest`: browsers
+cache a favicon apart from the page, and on 12-08 Julia's tab still showed
+#7's mark two releases later.
 
 One check after a swap: three caps are set from this cut's widths, so a wider
-face could break her longest word at 390. `type-display` and
-`type-display-card` (`src/app.css`) cap at `13.72cqi` because "BORDERLANDS"
-is 7.2728em wide here (100 / 7.2728 = 13.75; the Archivo cut was 7.2691, so
-the cap did not move), and About's `.headlines`
+face could break her longest word at 390. `type-display` (`src/app.css`)
+caps at `13.72cqi` because "BORDERLANDS" is 7.2728em wide here (100 / 7.2728
+= 13.75; the Archivo cut was 7.2691, so the cap did not move).
+`type-display-card` caps at `13.06cqi` because it also sets the case-study
+section headers, and "PHOTOGRAPHY" ("NYFW Photography") is 7.6537em (100 /
+7.6537 = 13.07; `DISPLAY_WORD_MAX` in `src/lib/utils/headerFace.ts` keeps
+longer words out of it). About's `.headlines`
 (`src/lib/slices/ProfileIntro/index.svelte`) caps at `14.4cqi` because
 "EXPERIENTIAL" is 6.9094em (100 / 6.9094 = 14.47; Archivo's 7.0031 gave 14).
 Widths are in capitals at −0.01em tracking with kerning, as Chromium lays them
-out. Measure both words in the new face and set each cap at or just under 100
+out. Measure all three words in the new face and set each cap at or just under 100
 divided by the word's width in em; the 360, 390 and 320 (24px) cases in
 `tests/interaction/type-system.spec.ts` go red if a cap is too loose.
 

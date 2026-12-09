@@ -29,4 +29,21 @@ describe("Credits slice", () => {
       ["Director", "Tomas Whitmore"],
     ]);
   });
+
+  // Named by her text as written: the heading may be set in capitals by a
+  // text-transform, and Chrome folds those into a name from content (#36).
+  it("names its heading by her text as written", () => {
+    const { getByRole } = render(Credits, {
+      props: {
+        ...ctx,
+        slice: slice("credits", {
+          heading: "Quit Earth Campaign",
+          credits: [{ role: "Director", name: "Tomas Whitmore" }],
+        }),
+      },
+    });
+    expect(getByRole("heading", { level: 2 }).getAttribute("aria-label")).toBe(
+      "Quit Earth Campaign",
+    );
+  });
 });

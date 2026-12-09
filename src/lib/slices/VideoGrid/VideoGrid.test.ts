@@ -172,4 +172,21 @@ describe("VideoGrid slice", () => {
     expect(counts.at(-1)).toBeGreaterThan(1);
     expect(Math.max(...counts)).toBeLessThan(3);
   });
+
+  // Named by her text as written: the heading may be set in capitals by a
+  // text-transform, and Chrome folds those into a name from content (#36).
+  it("names its heading by her text as written", () => {
+    const { getByRole } = render(VideoGrid, {
+      props: {
+        ...ctx,
+        slice: slice("video_grid", {
+          ...(fixture() as { primary: Record<string, unknown> }).primary,
+          heading: "Quit Earth Campaign",
+        }),
+      },
+    });
+    expect(getByRole("heading", { level: 2 }).getAttribute("aria-label")).toBe(
+      "Quit Earth Campaign",
+    );
+  });
 });

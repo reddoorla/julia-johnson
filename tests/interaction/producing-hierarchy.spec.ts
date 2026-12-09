@@ -3,8 +3,8 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 
 // The UX pass (d, 3 of 3): the Producing grid opens on a full-width lead card,
 // her "Name - Role" titles set as a name over a kicker (her type spec, #78),
-// the case-study title on her display or banner step by its length, and the
-// home reel centred on a phone. Computed sizes and geometry, so scaffold tier.
+// every name in her display face (her 12-03 length rule retired, Julia
+// 2026-12-08: "consistency of headers"), and the home reel centred on a phone. Computed sizes and geometry, so scaffold tier.
 
 async function ready(page: Page, path: string) {
   await page.goto(path);
@@ -24,6 +24,7 @@ test("/producing at 1280: the first card leads at full width, the rest in pairs"
     const ul = document.querySelector("main ul:has(> li a[href^='/producing/'])")!;
     const lis = [...ul.querySelectorAll(":scope > li")];
     const name = (li: Element) => getComputedStyle(li.querySelector("h3 > span")!).fontSize;
+    const face = (li: Element) => getComputedStyle(li.querySelector("h3 > span")!).fontFamily;
     const role = (li: Element) => {
       const spans = li.querySelectorAll("h3 > span");
       return spans.length > 2 ? getComputedStyle(spans[2]).fontSize : null;
@@ -33,6 +34,7 @@ test("/producing at 1280: the first card leads at full width, the rest in pairs"
       widths: lis.map((li) => li.getBoundingClientRect().width),
       leadName: name(lis[0]),
       cardName: name(lis[1]),
+      faces: lis.map(face),
       cardRole: role(lis[1]),
       count: lis.length,
     };
@@ -40,37 +42,40 @@ test("/producing at 1280: the first card leads at full width, the rest in pairs"
   expect(m.count).toBeGreaterThan(2);
   expect(m.widths[0]).toBeCloseTo(m.ul, 0);
   for (const w of m.widths.slice(1)) expect(w).toBeLessThan(m.ul * 0.6);
-  // Her type spec (2026-12-03): both titles here are long, so Space Grotesk,
-  // the lead at the banner step and the card at the card step; the role is
-  // a kicker.
-  expect(px(m.leadName)).toBeCloseTo(34, 0);
-  expect(px(m.cardName)).toBeCloseTo(26, 0);
+  // Every name in the display face: the lead at the display step, a card at
+  // the card step (both under their column caps at 1280); the role is a kicker.
+  for (const f of m.faces) expect(f).toMatch(/^"?JJ Display/);
+  expect(px(m.leadName)).toBeCloseTo(64, 0);
+  expect(px(m.cardName)).toBeCloseTo(36, 0);
   expect(px(m.cardRole!)).toBeCloseTo(12, 0);
 });
 
-test("/producing at 390: one column, the lead's name at 28px and a card's at 22px", async ({
+test("/producing at 390: one column, the lead's name at the display step and a card's at 28px", async ({
   page,
 }) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 390, height: 844 });
   await ready(page, "/producing");
-  const sizes = await page.evaluate(() =>
-    [...document.querySelectorAll("main li h3 > span:first-child")].map(
-      (s) => getComputedStyle(s).fontSize,
-    ),
-  );
-  expect(px(sizes[0])).toBeCloseTo(28, 0);
-  expect(px(sizes[1])).toBeCloseTo(22, 0);
+  const m = await page.evaluate(() => {
+    const spans = [...document.querySelectorAll("main li h3 > span:first-child")];
+    // The lead's column, as `cqi` reads it (its `li` is the @container).
+    const li = spans[0].closest("li")!;
+    return { sizes: spans.map((s) => getComputedStyle(s).fontSize), column: li.clientWidth };
+  });
+  // 48px, or 13.72% of the column where that is smaller.
+  expect(px(m.sizes[0])).toBeCloseTo(Math.min(48, 0.1372 * m.column), 0);
+  expect(px(m.sizes[1])).toBeCloseTo(28, 0);
 });
 
-// Her first case study's name is long, so it is the banner step: 28px at
-// 390, 34px at 1280, and fluid between.
+// Her first case study's name is long, and in the display face like every
+// name: the display step (48px at 390, 64px at 1280, fluid between), or
+// 13.72% of its column where that is smaller.
 for (const [width, size] of [
-  [390, 28],
-  [600, 29.4],
-  [1280, 34],
+  [390, 48],
+  [600, 51.8],
+  [1280, 64],
 ] as const) {
-  test(`a case study at ${width}: its name is ${size}px and the way back is there`, async ({
+  test(`a case study at ${width}: its name is on the ${size}px step and the way back is there`, async ({
     page,
   }) => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
@@ -79,7 +84,15 @@ for (const [width, size] of [
     const href = await page.locator("main li a[href^='/producing/']").first().getAttribute("href");
     await ready(page, href!);
     const name = page.locator("main h1 > span").first();
-    expect(px(await name.evaluate((el) => getComputedStyle(el).fontSize))).toBeCloseTo(size, 0);
+    const m = await name.evaluate((el) => {
+      const box = el.closest("h1")!.parentElement!;
+      const s = getComputedStyle(box);
+      return {
+        size: getComputedStyle(el).fontSize,
+        column: box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+      };
+    });
+    expect(px(m.size)).toBeCloseTo(Math.min(size, 0.1372 * m.column), 0);
     await expect(page.getByTestId("case-back")).toBeVisible();
   });
 }

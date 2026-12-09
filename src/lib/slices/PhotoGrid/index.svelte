@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { headerClass } from "$lib/utils/headerFace";
   import { isFilled, type Content } from "@prismicio/client";
   import { PrismicImage, type SliceComponentProps } from "@prismicio/svelte";
   import ContentBand from "$lib/components/ContentBand.svelte";
@@ -118,10 +119,12 @@
   <ContentBand
     sliceType={slice.slice_type}
     variation={slice.variation}
-    contentClass="max-w-7xl px-5 py-8 md:px-8 md:py-12"
+    contentClass="@container max-w-7xl px-5 py-8 md:px-8 md:py-12"
   >
     {#if slice.primary.heading}
-      <h2 class="mb-6 type-banner">{slice.primary.heading}</h2>
+      <h2 class="mb-6 {headerClass(slice.primary.heading)}" aria-label={slice.primary.heading}>
+        {slice.primary.heading}
+      </h2>
     {/if}
     {#if aspect}
       <ul class="grid gap-3 md:gap-4 {columns}">
