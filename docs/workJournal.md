@@ -1434,3 +1434,43 @@ Round 1 also put `uppercase` on every nav container, to reach the dropdown and `
 No test guards the name, because Playwright cannot see it; that is filed as #106. Round 3 caught a review screenshot committed to the repo root by my own probe script, which ran from the repo, and it was removed before merge. Round 4 was clean (minors only). Dirty rounds: 3 of the five allowed.
 
 At 390 the open menu's widest link, "PRODUCING", is 262px, with no sideways scroll. The footer has no tabs. `pnpm verify` is green: 821 unit tests and 78 smoke tests, with AA unchanged because the colours did not move.
+
+## 2026-12-09 — Denser case-study galleries (option C) and full-width heroes (#109)
+
+Julia's email of 12-08 asked for more photos on each line and less endless scrolling, and for the case-study heroes to lose the dark bands at their sides. The operator chose option C for the galleries (rows of up to six, no automatic opener) and heroes the full content width (`decisions/2026-12-09-0110-jj-gallery-density.md`).
+
+**What a gallery does now.** `src/lib/media/photo-rows.ts` holds PhotoGrid's packing. Each run of photos between features is split into balanced rows (a linear partition) near a ratio sum of 5.6. A row fits while its narrowest photo is at least 120px across the 1200px column at 1280, up to a sum of 7.2. On a phone, two neighbours share a line only when they are of a like shape and within 1.45× of each other. Between 768 and 1279 there are two tablet tiers, 768–1023 on a 688px column and 1024–1279 on 944px. Each packs the whole gallery again, and `MediaRows` dissolves the rows there into one wrapping line with break items one gap tall. Video walls are unchanged: 192 cells measured, 0 differences from staging. At 1280 the galleries are a third to a half of staging's height: borderlands 1900px against 4912, amazon 954 against 2847, adidab 853 against 2272, nba-2k-mart 528 against 1081. At 390 they are shorter on every dense page but ho2k, which is unchanged (nba 1256 against 2094, amazon 1148 against 3084).
+
+**The hero** is 2:1 at the full content width from md, `object-fit: cover`, pinned to the top, because the titles are baked into the art at the top edge. On a phone it is unchanged. It makes two pages taller: mass-reveal-stream and wwe-2k are +54px at 768, +72 at 1024, +90 at 1280 and +175 at 1920. nba-2k-mart is +70 at 1023.
+
+**Defects, named.**
+
+- **The prototype's phone rule paired any two neighbours**, leaving a portrait 100px wide on borderlands. Like shapes within 1.5× fixed it. That became 1.45× in round 3: at 1.5× a pair is 129px across a 323px line with a classic scrollbar.
+- **The 768 regression**, found before review: adidab had a 69px portrait, because rows sized for 1280 were laid on a 688px column.
+- **Round 3: the cap went with the rows.** With rows dissolved in the tiers, the 80svh cap went too, and Mass Reveal's one 3:2 stood 800px on a 1279×800 screen. The frame took the cap.
+- **Round 4: the frame was the wrong place for it.** A capped frame centred in its own uncapped cell, so a capped line of several photos kept one height but its gaps blew up: 248px between two 9:16s at 1279×800, 135 at 1024×768. No live page has such a line; the model gives it to 9.2% of galleries of two or three photos at 1279×800. The cell carries the cap now, and the tiered list centres its lines, so a capped line narrows as a block with its 16px gaps.
+
+**Tried and abandoned for the tablet widths.**
+
+- **CSS wrap with a per-photo min-width** left lone items behind and made amazon taller than staging.
+- **Nested halves** broke the phone pairs: nba's phone gallery went from 1256 to 1904px.
+- **A per-row split index** shipped in the first head. Round 2 found lines of 274, 274 and 100px, taller than staging at 768.
+- **A tier target scaled to the column** (3.2 at 768), to keep the row height, made amazon's 768 gallery 2.7 times as tall. The tiers use the desktop target of 5.6.
+- What shipped came in round 2: each tier re-packs the whole gallery.
+
+**Beliefs corrected on contact.**
+
+- **A sum cap is the wrong row limit.** Amazon's four 16:9s need a sum of 7.1 to share a row, at 288px each. A strict 6.4 made five rows and a 50% taller gallery. The limit is now the narrowest photo's width.
+- **Balanced rows moved the phone pairs**, because a pair can't cross a row. ho2k's phone page grew past staging (6288 against 5514) until a lone-portrait weight brought it back.
+- **A negative margin on a zero-height flex line does nothing**: a flex line can't take a negative height. Row-gap 0 with a break one gap tall works.
+
+**Instrument lessons.**
+
+- `pkill -f "vite preview"` misses `vite.js preview`. A stale server served the old asset manifest, and one measurement came out all full-width. Kill previews by PID.
+- `git stash` is refused by policy, so the control for #79 used a worktree of `origin/staging`.
+- **Round 4's gap spec first passed on the very CSS it was written to catch.** It builds a capped line by giving two cells a 9:16 ratio through `--r` and `--g`. Chromium's headless shell then reported `--r: 0.5625` on the frame and an `aspect-ratio` of 1.497, the old value, so the line was never capped. Taking the list out of layout and back (`display: none`, a read of `offsetHeight`, `display: ""`) makes it re-resolve. Under round 3's frame cap the spec then went red at 248px, as it should.
+- The 80% spec ran on a 768×1024 tablet, where no photo reaches 80% uncapped, so it could not go red there. It runs on short screens now (768×540, 1024×600, 1279×800), and each case is red with the cap removed.
+
+**Review:** three Opus lenses a round (layout logic; design and accessibility; tests and claims). Rounds 1 to 4 were dirty, fixed in `08a9d19`, `cb17cc0`, `b968533` and `23da2c6`. Round 5 was dirty on one claim: the PR body said borderlands could not go red in the 80% spec, and left it out on that ground; uncapped it reaches 532.6px against 480 at 1024×600. It went back in, and the gap spec gained a centring check (deleting `justify-content: center` had left it green), in `1df3fb6`. That fix touched only a test and the PR body, so a sixth round ran without asking under the narrow rule, one Opus lens on that fix alone, and was clean. Dirty rounds: 5 of the five allowed. A behaviour-changing PR does not land after an unasked sixth round, so this one waited for the operator.
+
+**Not fixed here.** The 2 scaffold failures on `/` (`main video` matches two elements) predate this work and fail identically on staging (#79). The PhotoGrid "Size" label in Prismic still promises an opener (#108); relabelling it is a model change.
