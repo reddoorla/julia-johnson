@@ -167,7 +167,7 @@
   >
     <a href="/" class="text-lg font-bold">Logo</a>
 
-    <div class="hidden items-center gap-8 uppercase lg:flex">
+    <div class="hidden items-center gap-8 lg:flex">
       {#each navLinks as link (link.href)}
         <a href={link.href}>{link.text}</a>
       {/each}
@@ -226,14 +226,15 @@
     </a>
 
     {#if items.length > 0}
-      <!-- Every nav container carries `uppercase` (Julia, 2026-12-08: the tabs in
-           capitals), so dropdowns and the navLinks override follow too.
+      <!-- The tabs are set in capitals (Julia, 2026-12-08), by transform on the
+           links that render. Like the logo, each is named in her own case:
+           Chrome would put the transform's capitals into a name from content.
            Desktop: inline top items. An item with children is a disclosure —
            click toggles it (aria-expanded), and hover/focus-within also reveal it
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-      <ul class="hidden items-center gap-8 uppercase lg:flex">
+      <ul class="hidden items-center gap-8 lg:flex">
         {#each items as item, i (i)}
           {#if item.children && item.children.length > 0}
             <li class="group relative">
@@ -270,7 +271,7 @@
               </ul>
             </li>
           {:else if item.href}
-            <li><a href={item.href} class="type-nav">{item.label}</a></li>
+            <li><a href={item.href} class="type-nav" aria-label={item.label}>{item.label}</a></li>
           {:else}
             <li><span>{item.label}</span></li>
           {/if}
@@ -310,7 +311,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary uppercase lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -349,7 +350,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary uppercase lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -411,6 +412,7 @@
             class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity{pendingClass(
               item.href,
             )}"
+            aria-label={item.label}
             onclick={closeForLink}
           >
             {item.label}
