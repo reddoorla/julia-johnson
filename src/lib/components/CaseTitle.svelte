@@ -6,21 +6,19 @@
   // any capitals (the display face, the kicker) are a text-transform for the
   // same reason.
   //
-  // The name takes her title rule (`isDisplayTitle`): under 20 characters it
-  // gets `displayClass` (the display face), otherwise `headingClass` (Space
-  // Grotesk). `nameClass` applies to both. A title with no " - " renders as
-  // the name alone.
+  // The name is always in the display face, `displayClass` (Julia, 2026-12-08:
+  // "consistency of headers to the big all caps header font"). Her 12-03 rule
+  // set a name of 20 characters or more in Space Grotesk; it is retired, so
+  // "NBA 2K Global Mass Reveal" sits in capitals like "NBA 2K Mart" beside it.
+  // `nameClass` adds to it. A title with no " - " renders as the name alone.
   import { titleParts } from "$lib/utils/titleParts";
-  import { isDisplayTitle } from "$lib/utils/titleFace";
 
   let {
     title,
     nameClass = "",
     displayClass = "type-display",
-    headingClass = "type-card",
-  }: { title: string; nameClass?: string; displayClass?: string; headingClass?: string } = $props();
+  }: { title: string; nameClass?: string; displayClass?: string } = $props();
   const parts = $derived(titleParts(title));
-  const face = $derived(isDisplayTitle(parts.name) ? "display" : "heading");
   // Only the dash is hidden: the spaces either side stay in the text, so the
   // visible text reads "Name Role" as two words, not "NameRole" (axe's
   // label-in-name check joins the visible text with nothing between blocks).
@@ -31,10 +29,7 @@
   });
 </script>
 
-<span
-  class="block {face === 'display' ? displayClass : headingClass} {nameClass}"
-  data-title-face={face}
->
+<span class="block {displayClass} {nameClass}" data-case-name>
   {parts.name}
 </span>{#if parts.role}{sep.before}<span class="sr-only">{sep.dash}</span>{sep.after}<span
     class="mt-2 block type-kicker break-words text-ink-muted"

@@ -57,7 +57,7 @@
     <!-- Named with her title as written: Chrome puts the display face's
          capitals (a text-transform) into a name from content. -->
     <h1 class="mt-6" aria-label={data.title || undefined}>
-      <CaseTitle title={data.title} displayClass="type-display" headingClass="type-banner" />
+      <CaseTitle title={data.title} displayClass="type-display" />
     </h1>
   </div>
 </header>

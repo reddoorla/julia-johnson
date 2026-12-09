@@ -253,14 +253,17 @@
 /* A short project title on a grid card or a previous / next link: the
    display face between her card and banner sizes, 28px to 36px, so a title
    in capitals sits level with a long title in Space Grotesk beside it.
-   Capped at 13.72% of its column like `type-display`: the step is in rem, so
-   with a reader's 24px default "BORDERLANDS" would otherwise outgrow a 280px
-   card at 320 (#78 review). */
+   Capped by its column like `type-display`: the step is in rem, so with a
+   reader's 24px default "BORDERLANDS" would otherwise outgrow a 280px card at
+   320 (#78 review). The case-study section headers take this step too
+   (`headerClass`), and "PHOTOGRAPHY" ("NYFW Photography") is the widest word
+   in either: 7.6537 times its size in capitals, so the cap is 100 / 7.6537 =
+   13.06% of the column, not BORDERLANDS' 13.72. */
 @utility type-display-card {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: min(clamp(1.75rem, 1.5306rem + 0.8989vw, 2.25rem), 13.72cqi);
+  font-size: min(clamp(1.75rem, 1.5306rem + 0.8989vw, 2.25rem), 13.06cqi);
   line-height: 0.95;
   letter-spacing: -0.01em;
   overflow-wrap: normal;

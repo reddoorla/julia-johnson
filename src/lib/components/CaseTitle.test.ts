@@ -27,26 +27,16 @@ describe("CaseTitle", () => {
     expect(name.contains(role)).toBe(false);
   });
 
-  // Her title rule: the NAME's length picks the face (the role is a kicker).
-  it("sets a short name in the display face and a long one in the heading face", () => {
-    const short = render(CaseTitle, {
-      title: "NBA 2K Mart - Experiential Activations",
-      displayClass: "is-display",
-      headingClass: "is-heading",
-    });
-    const mart = short.getByText("NBA 2K Mart");
-    expect(mart.dataset.titleFace).toBe("display");
-    expect(mart.classList.contains("is-display")).toBe(true);
-    expect(mart.classList.contains("is-heading")).toBe(false);
-    cleanup();
-
-    const long = render(CaseTitle, {
-      title: "NBA 2K Global Mass Reveal - Livestream & Campaign Beat",
-      displayClass: "is-display",
-      headingClass: "is-heading",
-    });
-    const reveal = long.getByText("NBA 2K Global Mass Reveal");
-    expect(reveal.dataset.titleFace).toBe("heading");
-    expect(reveal.classList.contains("is-heading")).toBe(true);
+  // Every name takes the display face, long or short (Julia, 2026-12-08:
+  // "consistency of headers"; her 12-03 20-character rule is retired).
+  it("sets every name in the display face, however long", () => {
+    for (const [title, name] of [
+      ["NBA 2K Mart - Experiential Activations", "NBA 2K Mart"],
+      ["NBA 2K Global Mass Reveal - Livestream & Campaign Beat", "NBA 2K Global Mass Reveal"],
+    ]) {
+      const { getByText } = render(CaseTitle, { title, displayClass: "is-display" });
+      expect(getByText(name).classList.contains("is-display")).toBe(true);
+      cleanup();
+    }
   });
 });
