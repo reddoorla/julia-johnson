@@ -11,7 +11,8 @@
  *  in Prismic does not un-park it. `scripts/check-parked-build.mjs` can only
  *  check uids: it fails a build that prerendered a parked address (a typed link
  *  to it would). A parked document reached under a renamed uid fails the
- *  prerender itself, in `routes/[[preview=preview]]/[uid]/+page.server.ts` (#102). A Prismic preview of a parked page lands on the home page too.
+ *  prerender itself, in `routes/[[preview=preview]]/[uid]/+page.server.ts`
+ *  (#102). A Prismic preview of a parked page lands on the home page too.
  *
  *  This is a deny-list over the shared `page` type: a NEW `page` document is on
  *  Julia's site the moment it is published. Content for the second site must

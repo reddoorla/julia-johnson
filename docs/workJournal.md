@@ -1401,10 +1401,12 @@ A scratch build with the About page's id planted as parked exited 1. Its log rea
 **Beliefs corrected on contact.**
 
 - The issue said `$app/environment`. In Kit 3 that is a deprecated re-export of `$app/env`: the build accepted the old name, but `svelte-check` failed on it.
-- The first version put its explanation only in the `error(500, …)` message, and round 1 of review found that Kit never prints it. A 500 is an expected `HttpError`, `default_handle_error` does not log one, and the prerenderer hands `handleHttpError` only "Failed to prerender". The first scratch build's log showed only the status, path and referrer, and I had not noticed the reason was missing. `load` now does a `console.error` first, and the test pins the log line rather than the unread message.
+- The first version put its explanation only in the `error(500, …)` message, and round 1 of review found that Kit never prints it. A 500 is an expected `HttpError`, `default_handle_error` does not log one, and the prerenderer hands `handleHttpError` only the code `prerender_http_error`. The first scratch build's log showed only the status, path and referrer, and I had not noticed the reason was missing. `load` now does a `console.error` first, and the test pins the log line rather than the unread message.
 
 Round 1 was three Opus lenses: correctness was clean, and docs and tests found the two items above plus minors. The minors:
 
 - comments in the script and in `parked-pages.ts` now point at the new guard;
 - the un-park steps name these tests;
 - a comment says the parked-address-while-building case pins the order of checks and does not test the new branch.
+
+Round 2 (one Opus agent, three lenses) was clean: minors only, folded in. The runtime renamed-uid case now asserts nothing is logged, because a `console.error` moved above `if (building)` had passed every case. The journal's account of what Kit hands `handleHttpError` was corrected before merge, and one comment was rewrapped. Dirty rounds: 1 of the five allowed.

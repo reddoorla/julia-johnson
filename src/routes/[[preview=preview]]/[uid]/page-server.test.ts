@@ -85,6 +85,8 @@ describe("a parked page", () => {
     expect(prismic.getByUID).toHaveBeenCalledWith("page", "kenya-office", expect.anything());
     expect(isRedirect(thrown)).toBe(true);
     expect(thrown).toMatchObject({ status: 301, location: "/" });
+    // At runtime it is a plain redirect: nothing is logged.
+    expect(log).not.toHaveBeenCalled();
   });
 
   // A typed link to the renamed uid would lead the prerender crawler here. A
