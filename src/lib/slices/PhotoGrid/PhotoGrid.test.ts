@@ -94,8 +94,8 @@ describe("PhotoGrid slice", () => {
     expect(getByRole("button", { name: "Open larger: Photo 1 of 1" })).toBeTruthy();
   });
 
-  // "original" keeps each photo's shape in justified rows, and the story
-  // opens on one large photo unless the editor says otherwise.
+  // "original" keeps each photo's shape in justified rows. Since option C
+  // (2026-12-08) no photo opens alone unless the editor makes it a feature.
   const uncropped = (firstSize?: string) =>
     slice("photo_grid", {
       heading: "",
@@ -117,17 +117,17 @@ describe("PhotoGrid slice", () => {
     );
   };
 
-  it("opens an uncropped gallery on its first photo, alone and large, and keeps every photo", () => {
+  it("shares a landscape first photo's row with the next, and keeps every photo", () => {
     const { getAllByRole, getByRole } = render(PhotoGrid, {
       props: { ...ctx, slice: uncropped() },
     });
     expect(getAllByRole("listitem")).toHaveLength(4);
-    expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
+    expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
   });
 
-  it("lets the editor turn the opening feature off", () => {
-    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("standard") } });
-    expect(rowOf(getByRole, "first").length).toBeGreaterThan(1);
+  it("gives a photo the editor marks as a feature a row of its own", () => {
+    const { getByRole } = render(PhotoGrid, { props: { ...ctx, slice: uncropped("feature") } });
+    expect(rowOf(getByRole, "first")).toEqual(["Open larger: first"]);
   });
 
   it("lets two photos share a row rather than open on one and leave one", () => {

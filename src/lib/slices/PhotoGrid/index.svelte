@@ -42,33 +42,59 @@
   // "original" keeps each photo's own shape, in justified rows: the photos in
   // a row share one height and take widths that follow their shapes, so
   // nothing is cropped and no column runs short. (The CSS-columns masonry this
-  // replaced gave every photo the same weight and left ragged bottoms.) The
-  // story opens on one large photo: the first, when it is landscape (a
-  // portrait alone stands no larger than in a row, only lonelier), unless the
-  // editor sets `size`.
+  // replaced gave every photo the same weight and left ragged bottoms.)
+  // Rows are dense: up to six photos, closing at a ratio sum of about 5.2 to
+  // 6.4 (three or four landscapes, or six portraits), so a gallery reads as a
+  // spread rather than an endless scroll (Julia's email of 2026-12-08; the
+  // operator chose this density, option C, the same day). No photo opens
+  // alone by default any more; the editor's `size: "feature"` still gives one
+  // a row of its own.
+  const portraitish = (p: { ratio: number }) => p.ratio < 1.2;
   const rows = $derived(
     packRows(
-      photos.map((p, i) => {
-        const ratio = ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2);
-        const auto = (p.size ?? "auto") === "auto";
-        // Two photos share a row rather than a band and one left over.
-        const opens = i === 0 && auto && ratio > 1 && photos.length !== 2;
-        return { ratio, feature: p.size === "feature" || opens };
-      }),
-      { maxPerRow: 4, targets: [2.8, 4.2], maxSum: 4.6, phonePair: (p) => p.ratio < 1.2 },
+      photos.map((p) => ({
+        ratio: ratioOf(p.image.dimensions?.width, p.image.dimensions?.height, 3 / 2),
+        feature: p.size === "feature",
+      })),
+      {
+        maxPerRow: 6,
+        targets: [5.2, 6],
+        maxSum: 6.4,
+        // On a phone two neighbours share a line only when they are of a like
+        // shape and neither ratio is more than half again the other's: a
+        // portrait beside a landscape left the portrait thinner than a third
+        // of a 390 screen (100px on Borderlands in the prototype).
+        phonePair: () => true,
+        phonePairWith: (a, b) =>
+          portraitish(a) === portraitish(b) &&
+          Math.max(a.ratio, b.ratio) <= 1.5 * Math.min(a.ratio, b.ratio),
+        // On a tablet a row of six would leave a portrait 69px wide (adidab
+        // at 768), so a row stands as two lines there when its narrowest
+        // photo would be under 120px across the 704px column at 768.
+        halve: ({ items, sum }) =>
+          (Math.min(...items.map((p) => p.ratio)) * (704 - (items.length - 1) * 16)) / sum < 120,
+      },
     ),
   );
   // The share of the screen a photo takes, for the browser's pick from srcset.
   // 1216px is the content width at max-w-7xl less its gutters.
-  // On a phone a pair splits its line by ratio too.
+  // On a tablet a photo shares its half of the row, and on a phone its line.
   const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
     const { ratio } = placed.item;
+    const sumOf = (ps: Placed<{ ratio: number }>[]) => ps.reduce((s, p) => s + p.item.ratio, 0);
+    const at = row.items.indexOf(placed);
+    const half =
+      row.split === undefined
+        ? row.items
+        : at < row.split
+          ? row.items.slice(0, row.split)
+          : row.items.slice(row.split);
     const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
-    const lineSum = line.reduce((s, p) => s + p.item.ratio, 0);
     return (
       `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
-      `(min-width: 768px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
-      `${Math.min(100, Math.ceil((100 * ratio) / lineSum))}vw`
+      `(min-width: 1024px) ${Math.ceil((100 * ratio) / row.sum)}vw, ` +
+      `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / sumOf(half)))}vw, ` +
+      `${Math.min(100, Math.ceil((100 * ratio) / sumOf(line)))}vw`
     );
   };
 

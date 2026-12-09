@@ -3,9 +3,17 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes"
 
 // On a phone a gallery row is a stack of lines, each one photo or a pair. A
 // first build let a row of four share one 366px line, at 74.7px each (measured):
-// the slivers Squarespace showed on House of 2K (69px). Geometry, so this is
+// the slivers Squarespace showed on House of 2K (69px). The dense rows of
+// 2026-12-08 first paired any two neighbours, and a portrait beside a
+// landscape came out 100px wide on Borderlands. Geometry, so this is
 // scaffold tier.
-for (const path of ["/producing/nba-2k-mart", "/producing/borderlands"]) {
+const dense = [
+  "/producing/nba-2k-mart",
+  "/producing/borderlands",
+  "/producing/amazon-mgm-studios",
+  "/producing/adidab",
+];
+for (const path of dense) {
   test(`${path} at 390: no photo in an uncropped gallery is narrower than a third of the screen`, async ({
     page,
   }) => {
@@ -21,24 +29,52 @@ for (const path of ["/producing/nba-2k-mart", "/producing/borderlands"]) {
   });
 }
 
-// A portrait alone is no larger than in a row, only lonelier, so an uncropped
-// gallery opens alone only on a landscape. nba-2k-mart's first photo is portrait
-// (Nairobi's was, until that page was parked on 2026-12-08).
-test("/producing/nba-2k-mart at 1280: a portrait first photo shares its row", async ({ page }) => {
-  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/producing/nba-2k-mart");
-  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-  // The case needs a portrait first: a landscape rightly opens alone.
-  const first = page.locator("main [role=listitem] button img").first();
-  await expect
-    .poll(() => first.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
-    .toBe(true);
-  expect(await first.evaluate((el: HTMLImageElement) => el.naturalHeight > el.naturalWidth)).toBe(
-    true,
-  );
-  const tops = await page
-    .locator("main [role=listitem] button")
-    .evaluateAll((els) => els.slice(0, 2).map((el) => Math.round(el.getBoundingClientRect().top)));
-  expect(tops[0]).toBe(tops[1]);
-});
+// Julia's email of 2026-12-08 asked for more photos on each line and less
+// endless scrolling; the operator chose rows of up to six (option C). Her
+// three long pages opened on a landscape standing alone at full width; no
+// photo opens alone now unless an editor makes it a feature.
+for (const path of dense) {
+  test(`${path} at 1280: rows hold at least three photos, and the first shares its row`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(path);
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    // Per gallery, the photos in each row. A gallery of one photo (Borderlands
+    // has one) is a banner, not a row left short.
+    const grids = await page
+      .locator("main [data-slice-type=photo_grid]")
+      .evaluateAll((gs) =>
+        gs.map((g) =>
+          [...g.querySelectorAll(".media-row")].map(
+            (r) => r.querySelectorAll("[role=listitem]").length,
+          ),
+        ),
+      );
+    const galleries = grids.filter((rows) => rows.reduce((a, b) => a + b, 0) > 1);
+    expect(galleries.length).toBeGreaterThan(0);
+    for (const rows of galleries) {
+      expect(rows[0], rows.join(",")).toBeGreaterThan(1);
+      expect(Math.min(...rows), rows.join(",")).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
+// A row of six in the 704px column at 768 left a portrait 69px wide (adidab),
+// so a dense row stands as two lines on a tablet. Geometry, so scaffold tier.
+for (const path of dense) {
+  test(`${path} at 768: no photo in an uncropped gallery is narrower than 120px`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto(path);
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const widths = await page
+      .locator("main [data-slice-type=photo_grid] [role=listitem] button")
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+    expect(widths.length).toBeGreaterThan(4);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(120);
+  });
+}

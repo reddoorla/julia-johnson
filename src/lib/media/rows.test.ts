@@ -159,4 +159,62 @@ describe("packRows", () => {
     const lines = rows.flatMap((r) => r.lines.map((l) => l.map((p) => p.index)));
     expect(lines).toEqual([[0], [1, 2], [3], [4]]);
   });
+
+  // PhotoGrid's dense rows (option C, 2026-12-08). Its prototype paired any
+  // two neighbours on a phone, and a portrait beside a landscape came out
+  // 100px wide at 390.
+  const dense = {
+    maxPerRow: 6,
+    targets: [5.2, 6],
+    maxSum: 6.4,
+    phonePair: () => true,
+    phonePairWith: (a: RowItem, b: RowItem) => a.ratio < 1.2 === b.ratio < 1.2,
+  };
+  const phoneLines = (rows: ReturnType<typeof packRows<RowItem>>) =>
+    rows.flatMap((r) => r.lines.map((l) => l.map((p) => p.index)));
+
+  it("pairs only like shapes on a phone when a pair rule is given", () => {
+    const rows = packRows(
+      [0.8, 1.5, 1.5, 0.8, 0.8, 1.5].map((r) => photo(r)),
+      dense,
+    );
+    for (const line of phoneLines(rows))
+      if (line.length === 2) {
+        const [a, b] = line.map((i) => [0.8, 1.5, 1.5, 0.8, 0.8, 1.5][i] < 1.2);
+        expect(a).toBe(b);
+      }
+    expect(phoneLines(rows).some((l) => l.length === 2)).toBe(true);
+  });
+
+  it("pairs any two that may pair when no pair rule is given", () => {
+    const { phonePairWith: _, ...anyTwo } = dense;
+    const rows = packRows([photo(0.8), photo(1.5)], anyTwo);
+    expect(phoneLines(rows)).toEqual([[0, 1]]);
+  });
+
+  it("splits a row in two balanced halves for a tablet when asked, and only then", () => {
+    const items = [1.5, 0.66, 0.8, 1.5, 1.51].map((r) => photo(r));
+    expect(packRows(items, dense)[0].split).toBeUndefined();
+    const split = packRows(items, { ...dense, halve: () => true });
+    // 2.96 against 3.01: the closest the two sums can be.
+    expect(split[0].split).toBe(3);
+    // The phone's lines are the same with or without the split.
+    expect(phoneLines(split)).toEqual(phoneLines(packRows(items, dense)));
+  });
+
+  it("never splits a feature", () => {
+    const rows = packRows([photo(1.5, true)], { ...dense, halve: () => true });
+    expect(rows[0].split).toBeUndefined();
+  });
+
+  it("fills dense rows: twelve landscapes make rows of three and four, never one alone", () => {
+    const rows = packRows(
+      Array.from({ length: 12 }, () => photo(1.5)),
+      dense,
+    );
+    for (const r of rows) {
+      expect(r.items.length).toBeGreaterThanOrEqual(3);
+      expect(r.sum).toBeLessThanOrEqual(6.4);
+    }
+  });
 });

@@ -6,7 +6,8 @@
   // each item's flex-grow is proportional to its aspect ratio, so the row's items share one
   // height. A row never stands taller than `cap`: past it, the row narrows
   // and centres. On a phone a row is a stack of its `lines`: one item, or a
-  // pair at one height.
+  // pair at one height. On a tablet (768 to 1023px) a row with a `split`
+  // breaks onto a second line there, and each line shares one height.
   let {
     rows,
     cell,
@@ -30,6 +31,10 @@
       {#each row.lines as line, l (l)}
         <div class="media-line">
           {#each line as placed (placed.index)}
+            {#if row.split !== undefined && row.items[row.split] === placed}
+              <!-- A zero-height item a whole line wide: the row wraps here. -->
+              <div class="media-break" aria-hidden="true"></div>
+            {/if}
             <!-- flex-grow is the ratio scaled up: grow factors that sum to
                  under 1 fill only that share of the line, so a lone portrait
                  (0.56) would take 56% of its row. -->
@@ -94,6 +99,25 @@
     }
     .media-frame {
       max-width: none;
+    }
+    /* Items start from zero width, so a row wraps only at its break, and the
+       break is the gap between its lines. */
+    .media-row {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+  }
+  .media-break {
+    display: none;
+  }
+  /* A tablet breaks a split row in two; each line's items share one height,
+     because each line shares out its own free width by the ratios. The break
+     takes a line of its own, one gap tall. */
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .media-break {
+      display: block;
+      flex-basis: 100%;
+      height: var(--gap);
     }
   }
 </style>

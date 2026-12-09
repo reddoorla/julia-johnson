@@ -26,6 +26,11 @@ export interface Row<T> {
   items: Placed<T>[];
   /** The row as a phone shows it: lines of one item, or of a pair. */
   lines: Placed<T>[][];
+  /**
+   * On a tablet the row breaks onto a second line before this item (its
+   * position in `items`), when `halve` asked for a split.
+   */
+  split?: number;
   /** The sum of the row's ratios: the row's width over its height. */
   sum: number;
   feature: boolean;
@@ -51,8 +56,19 @@ export interface PackOptions<T> {
    * row; or from its start, for rows of one shape where the end can't be tall.
    */
   pairFrom?: "start" | "end";
-  /** Whether two neighbours may share a line on a phone. */
+  /** Whether an item may share a line on a phone at all. */
   phonePair: (item: T) => boolean;
+  /**
+   * Whether two neighbours that each may pair suit each other: a portrait
+   * beside a landscape gets thin. Any two may, unless given.
+   */
+  phonePairWith?: (a: T, b: T) => boolean;
+  /**
+   * Whether a row stands as two lines on a tablet (MediaRows, 768 to 1023px):
+   * a dense row there leaves its narrowest items thin. The split evens the
+   * two halves' sums. No row splits unless given.
+   */
+  halve?: (row: { items: T[]; sum: number }) => boolean;
 }
 
 /** A ratio from a width and height, or the fallback when either is missing. */
@@ -121,8 +137,8 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   });
   settle();
 
-  // Phones: two neighbours that may pair share a line; anything else, and
-  // every feature, takes a line of its own.
+  // Phones: two neighbours that may pair, and suit each other, share a line;
+  // anything else, and every feature, takes a line of its own.
   // Pairing runs from the row's end by default, so an odd one out leads its
   // row and a gallery ends on a pair, not on one tall photo. With
   // pairFrom "start" an odd one out ends its row instead (the video wall).
@@ -132,7 +148,13 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
     const lines: Placed<T>[][] = [];
     for (let i = 0; i < list.length; i++) {
       const next = list[i + 1];
-      if (!row.feature && next && o.phonePair(list[i].item) && o.phonePair(next.item)) {
+      if (
+        !row.feature &&
+        next &&
+        o.phonePair(list[i].item) &&
+        o.phonePair(next.item) &&
+        (o.phonePairWith?.(list[i].item, next.item) ?? true)
+      ) {
         lines.push(fromEnd ? [next, list[i]] : [list[i], next]);
         i++;
       } else {
@@ -141,6 +163,18 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
       }
     }
     row.lines = fromEnd ? lines.reverse() : lines;
+
+    // Tablets: the split that leaves the two lines' sums closest.
+    if (
+      !row.feature &&
+      row.items.length > 1 &&
+      o.halve?.({ items: row.items.map((p) => p.item), sum: row.sum })
+    ) {
+      const gap = (at: number) => Math.abs(row.sum - 2 * total(row.items.slice(0, at)));
+      let best = 1;
+      for (let k = 2; k < row.items.length; k++) if (gap(k) < gap(best)) best = k;
+      row.split = best;
+    }
   }
   return rows;
 }
