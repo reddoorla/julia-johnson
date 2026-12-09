@@ -288,8 +288,8 @@
   font-weight: 500;
   font-size: var(--text-ui);
   line-height: 1.2;
-  /* The tabs are set in capitals (Julia, 2026-12-08: "lets do all caps"), with
-     the little air capitals want at this size. */
+  /* The tabs are set in capitals (Julia, 2026-12-08: "lets do all capa", read
+     as all caps), with the little air capitals want at this size. */
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
