@@ -87,14 +87,6 @@ const ROLES = {
     tracking: -0.01,
     caps: false,
   },
-  card: {
-    family: "Space Grotesk",
-    weight: "600",
-    size: [22, 26],
-    leading: 1.15,
-    tracking: -0.01,
-    caps: false,
-  },
   body: {
     family: "Plus Jakarta Sans",
     weight: "400",
@@ -112,7 +104,7 @@ const ROLES = {
     tracking: 0.06,
     caps: true,
   },
-  // A short title on a card or a Previous / Next link.
+  // A title on a card or a Previous / Next link, and a short section header.
   displayCard: {
     family: "JJ Display",
     weight: "800",
@@ -223,12 +215,14 @@ for (const width of [390, 1280] as const) {
     test("a case study: a long title and its headers are in the display face", async ({ page }) => {
       await open(page, "/producing/mass-reveal-stream", width);
       const h1 = await style(page, "main h1 > span[data-case-name]");
-      expectRole(
-        { ...h1, size: ROLES.display.size[width === 390 ? 0 : 1] },
-        ROLES.display,
-        width,
-        "h1",
-      );
+      const column = await page.locator("main h1").evaluate((el) => {
+        const box = el.parentElement as HTMLElement;
+        const s = getComputedStyle(box);
+        return box.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      });
+      const step = ROLES.display.size[width === 390 ? 0 : 1];
+      expectRole({ ...h1, size: step }, ROLES.display, width, "h1");
+      expect(h1.size).toBeCloseTo(Math.min(step, 0.1372 * column), 0);
       // A section header that names something: the display face at the card step.
       expectRole(
         await style(page, 'main h2:text-is("NBA 2K GLOBAL REVEAL STREAM")'),
@@ -362,9 +356,16 @@ for (const { path, width, font } of TITLE_CASES) {
             const rects = [...r.getClientRects()].filter((q) => q.width > 0);
             const lines = new Set(rects.map((q) => Math.round(q.top)));
             const right = Math.max(...rects.map((q) => q.right));
-            // The title's column: its own box if it is a block, else its
-            // parent's content box (a span is inline-block site-wide).
-            const box = getComputedStyle(el).display === "block" ? el : el.parentElement!;
+            // The title's column: its own box if it is a block in normal
+            // flow, else its parent's content box. A span is inline-block
+            // site-wide, and a flex item (TitleBlock's centred h2) grows to
+            // its widest word, so its own box would hide a spill.
+            const parent = el.parentElement!;
+            const box =
+              getComputedStyle(el).display === "block" &&
+              !getComputedStyle(parent).display.includes("flex")
+                ? el
+                : parent;
             const column =
               box.getBoundingClientRect().right - parseFloat(getComputedStyle(box).paddingRight);
             if (lines.size > 1) out.push(`"${m[0]}" breaks over ${lines.size} lines`);

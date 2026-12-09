@@ -83,7 +83,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`countup.ts`](../src/lib/utils/countup.ts) | `formatCount` | 6 |  |
 | [`createUniqueId.ts`](../src/lib/utils/createUniqueId.ts) | `createUniqueId` | 2 |  |
 | [`darkDismiss.ts`](../src/lib/utils/darkDismiss.ts) | `darkDismiss` | 3 | Close an overlay on a click on its dark ground, and only when both the press and the release land on it. Mark the ground and any empty wrapper with `data-dismiss`; spread the returned handlers on the overlay |
-| [`headerFace.ts`](../src/lib/utils/headerFace.ts) | `DISPLAY_HEADER_MAX`, `headerClass` | 3 | Her section headers take the display face (Julia, 2026-12-08: "consistency of headers to the big all caps header font"), at the card step (28 to 36px), so a header inside a case study reads like the project titles above it. A header that is a sentence rather than a name stays in Space Grotesk: House of 2K's 157-character banner would set as eight lines of capitals on a phone, and its 59-character one as four |
+| [`headerFace.ts`](../src/lib/utils/headerFace.ts) | `DISPLAY_HEADER_MAX`, `DISPLAY_WORD_MAX`, `isDisplayHeader`, `headerClass` | 4 | Her section headers take the display face (Julia, 2026-12-08: "consistency of headers to the big all caps header font"), at the card step (28 to 36px), so a header inside a case study reads like the project titles above it. A header that is a sentence rather than a name stays in Space Grotesk: House of 2K's 157-character banner would set as eight lines of capitals on a phone, and its 59-character one as four |
 | [`image.ts`](../src/lib/utils/image.ts) | `DEFAULT_IMAGE_WIDTHS`, `isPrismicImageUrl`, `imgix`, `srcset` | 17 | Helpers for serving responsively-sized Prismic (imgix) images |
 | [`instantNavScroll.ts`](../src/lib/utils/instantNavScroll.ts) | `disableSmoothScroll`, `restoreSmoothScroll` | 5 |  |
 | [`pageSwap.ts`](../src/lib/utils/pageSwap.ts) | `crossFadePageSwap`, `letTapsThrough`, `browserSwapEnv` | 15 |  |
@@ -93,4 +93,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-75 modules, 509 tests behind them.
+75 modules, 510 tests behind them.

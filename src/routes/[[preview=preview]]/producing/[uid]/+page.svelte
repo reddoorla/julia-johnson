@@ -74,7 +74,7 @@
       <!-- Each item only with its link: an empty one took a row (and a gap)
            once they stack, and read as a blank list item. Next keeps the
            right-hand column from sm when there is no Previous. -->
-      <!-- @container: a short title sizes to its column (app.css). -->
+      <!-- @container: a title sizes to its column (app.css). -->
       {#if data.prev}
         <li class="@container">
           <a

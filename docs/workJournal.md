@@ -1474,3 +1474,53 @@ Julia's email of 12-08 asked for more photos on each line and less endless scrol
 **Review:** three Opus lenses a round (layout logic; design and accessibility; tests and claims). Rounds 1 to 4 were dirty, fixed in `08a9d19`, `cb17cc0`, `b968533` and `23da2c6`. Round 5 was dirty on one claim: the PR body said borderlands could not go red in the 80% spec, and left it out on that ground; uncapped it reaches 532.6px against 480 at 1024×600. It went back in, and the gap spec gained a centring check (deleting `justify-content: center` had left it green), in `1df3fb6`. That fix touched only a test and the PR body, so a sixth round ran without asking under the narrow rule, one Opus lens on that fix alone, and was clean. Dirty rounds: 5 of the five allowed. A behaviour-changing PR does not land after an unasked sixth round, so this one waited for the operator.
 
 **Not fixed here.** The 2 scaffold failures on `/` (`main video` matches two elements) predate this work and fail identically on staging (#79). The PhotoGrid "Size" label in Prismic still promises an opener (#108); relabelling it is a model change.
+
+## 2026-12-09 — Headers in her display caps, her WWE line on one line, and a fresh tab icon (Julia's 12-08 4:52pm email, #111)
+
+Julia's email of 12-08 at 4:52pm PT asked for three things: "copy all on one line where possible", "little JJ icon on the website tab", and "consistency of headers to the big all caps header font". Her four screenshots said which. I measured, wrote the options up in reddoor-workspace `decisions/2026-12-09-0229-jj-julia-copy-favicon-headers.md`, and the operator took all three picks at about 6:45pm PT.
+
+**The tab icon was already there: her browser had cached the old one.** Her tab screenshot shows #7's italic script JJ next to "Pro…" (the tab title "Producing | Julia Johnson"). Production and staging have served #86's heavy Inter Tight JJ since 12-07:
+
+- every icon file returns 200;
+- the deployed `favicon.ico` is byte-identical to #86's (md5 `d0d8ef17…`);
+- the mark reads at 16px.
+
+Browsers cache favicons apart from the page, often for days. The links now carry `?v=2`, so a returning browser fetches the mark again. Bump the version when the mark changes.
+
+**Copy on one line: TitleBlock's 42rem measure was the binding limit.** Her WWE example ("Broadcast commercial spots, live-action & gameplay, Event content, & Talent led BTS") needs 720px on one line, against a 672px box. It wrapped at every width and left "led BTS" alone. At 48rem (768px, the measure ADIDAB's text already used) it is one line at 1280 and 1920. I checked every other line that wraps on the site against the 1216px column:
+
+- only HO2K's "Our shop…" (1182px) and ADIDAB's "Hooper world" (825px) could also reach one line;
+- the rest (the positioning line at 2026px, the mass-reveal paragraph at 1646px) cannot, at any width;
+- on a 390 phone nothing longer than about 45 characters fits on one line at body size.
+
+So "where possible" means desktop. `text-wrap: pretty` keeps a line that must wrap from ending on one word.
+
+**Headers: her 12-03 rule is retired.** That rule put a project title of 20 or more characters in Space Grotesk, and its note said "NBA 2K Global Mass Reveal" "would run to three lines of capitals on a phone". That was half wrong. The caps face is only 1.16 to 1.21 times as wide as Space Grotesk for these titles: 14.756em against 12.594em for "NBA 2K Global Mass Reveal". On a card at 390 the title runs to 2 lines; only the 46px case-study hero takes 3. Every project title is now in display caps.
+
+The section headers inside case studies (TitleBlock, VideoGrid, PhotoGrid and Credits h2s) now take display caps at the card step, 28 to 36px, when they are 40 characters or fewer: 12 of the 14. The rule is `headerFace.ts`. HO2K's two banners stay in Space Grotesk; they are sentences, 157 and 59 characters, and in caps would run 8 and 4 lines on a phone. Measured cost on a phone:
+
+- the two long titles go from 2 lines to 3 as heroes, and from 1 line to 2 on cards;
+- "To the streets for NYFW." and "Quit Earth Commercial" go from 1 line to 2.
+
+At 768 and up, every header is one line except the two long titles at 768.
+
+**Two defects the scaffold spec caught on the way.**
+
+- **The caps h2s were named in capitals.** The spec "names in Chrome keep her case" read the h2s as "QUIT EARTH CAMPAIGN": Chrome folds `text-transform` into a name taken from content, as in #36 and #105. Each h2 now carries `aria-label` set to her text.
+- **"PHOTOGRAPHY" overflowed.** At 320 wide with a 24px default font, the page scrolled sideways by 31px. "PHOTOGRAPHY" ("NYFW Photography") is 7.6537em in capitals, wider than "BORDERLANDS" (7.2728em). The card step's 13.72cqi cap had been sized for "BORDERLANDS". The cap is now 13.06cqi (100 / 7.6537). The slices also had no `@container`, so `cqi` read the screen and not the column. Each heading slice's content box is now a container. Both fixes were needed: 13.06% of a 320px screen is 41.8px, and "PHOTOGRAPHY" at that size is 320px wide, against a 280px column.
+
+**An instrument I nearly trusted.** My first run of the type spec passed 39 of 39 against the dev server. The shared Playwright config serves `dev` unless `package.json` sets `reddoor.gateServer` or `REDDOOR_GATE_SERVER=preview`. `build/` was meanwhile left from an earlier build, still showing the old 13.72cqi. With `REDDOOR_GATE_SERVER=preview` it rebuilt, and two gradient tests failed. The production minifier rewrites her gradient `to top, rgba(0,0,0,.8), transparent 60%` as `rgba(0,0,0,0) 40%, rgba(0,0,0,.8)`, the same ramp, and that exact-string pin had never passed on a preview build. It now accepts both spellings, and the stale nav-role pin from #105 (sentence case, 0 tracking) is updated in the same file. The spec now passes 39 of 39 on both servers, and `pnpm verify` is green.
+
+Coordination: #109 (galleries) was open the whole time. Its hunks in `PhotoGrid/index.svelte` and the case-study page do not overlap this PR's one line in each.
+
+**Review, round 1 (one Opus agent, five lenses): minors and nits only, so clean, all folded in.**
+
+- `producing-hierarchy.spec.ts` still pinned the retired rule (the lead card at 34px, a card at 26px, the case-study name at 28 to 34px). It went red on five tests, and I had missed it because I only ran `type-system.spec.ts`. It now expects the display steps, under their column caps.
+- Nothing proved the new `aria-label`s. Jsdom ignores `text-transform`, so `TitleBlock.test.ts` found "ALL DAY I DREAM ABOUT BALL" with or without them. Each of the four slices now has a unit test that its h2's `aria-label` is the text as written. Deleting the label turns it red.
+- My "counting code points" test was vacuous: precomposed "é" is one UTF-16 unit, so `.length` passed it too. It now uses 😀, plus a padded case for the `trim`. Both mutations turn it red.
+- The gate test pinned class names. The rule is now a boolean, `isDisplayHeader`, which the test asserts; `headerClass` maps it to a class.
+- A word longer than 11 letters keeps a header in Space Grotesk (`DISPLAY_WORD_MAX`). The 13.06cqi cap holds for "PHOTOGRAPHY", but "CINEMATOGRAPHY" would have run 65px off a 280px column at a 24px default.
+- `static/fonts/README.md` now names both caps and their words, and says to bump `?v=` after regenerating the icons. The manifest's icons carry `?v=2` too.
+- The overflow check took a centred TitleBlock h2's own box as its column, but a flex item grows to its widest word. It now measures a flex item against its parent.
+
+`producing-hierarchy.spec.ts`'s home-reel test fails on untouched staging (`824b875`) as well: two `<video>`s match. That is #79, so it is not this PR's.

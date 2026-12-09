@@ -178,4 +178,21 @@ describe("PhotoGrid slice", () => {
       ]),
     ).toEqual([2]);
   });
+
+  // Named by her text as written: the heading may be set in capitals by a
+  // text-transform, and Chrome folds those into a name from content (#36).
+  it("names its heading by her text as written", () => {
+    const { getByRole } = render(PhotoGrid, {
+      props: {
+        ...ctx,
+        slice: slice("photo_grid", {
+          ...(fixture() as { primary: Record<string, unknown> }).primary,
+          heading: "Quit Earth Campaign",
+        }),
+      },
+    });
+    expect(getByRole("heading", { level: 2 }).getAttribute("aria-label")).toBe(
+      "Quit Earth Campaign",
+    );
+  });
 });

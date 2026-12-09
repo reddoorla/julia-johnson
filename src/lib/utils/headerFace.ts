@@ -9,14 +9,32 @@
  * The longest header that still reads as a name is "2K Mart - Miami, GTA
  * Release Night", 34 characters: two lines at 390, one from 768 up.
  *
- * A caller gives the heading two things. First, `aria-label` set to the text as
- * written, because Chrome puts text-transform capitals into a name taken from
- * content (julia-johnson#36). Second, an `@container` around it, so the
+ * A word longer than DISPLAY_WORD_MAX also keeps a header in Space Grotesk.
+ * The card step's column cap (13.06cqi, app.css) is sized to "PHOTOGRAPHY",
+ * 11 letters and 7.6537em in capitals. A longer word, such as
+ * "CINEMATOGRAPHY" (9.42em), would run off a 280px column at a 24px default,
+ * and capitals never break inside a word. Letters only approximate width:
+ * "DOCUMENTARY", also 11, is 7.71em and 2px over in that one case.
+ *
+ * A caller gives the heading two things. First, `aria-label` set to the text
+ * as written, because Chrome puts text-transform capitals into a name taken
+ * from content (julia-johnson#36). Second, an `@container` around it, so the
  * step's column cap reads the slice's column, not the screen.
  */
 export const DISPLAY_HEADER_MAX = 40;
+export const DISPLAY_WORD_MAX = 11;
 
-/** The `type-*` role for a section header. Counts code points. */
+/** True when `text` reads as a name, short enough for display capitals.
+ *  Counts code points, so an accented letter or an emoji is one character. */
+export function isDisplayHeader(text: string): boolean {
+  const t = text.trim();
+  return (
+    [...t].length <= DISPLAY_HEADER_MAX &&
+    t.split(/\s+/).every((w) => [...w].length <= DISPLAY_WORD_MAX)
+  );
+}
+
+/** The `type-*` role for a section header. */
 export function headerClass(text: string): "type-display-card" | "type-banner" {
-  return [...text.trim()].length <= DISPLAY_HEADER_MAX ? "type-display-card" : "type-banner";
+  return isDisplayHeader(text) ? "type-display-card" : "type-banner";
 }
