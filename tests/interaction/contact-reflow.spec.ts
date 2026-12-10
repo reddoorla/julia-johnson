@@ -52,7 +52,7 @@ for (const width of [320, 390]) {
   }
 }
 
-test("/contact: the send button's focus ring shows on the white panel", async ({ page }) => {
+test("/contact: the send button's focus ring shows on the page ground", async ({ page }) => {
   await open(page, 16);
   const button = page.getByRole("button", { name: "Send message" });
   // The ring only matters where the button can take focus (keys set).
@@ -77,7 +77,9 @@ test("/contact: the send button's focus ring shows on the white panel", async ({
       };
       // The ground must be an opaque colour: a transparent one parses as
       // black, so a white ring would score 21 against nothing at all.
-      const bg = getComputedStyle(b.closest("form")!.parentElement!).backgroundColor;
+      // The form sits on the page's own ground since 2026-12-10, so that is
+      // the body's background.
+      const bg = getComputedStyle(document.body).backgroundColor;
       // Only opaque rgb() counts: rgba(), or any other form Chrome may give
       // (color(), oklab() with a "/ alpha"), refuses rather than guesses.
       if (!/^rgb\(/.test(bg)) return -1;
