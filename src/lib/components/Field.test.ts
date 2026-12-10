@@ -150,7 +150,7 @@ describe("Field styling", () => {
     const dayBody = /\[data-theme="day"\]\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
     const dayGround = /--color-ground:\s*(#[0-9a-f]{6})/i.exec(dayBody)?.[1];
     const pairs = [
-      ["Night (:root)", ink(":root"), THEME.ground],
+      ["Night (the default)", ink(":where\\(:root\\)"), THEME.ground],
       ["Night (an island)", ink('\\[data-theme="night"\\]'), THEME.ground],
       ["Day", ink('\\[data-theme="day"\\]'), dayGround],
     ] as const;

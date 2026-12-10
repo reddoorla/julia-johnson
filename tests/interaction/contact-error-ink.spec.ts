@@ -6,7 +6,11 @@ import { HYDRATED, HYDRATION_TIMEOUT } from "../smoke/routes";
 // its theme's ground, but only a browser knows which declaration wins with
 // `data-theme="day"` on <html> itself: review round 2 (2026-12-10) found a
 // later plain `:root` default winning there, Night's red on white at 2.89:1.
-// The required mark is always on the page, so nothing has to be submitted.
+// The required mark is always on the page, so nothing has to be submitted;
+// the selector is the mark itself, since every input's class names
+// `--error-ink` too (for aria-invalid) and an input's colour is the ink. It
+// measures the computed colour: with the form unconfigured the fieldset is
+// at half opacity, which WCAG exempts as inactive.
 
 type Rgb = [number, number, number];
 const lum = (c: Rgb) =>
@@ -24,7 +28,7 @@ for (const theme of ["night", "day"] as const) {
     await page.addInitScript((t) => localStorage.setItem("jj-theme", t), theme);
     await page.goto("/contact");
     await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
-    const mark = page.locator('main form [class*="--error-ink"]').first();
+    const mark = page.locator('main form label [class*="--error-ink"]', { hasText: "*" }).first();
     await expect(mark).toBeAttached();
     const [ink, ground] = (await mark.evaluate((el) => {
       const ctx = document.createElement("canvas").getContext("2d")!;
