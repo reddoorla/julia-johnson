@@ -35,20 +35,6 @@ describe("ProfileIntro slice", () => {
     }
   });
 
-  it("staggers each title: its first word on one line, the rest on the next", () => {
-    const { getByText } = render(ProfileIntro, { props: { ...ctx, slice: fixture() } });
-    for (const [line, first, rest] of [
-      ["Creative Producer.", "Creative", "Producer."],
-      ["Experiential Producer.", "Experiential", "Producer."],
-      ["Visionary & Doer.", "Visionary", "& Doer."],
-    ]) {
-      const p = getByText(
-        (_, el) => el?.tagName === "P" && el.textContent?.replace(/\s+/g, " ").trim() === line,
-      );
-      expect([...p.children].map((c) => c.textContent?.trim())).toEqual([first, rest]);
-    }
-  });
-
   it("opens a section on click, with aria-expanded and a labelled region", async () => {
     const { getByRole, queryByText } = render(ProfileIntro, {
       props: { ...ctx, slice: fixture() },

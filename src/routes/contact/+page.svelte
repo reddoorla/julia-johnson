@@ -164,7 +164,7 @@
           {#if form?.error}
             <p
               role="alert"
-              class="border-l-4 border-red-400 pl-4 text-body text-red-400 [[data-theme=day]_&]:border-red-700 [[data-theme=day]_&]:text-red-700"
+              class="border-l-4 border-(--error-ink) pl-4 text-body text-(--error-ink)"
             >
               {form.error}
             </p>

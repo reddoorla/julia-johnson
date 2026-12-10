@@ -69,10 +69,11 @@
   // and the page's own color-scheme (dark on Night, light on Day) draws its
   // autofill, so a filled field keeps light text on dark or dark on light.
   //
-  // Red is the one colour with no theme role (theme-contrast.test.ts holds
-  // app.css to greys), so the field picks its own: red-400 on Night (6.03:1)
-  // and red-700 on Day (6.47:1), through a `[data-theme=day]` ancestor. A
-  // white panel elsewhere sets `data-theme="day"` on itself to get Day's.
+  // Red is `--error-ink` (app.css): red-400 on Night (5.78:1) and red-700
+  // on Day (6.42:1), set per theme so the nearest `data-theme` wins. A white
+  // panel elsewhere sets both `data-theme="day"` and a light color-scheme on
+  // itself: the attribute swaps the colours, but `color-scheme` is set only on
+  // the root, and without it the panel's autofill would be drawn dark.
   //
   // `focus:outline-hidden`, NOT the outline utility's `-none` form: in Tailwind
   // v4 that one resolves to `outline-style: none` and takes the forced-colors
@@ -84,8 +85,8 @@
     "border-2 border-ink-muted rounded bg-transparent text-ink px-3 py-2 " +
     "transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none " +
     "focus:outline-hidden focus:border-ink focus:ring-2 focus:ring-ink " +
-    "aria-invalid:border-red-400 [[data-theme=day]_&]:aria-invalid:border-red-700";
-  const errorText = "text-red-400 [[data-theme=day]_&]:text-red-700";
+    "aria-invalid:border-(--error-ink)";
+  const errorText = "text-(--error-ink)";
 </script>
 
 <div class="flex flex-col gap-1">

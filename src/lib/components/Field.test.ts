@@ -142,6 +142,34 @@ describe("Field styling", () => {
     }
   });
 
+  it("draws its error text and required mark in an error ink that reads on Night's and Day's ground", () => {
+    // Red is `--error-ink`, set per theme in app.css (not a `--color-*`
+    // token). Text, so WCAG 1.4.3's 4.5:1, on each theme's own ground.
+    const ink = (selector: string) =>
+      new RegExp(`${selector}\\s*\\{[^}]*--error-ink:\\s*(#[0-9a-f]{6})`, "i").exec(CSS)?.[1];
+    const dayBody = /\[data-theme="day"\]\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    const dayGround = /--color-ground:\s*(#[0-9a-f]{6})/i.exec(dayBody)?.[1];
+    const pairs = [
+      ["Night (:root)", ink(":root"), THEME.ground],
+      ["Night (an island)", ink('\\[data-theme="night"\\]'), THEME.ground],
+      ["Day", ink('\\[data-theme="day"\\]'), dayGround],
+    ] as const;
+    for (const [name, fg, bg] of pairs) {
+      expect(fg, `${name}: --error-ink is declared`).toMatch(/^#/);
+      expect(bg, `${name}: its ground is read`).toMatch(/^#/);
+      expect(contrast(fg!, bg!), `${name}: ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+    const { getByRole, getByText, unmount } = render(Field, {
+      name: "a",
+      label: "A",
+      required: true,
+      error: "Needed.",
+    });
+    for (const el of [getByRole("alert"), getByText("*")])
+      expect(el.getAttribute("class"), "takes --error-ink").toContain("(--error-ink)");
+    unmount();
+  });
+
   it("keeps the forced-colors outline fallback on focus (Tailwind v4)", () => {
     // In Tailwind v4 `outline-none` resolves to `outline-style: none` and takes
     // the forced-colors fallback with it; `outline-hidden` keeps the 2px

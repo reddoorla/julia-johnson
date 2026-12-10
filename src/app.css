@@ -529,13 +529,23 @@ main > section.hero-band:first-child {
     --color-line: #e0e1e4;
     /* Day's muted grey: 5.50:1 on white, 4.96 on surface. */
     --color-ink-muted: #6a6964;
+    --error-ink: #c10007;
   }
   [data-theme="night"] {
+    --error-ink: #ff6467;
     --color-ground: #1f1e1a;
     --color-ink: #ffffff;
     --color-surface: #292823;
     --color-line: #3d3b35;
     --color-ink-muted: #95948e;
+  }
+  /* A form's error text and marks: Tailwind's red-400 on Night (5.78:1 on
+     its ground) and red-700 on Day (6.42:1 on white). Not a `--color-*`
+     token: the palette stays desaturated (theme-contrast.test.ts) and red is
+     only ever a form's error. Declared on each theme's selector, so the
+     nearest `data-theme` wins, a Night island inside a Day page included. */
+  :root {
+    --error-ink: #ff6467;
   }
   /* Scrollbars and form controls follow the theme. */
   :root {

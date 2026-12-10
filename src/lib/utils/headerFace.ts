@@ -2,9 +2,11 @@
  * Her section headers take the display face (Julia, 2026-12-08: "consistency
  * of headers to the big all caps header font"), at the card step (28 to
  * 36px), so a header inside a case study reads like the project titles above
- * it. A header that is a sentence rather than a name stays in Space Grotesk:
- * House of 2K's 157-character banner would set as eight lines of capitals on
- * a phone, and its 59-character one as four.
+ * it. A title block's header that is a sentence rather than a name stays in
+ * Space Grotesk: House of 2K's 157-character banner would set as eight lines
+ * of capitals on a phone. A grid's sentence heading (its 59-character
+ * "Broadcast commercial spots, …") is intermediary copy instead, in the body
+ * face like a title block's text (`gridHeaderClass`, 2026-12-10).
  *
  * The longest header that still reads as a name is "2K Mart - Miami, GTA
  * Release Night", 34 characters: two lines at 390, one from 768 up.
@@ -54,6 +56,13 @@ export const INTRO_CLASS = "type-intro";
  * intermediary copy too"). A title block's own heading keeps `headerClass`:
  * there a sentence is a manifesto (House of 2K's), set as a banner.
  */
-export function gridHeaderClass(text: string): "type-display-card" | typeof INTRO_CLASS {
-  return isDisplayHeader(text) ? "type-display-card" : INTRO_CLASS;
+export function gridHeaderClass(text: string): ReturnType<typeof headerClass> | typeof INTRO_CLASS {
+  return isGridIntro(text) ? INTRO_CLASS : headerClass(text);
+}
+
+/** True when a grid heading is a sentence: longer than a name can be. A name
+ *  with one long word ("Cinematography") is still a header, in Space Grotesk
+ *  as `headerClass` sets it, not intermediary copy. */
+export function isGridIntro(text: string): boolean {
+  return [...text.trim()].length > DISPLAY_HEADER_MAX;
 }

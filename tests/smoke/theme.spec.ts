@@ -141,11 +141,12 @@ test.describe("the theme toggle", () => {
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  // The contact form sits on a white panel in both themes. Its controls must
-  // be drawn light even on Night, whose page is `color-scheme: dark`, or an
-  // autofilled field takes white text on pale blue (round 1).
+  // The contact form sits on the page's own ground (Julia, 2026-12-10: "not
+  // the big white block"). Its controls must be drawn in the page's scheme:
+  // dark on Night, whose text is white, or an autofilled field would take
+  // white text on pale blue (the white panel's round 1, about 1.9:1).
   test(
-    "the contact panel keeps light form controls on Night",
+    "the contact form's controls follow Night's dark scheme",
     { tag: "@smoke" },
     async ({ page }) => {
       await page.goto("/contact");
@@ -155,7 +156,7 @@ test.describe("the theme toggle", () => {
       const scheme = await page
         .getByRole("textbox", { name: /Name/ })
         .evaluate((el) => getComputedStyle(el).colorScheme);
-      expect(scheme).toBe("light");
+      expect(scheme).toBe("dark");
     },
   );
 

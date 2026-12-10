@@ -134,8 +134,8 @@
   /* The second line's step, 1em. "PRODUCER." measures 5.704em in capitals
      (Chromium, 2026-12-10), so with the step it is 6.704em, inside
      "EXPERIENTIAL"'s 6.909em, the width the column cap above is sized to:
-     the step never makes a line the widest. A 1.25em step measured 6.954em
-     and met the column's edge at 320 and 390. */
+     the step never makes a line the widest. A 1.25em step measured 6.954em:
+     flush with the column's edge at 320, and within 1px of it at 390. */
   .stagger {
     padding-left: 1em;
   }

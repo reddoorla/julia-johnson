@@ -70,14 +70,28 @@ describe("intermediary copy", () => {
     expect(roleOf(getByRole("heading", { name: line }))).toBe(expected);
   });
 
-  it("keeps a grid heading that names something in the display capitals, apart from body copy", () => {
-    const expected = titleText();
-    const { getByRole } = render(VideoGrid, {
-      props: {
-        ...ctx,
-        slice: slice("video_grid", { heading: "NYFW Photography", columns: "3", videos: oneVideo }),
-      },
+  // A name above a grid is a section header, set as a title block's header
+  // with the same words: "NYFW Photography" in capitals, and a name with one
+  // long word ("Cinematography") in Space Grotesk. Neither is intermediary copy.
+  for (const name of ["NYFW Photography", "Cinematography"]) {
+    it(`keeps a grid heading that names something ("${name}") a header, as a title block sets it`, () => {
+      const { getByRole } = render(TitleBlock, {
+        props: {
+          ...ctx,
+          slice: slice("title_block", { heading: name, text: [], background: "charcoal" }),
+        },
+      });
+      const expected = roleOf(getByRole("heading", { name }));
+      cleanup();
+      const grid = render(VideoGrid, {
+        props: {
+          ...ctx,
+          slice: slice("video_grid", { heading: name, columns: "3", videos: oneVideo }),
+        },
+      });
+      const role = roleOf(grid.getByRole("heading", { name }));
+      expect(role).toBe(expected);
+      expect(role).not.toBe(titleText());
     });
-    expect(roleOf(getByRole("heading", { name: "NYFW Photography" }))).not.toBe(expected);
-  });
+  }
 });
