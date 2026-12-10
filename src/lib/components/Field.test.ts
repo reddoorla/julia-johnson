@@ -142,7 +142,7 @@ describe("Field styling", () => {
     }
   });
 
-  it("draws its error text and required mark in an error ink that reads on Night's and Day's ground", () => {
+  it("draws its error text and required mark in an each declared error ink reads on its theme's ground (which one wins is contact-error-ink.spec.ts)", () => {
     // Red is `--error-ink`, set per theme in app.css (not a `--color-*`
     // token). Text, so WCAG 1.4.3's 4.5:1, on each theme's own ground.
     const ink = (selector: string) =>
