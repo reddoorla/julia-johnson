@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { headerClass } from "$lib/utils/headerFace";
+  import { headerClass, INTRO_CLASS } from "$lib/utils/headerFace";
   import { isFilled, type Content } from "@prismicio/client";
   import { PrismicImage, type SliceComponentProps } from "@prismicio/svelte";
   import ContentBand from "$lib/components/ContentBand.svelte";
@@ -35,7 +35,7 @@
     </h2>
   {/if}
   {#if isFilled.richText(slice.primary.text)}
-    <div class="max-w-3xl text-base text-pretty md:text-lg">
+    <div class="max-w-3xl {INTRO_CLASS}">
       <RichTextBody field={slice.primary.text} />
     </div>
   {/if}

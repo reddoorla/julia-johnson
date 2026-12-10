@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { headerClass } from "$lib/utils/headerFace";
+  import { gridHeaderClass, isDisplayHeader } from "$lib/utils/headerFace";
   import { isFilled, type Content } from "@prismicio/client";
   import type { SliceComponentProps } from "@prismicio/svelte";
   import ContentBand from "$lib/components/ContentBand.svelte";
@@ -129,7 +129,15 @@
     contentClass="@container max-w-7xl px-5 py-8 md:px-8 md:py-12"
   >
     {#if slice.primary.heading}
-      <h2 class="mb-6 {headerClass(slice.primary.heading)}" aria-label={slice.primary.heading}>
+      <!-- A name is a section header, left-aligned in the display capitals; a
+         sentence is intermediary copy, centred in the body face like a title
+         block's text (`gridHeaderClass`). -->
+      <h2
+        class="mb-6 {gridHeaderClass(slice.primary.heading)} {isDisplayHeader(slice.primary.heading)
+          ? ''
+          : 'mx-auto max-w-3xl text-center'}"
+        aria-label={slice.primary.heading}
+      >
         {slice.primary.heading}
       </h2>
     {/if}

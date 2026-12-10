@@ -277,6 +277,26 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+/* Intermediary copy: the lines that introduce a project's work, in the body
+   face at 16px, 18px from md. A title block's text (2K Mart's "NBA Summer
+   House Paris", WWE's "Broadcast commercial spots, …") and a grid's heading
+   that reads as a sentence (House of 2K's "Broadcast commercial spots, …")
+   take this one role, so the same kind of line never sets in two faces
+   (Julia, 2026-12-10: "im just not sure what triggers what font";
+   `gridHeaderClass`). */
+@utility type-intro {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: pretty;
+  @media (width >= 48rem) {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+}
 /* A caption under a carousel video (MediaCarousel), 22px to 26px, 1.15.
    Project titles left it when her 12-03 length rule was retired. */
 @utility type-card {

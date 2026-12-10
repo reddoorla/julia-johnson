@@ -38,3 +38,22 @@ export function isDisplayHeader(text: string): boolean {
 export function headerClass(text: string): "type-display-card" | "type-banner" {
   return isDisplayHeader(text) ? "type-display-card" : "type-banner";
 }
+
+/** The role for intermediary copy: a title block's text, and a grid heading
+ *  that reads as a sentence. One name, so the two cannot drift apart. */
+export const INTRO_CLASS = "type-intro";
+
+/**
+ * A heading above a photo or video grid. A name ("NYFW Photography") is a
+ * section header and takes the display capitals, as `headerClass` gives it. A
+ * sentence ("Broadcast commercial spots, Event content, & Talent led BTS") is
+ * the line that introduces the work below it, the same kind of line as a
+ * title block's text on 2K Mart and WWE, so it sets as that text does, in the
+ * body face (Julia, 2026-12-10, on House of 2K: "the 'broadcast commercial
+ * etc' font seems different than for example 2K Mart tab where there is
+ * intermediary copy too"). A title block's own heading keeps `headerClass`:
+ * there a sentence is a manifesto (House of 2K's), set as a banner.
+ */
+export function gridHeaderClass(text: string): "type-display-card" | typeof INTRO_CLASS {
+  return isDisplayHeader(text) ? "type-display-card" : INTRO_CLASS;
+}
