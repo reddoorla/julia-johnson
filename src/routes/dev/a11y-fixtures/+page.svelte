@@ -197,10 +197,10 @@
 
 <!-- The site's page ground is black with white text; these fixtures were
      written for the starter's light ground, so they carry their own: white,
-     with a light color-scheme, the panel Field assumes (its comment; Contact's
-     form sits on the same). Without the light scheme, Night's dark one reached
+     with a light color-scheme, marked Day so Field's theme roles resolve to
+     Day's (its comment). Without the light scheme, Night's dark one reached
      the inputs here (#96). -->
-<div class="bg-white text-primary [color-scheme:light]">
+<div data-theme="day" class="bg-white text-primary [color-scheme:light]">
   <main class="max-w-3xl mx-auto px-8 py-16 space-y-12">
     <header class="space-y-2">
       <h1 class="text-3xl font-bold">Accessibility fixtures</h1>

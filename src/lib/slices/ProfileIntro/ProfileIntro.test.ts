@@ -24,8 +24,14 @@ describe("ProfileIntro slice", () => {
       props: { ...ctx, slice: fixture() },
     });
     expect(getByAltText("Julia and Nairobi on a green sofa")).toBeTruthy();
+    // Each title is two lines now (staggered, 2026-12-10), so it is matched
+    // as its paragraph's whole text: still one phrase, its space intact.
+    const said = (line: string) =>
+      getByText(
+        (_, el) => el?.tagName === "P" && el.textContent?.replace(/\s+/g, " ").trim() === line,
+      );
     for (const line of ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."]) {
-      expect(getByText(line)).toBeTruthy();
+      expect(said(line)).toBeTruthy();
     }
   });
 

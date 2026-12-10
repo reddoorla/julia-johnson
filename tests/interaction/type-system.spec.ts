@@ -233,17 +233,28 @@ for (const width of [390, 1280] as const) {
       expectRole(await style(page, "main dt"), ROLES.kicker, width, "credit role");
     });
 
-    test("a case study: a sentence-long header stays Space Grotesk", async ({ page }) => {
+    // Julia, 2026-12-10: House of 2K's "broadcast commercial etc" line read
+    // in a different face from the same kind of line on WWE and 2K Mart. A
+    // grid's sentence heading now sets as a title block's text does; the two
+    // are compared, not pinned, so a change to that one role moves both.
+    test("a case study: a grid's sentence heading sets like a title block's text", async ({
+      page,
+    }) => {
       await open(page, "/producing/ho2k", width);
-      expectRole(
-        await style(
-          page,
-          'main h2:text-is("Broadcast commercial spots, Event content, & Talent led BTS")',
-        ),
-        ROLES.banner,
-        width,
-        "long header",
+      const grid = await style(
+        page,
+        'main h2:text-is("Broadcast commercial spots, Event content, & Talent led BTS")',
       );
+      await open(page, "/producing/wwe-2k", width);
+      const text = await style(
+        page,
+        'main [data-slice-type="title_block"] p:has-text("Broadcast commercial spots")',
+      );
+      expect({ family: grid.family, weight: grid.weight, size: grid.size }).toEqual({
+        family: text.family,
+        weight: text.weight,
+        size: text.size,
+      });
     });
 
     test("contact: the page title and body", async ({ page }) => {

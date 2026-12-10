@@ -52,8 +52,18 @@
       <!-- Her hero headers, in the display face: 48px at 390, 64px at 1280,
            never so large that a word outgrows its column. See `.headlines`. -->
       <div class="headlines type-display text-balance">
+        <!-- Staggered (Julia, 2026-12-10: "offsetting CREATIVE // PRODUCER,
+             EXPERIENTIAL // PRODUCER, VISIONARY // & DOER. so its
+             staggered"): each title breaks after its first word, where her
+             "//" fell, and its second line steps in. The space stays in the
+             text, so a title still reads as one phrase. -->
         {#each headlines as line, i (i)}
-          <p>{line}</p>
+          {@const [first, ...rest] = line.trim().split(/\s+/)}
+          <p>
+            <span class="block">{first}</span>{#if rest.length}<span class="stagger block">
+                {" " + rest.join(" ")}
+              </span>{/if}
+          </p>
         {/each}
       </div>
     {/if}
@@ -120,6 +130,14 @@
      between two titles (reddoorla/julia-johnson#22). */
   .headlines p + p {
     margin-top: 0.15em;
+  }
+  /* The second line's step, 1em. "PRODUCER." measures 5.704em in capitals
+     (Chromium, 2026-12-10), so with the step it is 6.704em, inside
+     "EXPERIENTIAL"'s 6.909em, the width the column cap above is sized to:
+     the step never makes a line the widest. A 1.25em step measured 6.954em:
+     flush with the column's edge at 320, and within 1px of it at 390. */
+  .stagger {
+    padding-left: 1em;
   }
 
   /* Her lists are lines, not bullets: one rhythm for a panel's lines, whether

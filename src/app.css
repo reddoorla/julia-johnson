@@ -277,6 +277,26 @@
   line-height: 1.2;
   letter-spacing: -0.01em;
 }
+/* Intermediary copy: the lines that introduce a project's work, in the body
+   face at 16px, 18px from md. A title block's text (2K Mart's "NBA Summer
+   House Paris", WWE's "Broadcast commercial spots, …") and a grid's heading
+   that reads as a sentence (House of 2K's "Broadcast commercial spots, …")
+   take this one role, so the same kind of line never sets in two faces
+   (Julia, 2026-12-10: "im just not sure what triggers what font";
+   `gridHeaderClass`). */
+@utility type-intro {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  letter-spacing: normal;
+  text-transform: none;
+  text-wrap: pretty;
+  @media (width >= 48rem) {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+}
 /* A caption under a carousel video (MediaCarousel), 22px to 26px, 1.15.
    Project titles left it when her 12-03 length rule was retired. */
 @utility type-card {
@@ -496,6 +516,18 @@ main > section.hero-band:first-child {
     }
   }
 
+  /* A form's error text and marks: Tailwind's red-400 on Night (5.78:1 on
+     its ground) and red-700 on Day (6.42:1 on white). Not a `--color-*`
+     token: the palette stays desaturated (theme-contrast.test.ts) and red is
+     only ever a form's error. The default is `:where(:root)`, specificity 0,
+     so `[data-theme="day"]` on <html> itself beats it (a plain `:root` ties
+     at 0,1,0 and, written later, wins: review round 2 measured Night's red
+     on Day's white at 2.89:1). Each theme selector sets it again, so a Night
+     island inside a Day page keeps Night's red. */
+  :where(:root) {
+    --error-ink: #ff6467;
+  }
+
   /* Day, the sheet's white theme. The head script in app.html sets
      `data-theme="day"` on <html> before first paint when a visitor chose it;
      without that attribute (no choice yet, or no JavaScript) the page is
@@ -509,8 +541,10 @@ main > section.hero-band:first-child {
     --color-line: #e0e1e4;
     /* Day's muted grey: 5.50:1 on white, 4.96 on surface. */
     --color-ink-muted: #6a6964;
+    --error-ink: #c10007;
   }
   [data-theme="night"] {
+    --error-ink: #ff6467;
     --color-ground: #1f1e1a;
     --color-ink: #ffffff;
     --color-surface: #292823;

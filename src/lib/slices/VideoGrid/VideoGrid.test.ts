@@ -190,3 +190,48 @@ describe("VideoGrid slice", () => {
     );
   });
 });
+
+// Her bespoke thumbnails (Julia, 2026-12-10: "i had uploaded individual
+// bespoke thumbnails for all videos on squarespace"). Each row's Poster field
+// is the thumbnail: set, it is what a visitor sees before pressing play; empty,
+// a file shows the browser's first frame and a YouTube link YouTube's own
+// thumbnail.
+describe("VideoGrid posters", () => {
+  const rows = (poster: unknown) =>
+    slice("video_grid", {
+      heading: "",
+      columns: "2",
+      videos: [
+        {
+          title: "File",
+          video: media("https://julia-johnson.cdn.prismic.io/f.mp4"),
+          embed: {},
+          poster,
+        },
+        {
+          title: "Tube",
+          video: { link_type: "Any" },
+          embed: yt("https://youtu.be/8zEfr-CXJt8"),
+          poster,
+        },
+      ],
+    });
+
+  it("shows a set poster on a file and on a YouTube link", () => {
+    const { container, getByRole } = render(VideoGrid, {
+      props: { ...ctx, slice: rows(img("", 1920, 1080, "her-thumb.jpg")) },
+    });
+    expect(container.querySelector("video")!.getAttribute("poster")).toContain("her-thumb.jpg");
+    const button = getByRole("button", { name: "Play video: Tube" });
+    expect(button.querySelector("img")!.getAttribute("src")).toContain("her-thumb.jpg");
+  });
+
+  it("falls back when the poster is empty: no poster on a file, YouTube's thumbnail on a link", () => {
+    const { container, getByRole } = render(VideoGrid, { props: { ...ctx, slice: rows({}) } });
+    expect(container.querySelector("video")!.hasAttribute("poster")).toBe(false);
+    const button = getByRole("button", { name: "Play video: Tube" });
+    expect(button.querySelector("img")!.getAttribute("src")).toBe(
+      "https://i.ytimg.com/vi/8zEfr-CXJt8/hqdefault.jpg",
+    );
+  });
+});

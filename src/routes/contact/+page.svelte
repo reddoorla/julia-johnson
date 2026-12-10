@@ -33,9 +33,10 @@
   must be in the deployed site's env; until both are, `ingestConfigured` is
   false and the form is shown disabled under a note.
 
-  Her page is black; the form sits on a white panel, the reel's white frame
-  again, so the shared Field keeps the contrast they were
-  drawn for. The page is not a <main>: the layout's <main> wraps it.
+  The form sits on the page's own ground in both themes (Julia, 2026-12-10:
+  "a bit more integrated into the page ... not the big white block around
+  the contact form"); Field takes the theme's roles. The page is not a
+  <main>: the layout's <main> wraps it.
 -->
 <div class="mx-auto max-w-2xl px-5 py-10 md:px-8 md:py-16">
   <h1 class="type-display" aria-label="Contact">Contact</h1>
@@ -50,10 +51,10 @@
     </p>
   {/if}
 
-  <!-- A white panel in both themes, so its controls are drawn light:
-       under Night's `color-scheme: dark` an autofilled field would take
-       white text on a pale blue (about 1.9:1, round 1). -->
-  <div class="mt-8 border border-line bg-white p-5 text-black [color-scheme:light] md:p-8">
+  <!-- On the ground, not a panel: the page's color-scheme follows the theme,
+       so an autofilled field is drawn dark on Night and light on Day, its text
+       readable in both (the white panel's light scheme guarded the same). -->
+  <div class="mt-8 md:mt-10">
     <!-- One-and-done: on success the form unmounts. -->
     {#if form?.success}
       <!-- tabindex=-1 so the effect above can move focus here; role=status
@@ -66,7 +67,7 @@
         <!-- Positive evidence or nothing: the form cannot be shown as working
              while the ingest variables are unset (CLAUDE.md, "A pass needs
              positive evidence"). Present from load, so not a live region. -->
-        <p class="mb-6 border-l-4 border-secondary pl-4 text-body" data-testid="form-unavailable">
+        <p class="mb-6 border-l-4 border-ink-muted pl-4 text-body" data-testid="form-unavailable">
           This form isn't taking messages yet. {#if data.contactEmail}Please email
             <a href={`mailto:${data.contactEmail}`} class="underline [overflow-wrap:anywhere]">
               {data.contactEmail}
@@ -151,15 +152,20 @@
              removed at the operator's word; the footer links the policy.) While sending it stays focusable (aria-disabled, not
              disabled, so focus is not dropped to <body> if the send fails),
              keeps label and ground at full strength and says so (aria-busy, a
-             wait cursor). The site's focus ring takes the text colour, white
-             here on a white panel, so the button draws its own in black. -->
+             wait cursor). It is the page's ink with ground text: white on
+             Night, black on Day. The site's focus ring takes the text colour,
+             which here would be the button's own ground, so it draws its ring
+             in ink, offset clear of the button. -->
         <div class="mt-4 space-y-4">
           <!-- Next to the button, where focus stays after a failed send, so the
                refusal is on screen (at the top of the panel it was scrolled
                out of view on a short phone), and outside the dimmed fieldset
                so it is never drawn at half strength. -->
           {#if form?.error}
-            <p role="alert" class="border-l-4 border-red-700 pl-4 text-body text-red-800">
+            <p
+              role="alert"
+              class="border-l-4 border-(--error-ink) pl-4 text-body text-(--error-ink)"
+            >
               {form.error}
             </p>
           {/if}
@@ -169,7 +175,7 @@
             disabled={!data.ingestConfigured}
             aria-disabled={submitting ? "true" : undefined}
             aria-busy={submitting}
-            class="bump bg-black px-5 py-3 font-body text-ui text-white focus-visible:outline-black aria-busy:cursor-wait {data.ingestConfigured
+            class="bump bg-ink px-5 py-3 font-body text-ui text-ground focus-visible:outline-ink aria-busy:cursor-wait {data.ingestConfigured
               ? ''
               : 'opacity-50'}"
           >
