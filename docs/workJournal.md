@@ -1524,3 +1524,30 @@ Coordination: #109 (galleries) was open the whole time. Its hunks in `PhotoGrid/
 - The overflow check took a centred TitleBlock h2's own box as its column, but a flex item grows to its widest word. It now measures a flex item against its parent.
 
 `producing-hierarchy.spec.ts`'s home-reel test fails on untouched staging (`824b875`) as well: two `<video>`s match. That is #79, so it is not this PR's.
+
+## 2026-12-10 — Julia's 12-10 email: contact on the ground, staggered About titles, one intro face for grid copy, and her own thumbnails (#113, `893e7fe`; release axsFfxEAADQSgCnq)
+
+Her email of Thu 12-10 (11:23am PT) asked five things. Two sessions did them: the first built #113 and the release and handed off at 315k tokens of context with round 4 clean; the second landed it, staged her thumbnails and checked staging. The release (https://julia-johnson.prismic.io/builder/upcoming/axsFfxEAADQSgCnq) is unpublished and `staging` is not promoted; both are the operator's.
+
+**Dark by default was already true.** A fresh profile saw Night on 18 of 18 first visits (staging and production; `prefers-color-scheme` light, dark and none; `/`, `/about`, `/contact`). Her Day screenshots came from her own stored choice. Nothing changed.
+
+**Her thumbnails were on her Squarespace site all along, and the Poster field already existed.** The first session found the field on every VideoGrid row and the reel and added the tests that a set poster renders and an empty one falls back (M1a to M1c, each red). The operator then asked to match her Squarespace thumbnails. 23 of them, the adidab YouTube set, were in the 12-01 capture's public image list: a Squarespace CDN URL without its query string serves the 1920×1080 original, while the 100×56 recorded there was only the rendered size. The other videos' thumbnails appear only to a logged-in page, so the operator was asked before her site password was used (it reached the session only through a peer message). On his yes, one read-only login read each native video block's `data-config-thumbnail` `assetUrl`. 18 had one, 7 did not (Squarespace drew a frame, as we do), and the reel's was already ours. The blocks' `systemDataId`s were in the same order as the capture's HLS bases on every page, which is what maps them onto our V00, V01… rows. 40 Posters are now in the release. The YouTube set matched by order and was checked by eye: 14 of 23 file names are the video's own title, and the rest are marketing names for the same spot (HOOPS_FORECAST is "Castle Bam Weatherman").
+
+**A poster of the wrong shape letterboxes.** `NativeVideo` draws its poster `object-contain` at the video's ratio, and a row's shape defaults to the poster's. 2K Mart's second video is 9:16 and her thumbnail was 2:3 (2500×3750), so it was cropped on centre to 2109×3750 before upload. Every other thumbnail matched its video's ratio.
+
+**The grid copy face.** A sentence-long heading on a video or photo grid (House of 2K's "Broadcast commercial spots…", 55 characters) fell through the display rule to the banner face, while the same kind of copy in a title block (WWE, 2K Mart) used the body face. Any grid heading over 40 characters is now intro copy, `type-intro`, the title block's face; a short name stays a heading (M3a to M3d, M6).
+
+**Contact on the ground.** The white panel is gone. Borders are `ink-muted`, 5.48:1 on Night and 5.50:1 on Day. Error red is per theme through `--error-ink`: red-400 on Night (5.78:1) and red-700 on Day (6.42:1).
+
+**About.** The three titles break after the first word with the second line indented 1em: "PRODUCER." at 5.704em plus 1em is 6.704em, inside the 6.909em the column allows at 320.
+
+**Beliefs corrected on contact.**
+
+- A `:root` custom property declared after `[data-theme="day"]` wins on `<html>`: both match the same element with equal specificity, so source order decides. Day got Night's red, 2.89:1 on white. The default is now `:where(:root)`, and `tests/interaction/contact-error-ink.spec.ts` measures the red that wins in each theme. It reads 2.888:1 with the fix reverted.
+- A unit test that found the default by regex on the CSS (`:root {…}`) went red when the selector became `:where(:root)`. That test restated the implementation; it now reads the `:where(:root)` block, and the browser spec is the real guard.
+- The mutate script restores from `HEAD`, so a mutation run on uncommitted work wiped the Field edits once. Commit before mutating.
+- `border-secondary` was not a valid mutation for the field borders: it passes at 3.03:1, so a red was never coming. `border-line` was used instead (M4a).
+
+**What was not verified.** The release preview token on staging was minted between the House of 2K write and the WWE write, and `present_release` kept returning the same session, so WWE's 6 new posters were confirmed by reading the release version, not on the page. Every other page was checked at 390 and 1280: posters present, no sideways overflow, no inner scrollbar.
+
+Review: four Opus rounds, three dirty (an @smoke blocker; the `:root` order bug; the regex test), the fourth clean with one nit, filed as #114.
