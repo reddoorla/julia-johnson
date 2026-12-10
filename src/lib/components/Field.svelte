@@ -60,18 +60,19 @@
   // the other. Kept as a literal so Tailwind's source scan still sees every
   // class.
   //
-  // Field assumes a white panel, not the page's ground: Contact sets its form
-  // on a fixed white panel with black text and a light color-scheme, in both
-  // themes, and the ratios below are against that white. On Night's ground
-  // (#1f1e1a) the border would fall to 3.03:1, and on focus both the border
-  // and the ring turn `primary` and vanish (1.00:1). So a new use on a dark
-  // ground gives it the same white panel, light color-scheme included.
+  // Field sits on the page's own ground and takes the theme's roles, so it
+  // reads in Night and Day alike (Julia, 2026-12-10: "not the big white block
+  // around the contact form"; it had sat on a fixed white panel since #98).
+  // The border is `ink-muted`: 5.48:1 on Night's ground, 5.50:1 on Day's,
+  // clearing WCAG 1.4.11's 3:1 for a control's edge. Focused, border and ring
+  // turn `ink`: 16.68:1 in both. The control is transparent with `ink` text,
+  // and the page's own color-scheme (dark on Night, light on Day) draws its
+  // autofill, so a filled field keeps light text on dark or dark on light.
   //
-  // `border-secondary` replaces `border-light`: --color-light is #f3f3f4, which
-  // measures 1.11:1 against the white panel — the fields read as invisible
-  // boxes and a visitor has to hunt for where to type. --color-secondary
-  // (#6a6964) is 5.50:1, clearing WCAG 1.4.11's 3:1 non-text minimum with room
-  // to spare.
+  // Red is the one colour with no theme role (theme-contrast.test.ts holds
+  // app.css to greys), so the field picks its own: red-400 on Night (6.03:1)
+  // and red-700 on Day (6.47:1), through a `[data-theme=day]` ancestor. A
+  // white panel elsewhere sets `data-theme="day"` on itself to get Day's.
   //
   // `focus:outline-hidden`, NOT the outline utility's `-none` form: in Tailwind
   // v4 that one resolves to `outline-style: none` and takes the forced-colors
@@ -80,23 +81,24 @@
   // (The `-none` form is named in pieces on purpose: Tailwind's scan reads
   // comments, and a whole class name here would ship as dead CSS; #94.)
   const controlClass =
-    "border-2 border-secondary rounded px-3 py-2 " +
+    "border-2 border-ink-muted rounded bg-transparent text-ink px-3 py-2 " +
     "transition-[border-color,box-shadow] duration-150 ease-out motion-reduce:transition-none " +
-    "focus:outline-hidden focus:border-primary focus:ring-2 focus:ring-primary " +
-    "aria-invalid:border-red-600";
+    "focus:outline-hidden focus:border-ink focus:ring-2 focus:ring-ink " +
+    "aria-invalid:border-red-400 [[data-theme=day]_&]:aria-invalid:border-red-700";
+  const errorText = "text-red-400 [[data-theme=day]_&]:text-red-700";
 </script>
 
 <div class="flex flex-col gap-1">
   <label for={inputId} class="text-sm font-medium">
     {label}
     {#if required}
-      <span aria-hidden="true" class="text-red-600">*</span>
+      <span aria-hidden="true" class={errorText}>*</span>
       <span class="sr-only">(required)</span>
     {/if}
   </label>
 
   {#if description}
-    <p id={descriptionId} class="text-sm text-secondary">{description}</p>
+    <p id={descriptionId} class="text-sm text-ink-muted">{description}</p>
   {/if}
 
   {#if type === "textarea"}
@@ -137,6 +139,6 @@
   {/if}
 
   {#if error}
-    <p id={errorId} role="alert" class="text-sm text-red-600">{error}</p>
+    <p id={errorId} role="alert" class="text-sm {errorText}">{error}</p>
   {/if}
 </div>

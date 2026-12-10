@@ -105,11 +105,19 @@ describe("Field", () => {
 
 // The control's skin, which had two defects a class list cannot show you.
 describe("Field styling", () => {
-  it("draws a resting border that clears the 3:1 non-text minimum on every light ground", () => {
+  it("draws a resting border that clears the 3:1 non-text minimum on the page ground in Night and Day", () => {
     // WCAG 1.4.11 wants 3:1 for a control's boundary. The first border was
     // `--color-light`, 1.24:1 on white: invisible boxes, and a visitor hunting
     // for where to type. So the border's token is MEASURED here against
-    // app.css rather than named, on both controls.
+    // app.css rather than named, on both controls. Since 2026-12-10 the field
+    // sits on the page's own ground (Contact's white panel went at Julia's
+    // word), so the ground is each theme's: Night's `@theme` values and Day's
+    // `[data-theme="day"]` overrides.
+    const DAY: Record<string, string> = { ...THEME };
+    const dayBody = /\[data-theme="day"\]\s*\{([^}]*)\}/.exec(CSS)?.[1] ?? "";
+    for (const m of dayBody.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})\s*;/gi))
+      DAY[m[1]] = m[2];
+    expect(DAY.ground, "Day's ground is read from app.css").not.toBe(THEME.ground);
     for (const type of ["text", "textarea"] as const) {
       const { getByLabelText, unmount } = render(Field, { name: "a", label: "A", type });
       const cls = getByLabelText("A").getAttribute("class") ?? "";
@@ -122,10 +130,13 @@ describe("Field styling", () => {
         borders,
         `exactly one measurable resting border colour on the ${type} (#171: forms not yet read)`,
       ).toHaveLength(1);
-      for (const ground of ["background", "white", "light"]) {
+      for (const [name, theme] of [
+        ["Night", THEME],
+        ["Day", DAY],
+      ] as const) {
         expect(
-          contrast(THEME[borders[0]], THEME[ground]),
-          `${type}: border-${borders[0]} on bg-${ground}`,
+          contrast(theme[borders[0]], theme.ground),
+          `${type}: border-${borders[0]} on ${name}'s ground`,
         ).toBeGreaterThanOrEqual(3);
       }
     }
