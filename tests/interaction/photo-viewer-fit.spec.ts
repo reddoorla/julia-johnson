@@ -250,3 +250,160 @@ test.describe("on a short screen with a caption, 320×200", () => {
     expect(box.y + box.height).toBeLessThanOrEqual(200 + 1);
   });
 });
+
+// reddoorla/julia-johnson#11 and #12, the geometry and colour behind them.
+const CAPTION_240 = (
+  "The crowd at the reveal, an hour before the doors opened, every phone up; Julia's team " +
+  "ran the floor, the stream and the walk-on from one desk at the back of the hall, a second " +
+  "camera up on the balcony all night long, until the doors closed at two and the crew went home."
+).slice(0, 240);
+
+async function openOn(page: Page, path: string, caption?: string, nth = 0) {
+  if (caption)
+    await page.route(`**${path}`, async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replaceAll(
+        "caption:null",
+        `caption:${JSON.stringify(caption)}`,
+      );
+      await route.fulfill({ response: res, body });
+    });
+  await page.goto(path);
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  const viewer = page.getByRole("dialog", { name: "Photo viewer" });
+  await expect(async () => {
+    await page
+      .getByRole("button", { name: /^Open larger:/ })
+      .nth(nth)
+      .click();
+    await expect(viewer).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 20000 });
+  const img = viewer.locator("figure img");
+  await expect
+    .poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
+  return viewer;
+}
+
+test.describe("a long caption on a phone, 320×568", () => {
+  test.use({ viewport: { width: 320, height: 568 }, bypassCSP: true });
+  // Padded clear of the arrows all the way down, a 240-character caption
+  // ran 208px tall and left this portrait 240×300 (measured 2026-12-14; the
+  // issue's 228px and 187×280 were another photo). The caption now clears
+  // the arrows for its first two lines and takes the full width below:
+  // 168px, and the photo 272×340.
+  test("/producing/nba-2k-mart: below the arrows the caption takes the full width", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/nba-2k-mart", CAPTION_240);
+    const caption = viewer.locator("figcaption");
+    const m = await caption.evaluate((el) => {
+      // The caption's text alone, not the spacers that clear the arrows.
+      const text = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+      const arrows = [...el.closest("figure")!.querySelectorAll(".viewer-arrow")].map((a) =>
+        a.getBoundingClientRect(),
+      );
+      return {
+        widest: Math.max(...lines.map((r) => r.width)),
+        between: arrows[1].left - arrows[0].right,
+        // No line of text runs under an arrow.
+        overlaps: lines.some((l) =>
+          arrows.some(
+            (a) => l.left < a.right && l.right > a.left && l.top < a.bottom && l.bottom > a.top,
+          ),
+        ),
+        photo: el.closest("figure")!.querySelector("img")!.getBoundingClientRect().height,
+      };
+    });
+    expect(m.overlaps, JSON.stringify(m)).toBe(false);
+    expect(m.widest, JSON.stringify(m)).toBeGreaterThan(m.between);
+    expect(m.photo, JSON.stringify(m)).toBeGreaterThan(300);
+  });
+});
+
+test.describe("on a short screen, 320×200, with a caption", () => {
+  test.use({ viewport: { width: 320, height: 200 }, bypassCSP: true });
+  // The photo took the whole screen and the caption lay entirely below it,
+  // with nothing saying there was more (#11, 2).
+  test("/producing/amazon-mgm-studios: the caption's first line is in view on open", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/amazon-mgm-studios", CAPTION_240);
+    const top = await viewer.locator("figcaption").evaluate((el) => {
+      const text = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent!.trim())!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      return [...range.getClientRects()].filter((r) => r.width > 0)[0].bottom;
+    });
+    expect(top).toBeLessThanOrEqual(200);
+  });
+});
+
+// #12: the bar lay over a short screen's photo on a 70% charcoal band, its
+// top 60px dimmed. Only the controls stand over the photo now, and the ✕
+// keeps 3:1 or better over a white photo on its own disc.
+test.describe("on a short screen, 844×390", () => {
+  test.use({ viewport: { width: 844, height: 390 } });
+  test("/producing/amazon-mgm-studios: no band dims the photo's top, and the ✕ reads over white", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/amazon-mgm-studios", undefined, 2);
+    const m = await viewer.evaluate((d) => {
+      const rgba = (c: string) => {
+        const n = c.match(/[\d.]+/g)!.map(Number);
+        return { r: n[0], g: n[1], b: n[2], a: n[3] ?? 1 };
+      };
+      const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
+        const f = (v: number) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+      };
+      const close = d.querySelector('[aria-label="Close"]')!;
+      const bg = rgba(getComputedStyle(close).backgroundColor);
+      const over = (v: number) => v * bg.a + 255 * (1 - bg.a);
+      const ground = lum({ r: over(bg.r), g: over(bg.g), b: over(bg.b) });
+      const glyph = lum(rgba(getComputedStyle(close).color));
+      const [hi, lo] = [Math.max(ground, glyph), Math.min(ground, glyph)];
+      const bar = d.querySelector(".viewer-bar")!;
+      const photo = d.querySelector("figure img")!.getBoundingClientRect();
+      return {
+        contrast: (hi + 0.05) / (lo + 0.05),
+        barGround: rgba(getComputedStyle(bar).backgroundColor).a,
+        barFoot: bar.getBoundingClientRect().bottom,
+        photoTop: photo.top,
+      };
+    });
+    expect(m.photoTop, "the photo reaches under the bar").toBeLessThan(m.barFoot);
+    expect(m.barGround, JSON.stringify(m)).toBe(0);
+    expect(m.contrast, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
+  });
+});
+
+// #11 (3): in forced colours the ✕'s hover fill is dropped, and its glyph
+// stood alone on the ground. Its transparent border is repainted there.
+test.describe("in forced colours", () => {
+  test.use({ forcedColors: "active" });
+  test("/producing/amazon-mgm-studios: the ✕ has a drawn edge", async ({ page }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/amazon-mgm-studios");
+    const edge = await viewer.getByRole("button", { name: "Close" }).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        width: parseFloat(s.borderTopWidth),
+        style: s.borderTopStyle,
+        color: s.borderTopColor,
+      };
+    });
+    expect(edge.width, JSON.stringify(edge)).toBeGreaterThan(0);
+    expect(edge.style).toBe("solid");
+    expect(edge.color).not.toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+  });
+});

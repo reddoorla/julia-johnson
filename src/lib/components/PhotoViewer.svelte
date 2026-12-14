@@ -38,6 +38,12 @@
     index?: number;
     /** The dialog's accessible name. */
     label?: string;
+    /** Where focus goes when the viewer closes, given the photo then on
+     *  show: the gallery passes that photo's tile, so a visitor who paged
+     *  on keeps their place (reddoorla/julia-johnson#11). Without it, or if
+     *  it returns nothing, the native <dialog> restore puts focus back on
+     *  whatever opened the viewer. */
+    focusOnClose?: (index: number) => HTMLElement | null | undefined;
   }
 
   let {
@@ -45,6 +51,7 @@
     open = $bindable(false),
     index = $bindable(0),
     label = "Photo viewer",
+    focusOnClose,
   }: PhotoViewerProps = $props();
 
   let dialogEl: HTMLDialogElement | undefined = $state();
@@ -84,7 +91,14 @@
 
   $effect(() => {
     if (!open) return;
-    return lockScroll();
+    const unlock = lockScroll();
+    // Paints the root's scrollbar gutter the viewer's black (see the styles).
+    const root = document.documentElement;
+    root.dataset.photoViewer = "";
+    return () => {
+      delete root.dataset.photoViewer;
+      unlock();
+    };
   });
 
   // Fetch the neighbours while the visitor looks at this one, so Next shows a
@@ -105,8 +119,35 @@
     index = (index + by + photos.length) % photos.length;
   };
 
+  // On a short screen with a caption the dialog scrolls, and its controls are
+  // fixed to the screen (see the styles). A scroll key pressed on a fixed
+  // control goes to the page behind, which is locked, never to the dialog,
+  // so a keyboard visitor could not reach the caption: the keys a browser
+  // would scroll with are passed on to the dialog here. Not a scroll of the
+  // page (`instantNavScroll`'s business): the dialog's own.
+  const SCROLL_KEYS: Record<string, (d: HTMLElement) => number> = {
+    ArrowDown: () => 40,
+    ArrowUp: () => -40,
+    PageDown: (d) => d.clientHeight * 0.875,
+    PageUp: (d) => -d.clientHeight * 0.875,
+    End: (d) => d.scrollHeight,
+    Home: (d) => -d.scrollHeight,
+  };
+  function scrollFromControl(e: KeyboardEvent): boolean {
+    const d = dialogEl;
+    const by = SCROLL_KEYS[e.key];
+    if (!d || !by || e.shiftKey) return false;
+    if (!(e.target instanceof HTMLButtonElement) || !d.contains(e.target)) return false;
+    if (d.scrollHeight <= d.clientHeight) return false;
+    e.preventDefault();
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    d.scrollBy({ top: by(d), behavior: still ? "instant" : "smooth" });
+    return true;
+  }
+
   function onkeydown(e: KeyboardEvent) {
-    if (!open || !many || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (scrollFromControl(e) || !many || e.shiftKey) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       step(1);
@@ -122,6 +163,14 @@
   // element holding both, so a slip off the photo's edge, either way, would
   // otherwise arrive on the stage and close the viewer (review rounds 1, 2).
   const { onpointerdown, onpointerup, onclick } = darkDismiss(() => (open = false));
+
+  // The `close` event comes after the native restore has put focus back on
+  // the opener, so the photo on show's tile can take it from there, on every
+  // close path (✕, Escape, the dark).
+  function onclose() {
+    open = false;
+    focusOnClose?.(index)?.focus();
+  }
 
   // The live region speaks the photo's description with its number: focus
   // stays on Next while paging, so without it a screen reader hears "2 / 30"
@@ -141,7 +190,7 @@
      "incomplete", so the smoke's contrast check passed unmeasured. -->
 <dialog
   bind:this={dialogEl}
-  onclose={() => (open = false)}
+  {onclose}
   {onclick}
   {onpointerdown}
   {onpointerup}
@@ -155,7 +204,10 @@
   <!-- Rendered only while open: an <img> inside a closed <dialog> still
        downloads, and at srcset's 2880w that was a large file on every load. -->
   {#if open && photo}
-    <div class="viewer-body grid h-full grid-rows-[auto_minmax(0,1fr)]">
+    <div
+      class="viewer-body grid h-full grid-rows-[auto_minmax(0,1fr)]"
+      class:has-caption={!!photo.caption}
+    >
       <div
         class="viewer-bar flex items-center justify-between gap-4 py-2 pr-2 pl-5 md:pr-4 md:pl-8"
         data-dismiss
@@ -173,9 +225,13 @@
             {spoken}
           </span>
         </p>
+        <!-- The transparent border is the ✕'s edge in forced colours, where
+             the round hover fill is dropped and the glyph alone stood on the
+             ground (reddoorla/julia-johnson#11): the forced palette paints
+             it, as it does the arrows' rims. -->
         <button
           type="button"
-          class="flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/15"
+          class="viewer-close flex size-11 cursor-pointer items-center justify-center rounded-full border border-transparent transition-colors hover:bg-white/15"
           aria-label="Close"
           onclick={() => (open = false)}
         >
@@ -224,10 +280,12 @@
         </div>
         {#if photo.caption}
           <figcaption
-            class="min-h-[3.75rem] px-16 pt-3 pb-4 text-center text-sm text-ink-muted md:min-h-11 md:px-8"
+            class="viewer-caption min-h-[3.75rem] px-5 pt-3 pb-4 text-center text-sm text-ink-muted md:min-h-11 md:px-8"
             data-dismiss
           >
-            {photo.caption}
+            {#if many}<span class="caption-clear float-left md:hidden" aria-hidden="true"
+              ></span><span class="caption-clear float-right md:hidden" aria-hidden="true"
+              ></span>{/if}{photo.caption}
           </figcaption>
         {:else}
           <div class="viewer-spacer min-h-[3.75rem] md:min-h-11" data-dismiss></div>
@@ -238,6 +296,38 @@
 </dialog>
 
 <style>
+  /* The gutter the root keeps for its scrollbar (`scrollbar-gutter:
+     stable`, app.css) stays beside the viewer on classic-scrollbar desktops:
+     the viewer was 1265px wide at 1280, its controls 7.5px off centre, and
+     the gutter showed the page's ground, a white strip in Day
+     (reddoorla/julia-johnson#13). The top layer is clipped to the viewport,
+     so the dialog cannot be sized past the gutter (tried: it measured 1280
+     wide and still painted 1265), and releasing the gutter moves the page
+     behind (round 5 of #10). So the gutter is painted the viewer's black
+     while it is open, as the first-visit intro paints it, fading in with
+     the viewer; and the viewer's content is padded by the gutter's width on
+     the other side, which the scroll lock publishes, so the photo and its
+     controls sit centred on the screen. */
+  .photo-viewer {
+    padding-inline-start: var(--scroll-lock-gutter, 0px);
+  }
+  :global(html[data-photo-viewer]) {
+    background-color: var(--color-black);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-photo-viewer]) {
+      transition: background-color 300ms ease-out;
+    }
+  }
+  /* Below md a caption's first two lines clear the arrows in the row under
+     the photo, and the rest of it takes the full width: padded clear of
+     the arrows all the way down, a 240-character caption at 320 ran 177px
+     wide and 228px tall, and shrank the photo from 289×434 to 187×280
+     (reddoorla/julia-johnson#11). */
+  .caption-clear {
+    width: 2.75rem;
+    height: 2.5rem;
+  }
   /* Slideshow's round bordered chevrons, at 44px rather than its 24px, on a
      60% black disc so the glyph reads over a white photo as well as the
      dark ground (over white the disc is 4.41:1 and the glyph on it 4.41:1,
@@ -271,30 +361,38 @@
      cannot stack a bar, the photo, the arrows and a caption: the photo
      shrank to 35×52px (round 1), then a full-height photo pushed Next and
      the photo's foot below the fold (rounds 2 and 3). There the photo takes
-     the whole screen, the bar lies over its top on a 70% black band, and
-     the arrows over its sides, so on open every control and the whole photo
-     are in view; only a caption, if there is one, scrolls below.
-     Round 4: the band is pinned and lets a tap or a swipe through to the
+     the whole screen, the bar lies over its top and the arrows over its
+     sides, so on open every control and the whole photo are in view; only
+     a caption, if there is one, scrolls below.
+     Round 4: the bar is pinned and lets a tap or a swipe through to the
      photo under it (only its counter and ✕ take the pointer), with no empty
      spacer to scroll into, and the arrows are moved up once (the md utility
-     already sets `translate`, so a `transform` here moved them twice). */
+     already sets `translate`, so a `transform` here moved them twice).
+     Since reddoorla/julia-johnson#12 and #14 the bar's band is gone and
+     every control is fixed to the screen: the ✕ on a disc like the arrows'
+     (the counter already had its chip), so only the controls dim the photo,
+     not a 70% band across its top 60px (30% of it at 320×200). And the
+     arrows stay put while a caption scrolls: a scroll that carried them
+     away had to be undone by the focus scroll when one was focused, and in
+     Chromium a running keyboard scroll could override that, leaving
+     Previous under the band (rounds 6 to 8 of #10 tried, and removed,
+     three ways of revealing it after the fact). With a caption, the photo
+     leaves the caption's first line in view, so the screen says there is
+     more below (#11). */
   @media (max-height: 30rem) {
-    /* Keyboard scrolling must not park a focused arrow under the band
-       (round 5: Previous under the counter, Next under the ✕). */
-    .photo-viewer {
-      scroll-padding-top: 3.75rem;
-    }
     .viewer-body,
     .viewer-figure {
       display: block;
       height: auto;
     }
+    .viewer-body {
+      position: relative;
+    }
     .viewer-bar {
-      position: fixed;
+      position: absolute;
       inset: 0 0 auto;
       z-index: 1;
       pointer-events: none;
-      background: color-mix(in srgb, var(--color-black) 70%, transparent);
     }
     .viewer-bar > :global(*) {
       pointer-events: auto;
@@ -312,9 +410,45 @@
     .viewer-stage {
       height: 100dvh;
     }
+    .has-caption .viewer-stage {
+      height: calc(100dvh - 2rem);
+    }
     .viewer-arrow {
       top: 50%;
       translate: 0 -50%;
+    }
+    /* With no caption nothing scrolls, and the controls are placed in the
+       viewer as on a tall screen. With one the dialog scrolls, and they are
+       fixed to the screen, kept inside the viewer's content by the
+       published gutter: its padding at the left, and at the right the
+       dialog's own scrollbar, as wide as the root's where scrollbars are
+       classic. Round 6 of #10 found Next 3px inside it there, the right of
+       its focus ring cut off. */
+    .has-caption .viewer-bar,
+    .has-caption .viewer-arrow {
+      position: fixed;
+    }
+    .has-caption .viewer-bar {
+      inset-inline: var(--scroll-lock-gutter, 0px);
+    }
+    .has-caption .viewer-arrow {
+      margin-inline: var(--scroll-lock-gutter, 0px);
+    }
+    .viewer-close {
+      border-color: color-mix(in srgb, var(--color-white) 60%, transparent);
+      background: color-mix(in srgb, var(--color-black) 60%, transparent);
+    }
+    .viewer-close:hover {
+      background: var(--color-white);
+      border-color: var(--color-white);
+      color: var(--color-black);
+    }
+    /* Clear of the arrows, which stay over the caption as it scrolls. */
+    .viewer-caption {
+      padding-inline: 4.5rem;
+    }
+    .caption-clear {
+      display: none;
     }
   }
   /* VideoCard's two-tone ring: white outline inside a black halo, visible

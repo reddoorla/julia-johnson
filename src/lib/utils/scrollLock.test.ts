@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lockScroll } from "./scrollLock";
+import { GUTTER_VAR, lockScroll } from "./scrollLock";
 
 describe("lockScroll", () => {
   afterEach(() => {
     document.body.style.overflow = "";
     document.body.style.paddingRight = "";
     document.documentElement.style.scrollbarGutter = "";
+    document.documentElement.style.removeProperty(GUTTER_VAR);
     vi.restoreAllMocks();
   });
 
@@ -42,6 +43,34 @@ describe("lockScroll", () => {
     expect(document.body.style.overflow).toBe("hidden");
     expect(document.body.style.paddingRight).toBe("");
     expect(document.documentElement.style.scrollbarGutter).toBe("stable");
+    undo();
+  });
+
+  // reddoorla/julia-johnson#13: with the gutter kept, a full-screen overlay
+  // stopped 15px short of the screen's edge. The lock says how far it is to
+  // the edge, so the overlay can reach it without the viewport changing.
+  it("publishes a reserved gutter's width while it holds, and takes it back on undo", () => {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) =>
+      el === document.documentElement
+        ? ({ scrollbarGutter: "stable" } as CSSStyleDeclaration)
+        : real(el, pseudo),
+    );
+    vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({
+      width: window.innerWidth - 15,
+    } as DOMRect);
+    const undo = lockScroll();
+    expect(document.documentElement.style.getPropertyValue(GUTTER_VAR)).toBe("15px");
+    undo();
+    expect(document.documentElement.style.getPropertyValue(GUTTER_VAR)).toBe("");
+  });
+
+  it("publishes no gutter where none is reserved: the lock pays it back as padding instead", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      window.innerWidth - 15,
+    );
+    const undo = lockScroll();
+    expect(document.documentElement.style.getPropertyValue(GUTTER_VAR)).toBe("");
     undo();
   });
 });

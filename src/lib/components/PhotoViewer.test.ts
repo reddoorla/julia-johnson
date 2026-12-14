@@ -141,4 +141,27 @@ describe("PhotoViewer", () => {
     await fireEvent.keyDown(window, { key: "ArrowRight" });
     expect(shown()).toBe("Nairobi asleep on a rug");
   });
+
+  // reddoorla/julia-johnson#11: the native restore gave focus back to the
+  // tile that opened the viewer, wherever the visitor had paged to.
+  it("on close, gives focus to what the caller names for the photo on show", async () => {
+    const tiles = photos.map(() => document.body.appendChild(document.createElement("button")));
+    const asked: number[] = [];
+    render(PhotoViewer, {
+      props: {
+        photos,
+        open: true,
+        index: 0,
+        focusOnClose: (i: number) => (asked.push(i), tiles[i]),
+      },
+    });
+    await tick();
+    await fireEvent.keyDown(window, { key: "ArrowRight" });
+    await fireEvent.keyDown(window, { key: "ArrowRight" });
+    await fireEvent.click(dialog().querySelector('button[aria-label="Close"]')!);
+    await tick();
+    expect(asked).toEqual([2]);
+    expect(document.activeElement).toBe(tiles[2]);
+    tiles.forEach((t) => t.remove());
+  });
 });
