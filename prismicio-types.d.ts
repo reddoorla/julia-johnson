@@ -46,7 +46,7 @@ type ContentRelationshipFieldWithData<
 		>
 }[Exclude<TCustomType[number], string>["id"]];
 
-type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | LeadTextSlice | RichTextSlice
+type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | RichTextSlice
 
 /**
  * Content for Case study documents
@@ -201,7 +201,7 @@ interface FormRepliesDocumentData {
  */
 export type FormRepliesDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<FormRepliesDocumentData>, "form_replies", Lang>;
 
-type PageDocumentDataSlicesSlice = LeadTextSlice | TextColumnsSlice | AccordionSlice | RichTextSlice | HeroSlice | MediaTextSlice | SectionGridSlice | TestimonialSlice | CtaBannerSlice | ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice
+type PageDocumentDataSlicesSlice = RichTextSlice | ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice
 
 /**
  * Content for Page documents
