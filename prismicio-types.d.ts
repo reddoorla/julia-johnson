@@ -1150,7 +1150,7 @@ export interface ReelVideoSliceDefaultPrimary {
  * Default variation for ReelVideo Slice
  *
  * - **API ID**: `default`
- * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Description**: A single click-to-play video in a white frame (the home reel)
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type ReelVideoSliceDefault = prismic.SharedSliceVariation<"default", Simplify<ReelVideoSliceDefaultPrimary>, never>;
@@ -1164,7 +1164,7 @@ type ReelVideoSliceVariation = ReelVideoSliceDefault
  * ReelVideo Shared Slice
  *
  * - **API ID**: `reel_video`
- * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Description**: A single click-to-play video in a white frame (the home reel)
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type ReelVideoSlice = prismic.SharedSlice<"reel_video", ReelVideoSliceVariation>;
