@@ -85,6 +85,9 @@
     current = i;
     open = true;
   };
+  // Each photo's tile, so closing the viewer puts focus on the tile of the
+  // photo then on show, not the one that opened it (#11).
+  const tiles: HTMLButtonElement[] = [];
   const altFor = (i: number) => photos[i]?.image.alt || `Photo ${i + 1} of ${photos.length}`;
   const viewerPhotos = $derived(
     photos.map((p, i) => ({
@@ -98,6 +101,7 @@
 
 {#snippet opener(i: number, sizes: string, fill: string)}
   <button
+    bind:this={tiles[i]}
     type="button"
     class="tile block h-full w-full cursor-zoom-in overflow-hidden bg-black/20 {fill}"
     aria-label="Open larger: {altFor(i)}"
@@ -149,7 +153,12 @@
     {/if}
   </ContentBand>
 
-  <PhotoViewer photos={viewerPhotos} bind:open bind:index={current} />
+  <PhotoViewer
+    photos={viewerPhotos}
+    bind:open
+    bind:index={current}
+    focusOnClose={(i) => tiles[i]}
+  />
 {/if}
 
 <style>
