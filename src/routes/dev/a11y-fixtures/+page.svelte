@@ -166,6 +166,43 @@
     },
     items: [],
   } as unknown as Content.TestimonialSlice;
+  // The three slices that set their eyebrows, role line and quote on the page
+  // ground, again on Night's (#92): until then a fixed grey meant for the
+  // white panels, 3.03:1 on Night's black. The body carries a link, which
+  // must read as one without its colour (#90: an underline, WCAG 1.4.1).
+  const nightLeadTextFixture: ComponentProps<typeof LeadText>["slice"] = {
+    slice_type: "lead_text",
+    variation: "default",
+    primary: {
+      eyebrow: "On Night",
+      body: [
+        {
+          type: "paragraph",
+          text: "Lead copy on Night's ground, with a link to her work in it.",
+          spans: [
+            {
+              type: "hyperlink",
+              start: 44,
+              end: 52,
+              data: { link_type: "Web", url: "https://example.com" },
+            },
+          ],
+        },
+      ] as unknown as RichTextField,
+    },
+  };
+  const nightTextColumnsFixture: ComponentProps<typeof TextColumns>["slice"] = {
+    ...textColumnsFixture,
+    primary: {
+      ...textColumnsFixture.primary,
+      eyebrow: "Columns on Night",
+      columns: [{ title: "A column", body: rtx("Column copy on Night.") }],
+    },
+  };
+  const nightTestimonialFixture = {
+    ...testimonialFixture,
+    primary: { ...testimonialFixture.primary, label: "A quote on Night" },
+  } as unknown as Content.TestimonialSlice;
   // The dark ground is the contrast-sensitive one: white type + the inverted
   // outline button skin both get audited here.
   const ctaBannerFixture = {
@@ -418,6 +455,13 @@
     <AccordionSlice slice={accordionFixture} />
     <Testimonial slice={testimonialFixture} />
     <CtaBanner slice={ctaBannerFixture} />
+    <!-- The same slices on Night's ground, as a page sets them: Day's white
+         above is the only ground they were audited on until #92. -->
+    <div data-theme="night" class="bg-ground text-ink">
+      <LeadText slice={nightLeadTextFixture} />
+      <TextColumns slice={nightTextColumnsFixture} />
+      <Testimonial slice={nightTestimonialFixture} />
+    </div>
   </main>
 
   <!-- Renders nothing at rest (overlay only appears mid-navigation, aria-hidden);

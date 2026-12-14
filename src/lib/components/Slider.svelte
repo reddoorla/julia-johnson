@@ -256,7 +256,10 @@
   </div>
 
   {#if maxSlide > 0}
-    <div class="flex justify-center items-center gap-4 mt-8 {navigationClass}">
+    <!-- Wraps rather than run past a narrow screen: at 320 wide with a 24px
+         default size, two 44px arrows and four dots are 373px on a 245px row
+         (julia-johnson#126). -->
+    <div class="flex flex-wrap justify-center items-center gap-4 mt-8 {navigationClass}">
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->
         <button

@@ -229,7 +229,9 @@
     data-swap-keep="nav"
     class="fixed top-0 left-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
   >
-    <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 md:px-8">
+    <div
+      class="@container mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 md:px-8"
+    >
       <!-- The bar keeps the height her logotype image gave it (1501×462 at 150px
          wide, 220px from lg: 46.17px and 67.71px tall), so <main>'s top
          padding, the scroll padding and every page under it stay where they
@@ -486,6 +488,19 @@
 {/if}
 
 <style>
+  /* Her name stays on one line beside the menu button. Its step is in rem, so
+     at 320 wide with a reader's 24px default it was 36px, wrapped to two
+     lines, and the taller bar covered 2px of /about's title (found in
+     julia-johnson#127's review). "JULIA JOHNSON" is 7.76 to 8.02 times its
+     size wide in capitals (Chromium rounds each glyph's advance to a whole
+     pixel, measured from 14 to 40px), so the step is capped at the row (a
+     container, above) less the 2.75rem menu button, over 8.1. At a 16px
+     default the cap is above her 24 to 28px at every width, so it changes
+     nothing there. */
+  [data-wordmark] {
+    font-size: min(var(--logo-step), calc((100cqi - 2.75rem) / 8.1));
+  }
+
   /* Windows contrast themes repaint the nav's ground with the theme's Canvas
      but leave an <img> as it is. The wordmark's ink is her black, so in a dark
      theme it drew black on black (reddoorla/julia-johnson#9). The footer's JJ
