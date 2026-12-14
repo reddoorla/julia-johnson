@@ -404,6 +404,8 @@
     <section aria-labelledby="native-video-heading" class="space-y-4">
       <h2 id="native-video-heading" class="text-xl font-semibold">Native video</h2>
       <NativeVideo src="/fixture.mp4" title="Fixture native video" />
+      <!-- A Video grid tile: at rest, a play button over the poster. -->
+      <NativeVideo src="/fixture.mp4" title="Fixture gallery video" gallery />
     </section>
 
     <!-- Prismic slices — each renders its own <section> + heading; axe
