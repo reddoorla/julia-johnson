@@ -59,7 +59,7 @@
               "size": {
                 "type": "Select",
                 "config": {
-                  "label": "Size (auto: a landscape first photo opens large)",
+                  "label": "Size (feature: a row of its own, original crop only; auto and standard share rows)",
                   "options": ["auto", "feature", "standard"],
                   "default_value": "auto"
                 }

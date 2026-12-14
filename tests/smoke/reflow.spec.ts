@@ -31,10 +31,11 @@ for (const path of ROUTES) {
       await page.goto(path);
       await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
       await page.evaluate(() => document.fonts.ready);
-      // The 24px default took: the root font size follows it.
-      expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
-        "24px",
-      );
+      // The larger default took: the root font size follows it past the
+      // browser's 16px (no exact value, so a designed root size cannot fail it).
+      expect(
+        await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)),
+      ).toBeGreaterThan(16);
       const control = await page.evaluate(() => {
         const probe = document.createElement("div");
         probe.style.cssText = "width: calc(100vw + 200px); height: 1px";

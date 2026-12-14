@@ -257,7 +257,7 @@
 
   {#if maxSlide > 0}
     <!-- Wraps rather than run past a narrow screen: at 320 wide with a 24px
-         default size, two 44px arrows and four dots are 373px on a 245px row
+         default size, two 2.75rem (66px) arrows and four dots are 373px on a 245px row
          (julia-johnson#126). -->
     <div class="flex flex-wrap justify-center items-center gap-4 mt-8 {navigationClass}">
       {#if autoplayEligible}

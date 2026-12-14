@@ -45,7 +45,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `dialogClass`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
 | [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions`, `ratio`, `gallery` | 11 |  |
 | [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo`, `currentPath` | 20 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
-| [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label` | 9 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
+| [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label`, `focusOnClose` | 10 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
 | [`PlayMark.svelte`](../src/lib/components/PlayMark.svelte) | — | — |  |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
 | [`PrismicPreview.svelte`](../src/lib/components/PrismicPreview.svelte) | — | — |  |
@@ -90,8 +90,8 @@ source. It is the fastest way to recognise what a thing does.
 | [`pageSwap.ts`](../src/lib/utils/pageSwap.ts) | `crossFadePageSwap`, `letTapsThrough`, `browserSwapEnv` | 15 |  |
 | [`preNavIntercept.ts`](../src/lib/utils/preNavIntercept.ts) | `samePath`, `underPath`, `shouldIntercept` | 13 |  |
 | [`richTextHeadings.ts`](../src/lib/utils/richTextHeadings.ts) | `RT_HEADING_CTX`, `defaultLevel`, `buildHeadingLevelMap` | 9 | Editors author arbitrary heading levels inside Prismic rich-text bodies (heading1–6 are all enabled in the slice models). Rendered verbatim, those break the page's heading-order — e.g. a page <h1> title followed by an editor <h3>, or an editor who skips from <h3> to <h5>. axe/Lighthouse flag both |
-| [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll` | 3 | Stop the document scrolling behind an open overlay, and return the undo |
+| [`scrollLock.ts`](../src/lib/utils/scrollLock.ts) | `lockScroll`, `GUTTER_VAR` | 5 | Stop the document scrolling behind an open overlay, and return the undo |
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-76 modules, 525 tests behind them.
+76 modules, 528 tests behind them.

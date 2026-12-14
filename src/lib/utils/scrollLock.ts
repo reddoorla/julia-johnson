@@ -17,8 +17,15 @@
  * stable` (app.css), the gutter stays reserved anyway, so nothing is paid:
  * padding there paid it twice and reflowed the page (round 4 of #10), and
  * releasing the gutter instead widened the viewport, so the fixed nav
- * stepped 15px right as the viewer faded in (round 5). The cost is that a
- * top-layer overlay stops at the gutter on classic-scrollbar desktops.
+ * stepped 15px right as the viewer faded in (round 5). A top-layer overlay
+ * sized to the viewport then stops at the gutter on classic-scrollbar
+ * desktops, and the top layer is clipped there, so it cannot be sized past
+ * it (reddoorla/julia-johnson#13: the photo viewer was 1265px wide at 1280,
+ * with a 15px strip of the page beside it). So the lock publishes the
+ * gutter's width as `--scroll-lock-gutter` on <html> while it holds, for an
+ * overlay to centre its content on the screen and keep clear of its own
+ * scrollbar (PhotoViewer.svelte). It is re-measured on resize, since zoom
+ * changes the gutter's width in CSS pixels.
  *
  * Call it from an `$effect` keyed on the overlay's `open` and return its
  * result, so Svelte undoes it on EVERY close path and on unmount. A lock that
@@ -36,8 +43,27 @@ export function lockScroll(): () => void {
   const gutter = reserved ? 0 : window.innerWidth - root.clientWidth;
   body.style.overflow = "hidden";
   if (gutter > 0) body.style.paddingRight = `${gutter}px`;
+  // Where the gutter is reserved, its width is the window's less the root's
+  // box (the root's clientWidth reads the whole window once nothing scrolls).
+  // No layout (jsdom) reads 0 for the box, and publishes no gutter.
+  const publish = () => {
+    const box = root.getBoundingClientRect().width;
+    const width = box > 0 ? Math.max(0, window.innerWidth - box) : 0;
+    root.style.setProperty(GUTTER_VAR, `${width}px`);
+  };
+  if (reserved) {
+    publish();
+    window.addEventListener("resize", publish);
+  }
   return () => {
     body.style.overflow = previousOverflow;
     body.style.paddingRight = previousPaddingRight;
+    if (reserved) {
+      window.removeEventListener("resize", publish);
+      root.style.removeProperty(GUTTER_VAR);
+    }
   };
 }
+
+/** The custom property the lock publishes the reserved gutter's width in. */
+export const GUTTER_VAR = "--scroll-lock-gutter";
