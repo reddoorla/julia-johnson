@@ -38,7 +38,7 @@ const colours = (track: Locator) =>
       return [r, g, b, a / 255];
     };
     // The grounds behind the switch, nearest first, down to the first opaque
-    // one; the nav's is translucent (white at 95% over Night's body), so they
+    // one; the nav's is translucent (its ground at 95% over the body), so they
     // are composited from the bottom up.
     const layers: number[][] = [];
     for (let n: Element | null = el.parentElement; n; n = n.parentElement) {

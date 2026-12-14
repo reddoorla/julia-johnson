@@ -1,3 +1,21 @@
+<script lang="ts" module>
+  /** The column that holds a page's content at the site's width. With
+   *  `edgeFadeColor` set, it fades each side into that colour, so the content
+   *  does not end in a hard edge. */
+  // Width constants mirror the inline classes below; change them here if the
+  // content max-width changes so the edge fade math stays in sync.
+  const CONTAINER_MAX_XL = 1440;
+  const SIDE_MARGIN_RATIO = 0.04;
+
+  /** The width of each edge fade at viewport width `w`: the margin the
+   *  content's box leaves on either side at that width. */
+  export function edgeWidth(w: number): number {
+    const xlCenteredAt = CONTAINER_MAX_XL / (1 - 2 * SIDE_MARGIN_RATIO);
+
+    return w < xlCenteredAt ? w * SIDE_MARGIN_RATIO : (w - CONTAINER_MAX_XL) / 2;
+  }
+</script>
+
 <script lang="ts">
   import { animateIn } from "$lib/actions/animateIn";
   import { viewport } from "$stores/viewport.svelte";
@@ -14,29 +32,13 @@
 
   onMount(() => viewport.subscribe());
 
-  // Width constants mirror the inline classes below; change them here if the
-  // content max-width changes so the edge fade math stays in sync.
-  const CONTAINER_MAX_MD = 1220;
-  const CONTAINER_MAX_XL = 1440;
-  const XL_BREAKPOINT = 1340;
-  const SIDE_MARGIN_RATIO = 0.04;
-
   // Note: keep these as literal strings — Tailwind's JIT doesn't scan template
   // literals with interpolations. If the numbers below change, update the
   // constants above so the edge-fade math stays in sync.
   const baseClasses = "max-w-[1220px] xl:max-w-[1440px] xl:mx-auto mx-[4%] w-[92%]";
   const defaultLayouts = "flex flex-col items-center justify-center relative";
 
-  const edgeWidthPx = $derived.by(() => {
-    const w = viewport.width;
-    const mdCenteredAt = CONTAINER_MAX_MD / (1 - 2 * SIDE_MARGIN_RATIO);
-    const xlCenteredAt = CONTAINER_MAX_XL / (1 - 2 * SIDE_MARGIN_RATIO);
-
-    if (w < mdCenteredAt) return w * SIDE_MARGIN_RATIO;
-    if (w < XL_BREAKPOINT) return (w - CONTAINER_MAX_MD) / 2;
-    if (w < xlCenteredAt) return w * SIDE_MARGIN_RATIO;
-    return (w - CONTAINER_MAX_XL) / 2;
-  });
+  const edgeWidthPx = $derived(edgeWidth(viewport.width));
 </script>
 
 {#snippet content()}

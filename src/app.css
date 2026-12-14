@@ -82,8 +82,8 @@
      names, which v4 never read, so `sm:` was 640px
      (reddoorla/julia-johnson#20). md (48rem) and lg (64rem) are v4's
      defaults, and xl stays v4's 80rem: the 1340px the starter named was
-     never in effect. Only ContentWidth's edge-fade constant still assumes
-     it (reddoorla/julia-johnson#31). */
+     never in effect. ContentWidth's edge-fade constant now says 1280 too
+     (reddoorla/julia-johnson#31). */
   --breakpoint-sm: 35rem;
 
   --color-transparent: transparent;
@@ -96,10 +96,12 @@
      letterbox and overlay on her black too. */
   --color-black: #1f1e1a;
   --color-white: #ffffff;
-  /* The template's roles, on her palette. `background` is the white the nav
-     sits on, and the role tokens are TEXT on it (theme-contrast.test.ts
+  /* The template's roles, on her palette. `background` is the template's
+     white, and the role tokens are TEXT on it (theme-contrast.test.ts
      measures every pair). The page itself is black: body sets it, and the
-     slices use the brand tokens. */
+     slices use the brand tokens. The nav no longer sits on `background`: it
+     takes the page's `ground` and `ink`, black on Night and white on Day
+     (reddoorla/julia-johnson#48). */
   --color-background: #ffffff;
   --color-light: #f3f3f4;
   --color-primary: #1f1e1a;
@@ -567,8 +569,9 @@ main > section.hero-band:first-child {
     overflow-y: auto;
     margin: 0;
     /* The page is ground with ink text: black and white on Night, the
-       other way round on Day. `background` stays the white the nav and the
-       template's light-ground roles sit on, in both themes. */
+       other way round on Day. The nav takes the same pair (#48).
+       `background` stays the white the template's light-ground roles sit
+       on, in both themes. */
     background-color: var(--color-ground);
     color: var(--color-ink);
   }
@@ -666,11 +669,14 @@ main > section.hero-band:first-child {
      pseudo-class and every authored `focus-visible:ring-*` utility still wins
      twice over: higher specificity AND a later cascade layer than `base`. Form
      controls are deliberately absent — Field.svelte styles its own. */
-  /* The ring takes the element's own text colour: the site paints three
-     grounds (white nav, black page and footer, the surface band), and text is already
-     chosen to contrast with each. A fixed role colour (it was charcoal) is
-     invisible on most of them. <video> is here because its controls take focus
-     and the UA draws no ring on it. */
+  /* The ring takes the element's own text colour: the site paints its
+     grounds in two themes (the page and the nav on `ground`, the black
+     footer, the surface band), and text is already chosen to contrast with
+     each. A fixed role colour (it was charcoal) is invisible on most of them.
+     The sheet in force says the same (brand/2026-12-08-…-desaturated: "2px in
+     the element's own text colour, 2px clear of it"; the operator kept it on
+     2026-12-08 over the first sheet's pool and sky). <video> is here because
+     its controls take focus and the UA draws no ring on it. */
   :where(a, button, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
