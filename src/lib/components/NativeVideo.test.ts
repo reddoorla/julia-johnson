@@ -92,4 +92,23 @@ describe("NativeVideo in a gallery", () => {
     expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
     expect(queryByRole("button")).toBeNull();
   });
+
+  // Review round 2: a video already playing when the tile mounts (started
+  // through the server-rendered controls before hydration) keeps its controls.
+  it("stays a player when it is already playing at mount", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "paused", "get").mockReturnValue(false);
+    const { container, queryByRole } = render(NativeVideo, { ...props, gallery: true });
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
+    expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
+  });
+
+  it("leaves the quiet state when it starts some other way", async () => {
+    const { container, queryByRole } = render(NativeVideo, { ...props, gallery: true });
+    const video = container.querySelector("video")!;
+    await fireEvent(video, new Event("play"));
+    await tick();
+    expect(video.hasAttribute("controls")).toBe(true);
+    expect(video.hasAttribute("aria-hidden")).toBe(false);
+    expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
+  });
 });

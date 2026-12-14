@@ -47,7 +47,12 @@
   let videoEl: HTMLVideoElement | undefined = $state();
   let started = $state(false);
   let mounted = $state(false);
+  // A visitor may start the server-rendered player before hydration (a slow
+  // phone), or start a quiet tile some other way (media keys, Picture in
+  // Picture). Either way it is started: it keeps its controls and stays
+  // announced (review round 2).
   onMount(() => {
+    if (videoEl && (!videoEl.paused || videoEl.currentTime > 0)) started = true;
     mounted = true;
   });
   // At rest: a gallery tile, hydrated, not yet played.
@@ -80,6 +85,7 @@
     crossorigin="anonymous"
     aria-label={title}
     aria-hidden={quiet ? "true" : undefined}
+    onplay={() => (started = true)}
   >
     {#if captions}
       <track kind="captions" src={captions} srclang="en" label="English" default />

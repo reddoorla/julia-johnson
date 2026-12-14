@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { axe } from "../interaction/axe";
 import { HYDRATED, HYDRATION_TIMEOUT, asReturningVisitor, isPlaceholderRepo } from "./routes";
 
 // A video grid reads as a gallery of images (the operator, 2026-12-14: "they
@@ -30,13 +31,20 @@ test(
     const play = page.getByRole("button", { name: `Play video: ${title}`, exact: true });
     await expect(play).toBeVisible();
     await expect(video).not.toHaveAttribute("controls");
+    // The quiet tile is checked once hydrated: the axe gate's own pass runs at
+    // load, which can land before hydration (review round 2).
+    const scan = await axe(page)
+      .include("main")
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(scan.violations.map((v) => v.id)).toEqual([]);
 
     // Record the browser's own `play` event: the press asked the video to
     // play, whether or not this Chromium can decode the file.
     await video.evaluate((v) =>
       v.addEventListener("play", () => v.setAttribute("data-test-played", ""), { once: true }),
     );
-    // Keyboard: focus reaches the tile, and Enter presses it.
+    // Keyboard: the button takes focus, and Enter presses it.
     await play.focus();
     await page.keyboard.press("Enter");
 
@@ -71,10 +79,16 @@ test(
       .filter({ visible: true })
       .first();
     await expect(play).toHaveAccessibleName(PLAY);
+    const title = (await play.getAttribute("aria-label"))!.replace(/^Play video: /, "");
     await play.focus();
     await page.keyboard.press("Enter");
-    // The button is gone once the player is in, so look page-wide.
-    await expect(page.locator("main iframe[src*='youtube-nocookie.com/embed/']")).toHaveCount(1);
+    // The button is gone once the player is in; the pressed tile's player
+    // carries its title.
+    await expect(
+      page
+        .locator("main iframe[src*='youtube-nocookie.com/embed/']")
+        .and(page.getByTitle(title, { exact: true })),
+    ).toBeAttached();
   },
 );
 
@@ -86,9 +100,11 @@ test.describe("without JavaScript", () => {
     { tag: "@smoke" },
     async ({ page }) => {
       await page.goto("/producing/wwe-2k");
-      await expect(page.locator("main video").first()).toHaveAttribute("controls");
-      // No play button that only script could answer.
-      await expect(page.getByRole("button", { name: PLAY })).toHaveCount(0);
+      // No file video without its controls, and no overlay over one that only
+      // script could answer. (YouTube tiles need script either way.)
+      await expect(page.locator("main video").first()).toBeAttached();
+      await expect(page.locator("main video:not([controls])")).toHaveCount(0);
+      await expect(page.locator("main video + button")).toHaveCount(0);
     },
   );
 });
