@@ -322,7 +322,7 @@ describe("Nav — a page still loading after the menu closes", () => {
   afterEach(() => window.removeEventListener("click", stopNavigation));
 
   for (const way of ["Escape", "the Close button"] as const) {
-    it(`still says which page is on its way after ${way} closes the menu`, async () => {
+    it(`says which page is on its way inside the open menu; ${way} takes it with the menu`, async () => {
       const { getByLabelText, getByRole, queryByRole, getAllByRole } = render(Nav, {
         items: herItems,
         currentPath: "/about",
@@ -334,11 +334,18 @@ describe("Nav — a page still loading after the menu closes", () => {
       )!;
       await fireEvent.click(producing);
       const said = () => getAllByRole("status").map((el) => el.textContent?.trim());
-      expect(said()).toContain("Opening Producing…");
+      // One live region, inside the aria-modal dialog: WebKit ignores a live
+      // region outside a focused aria-modal dialog (julia-johnson#144 review).
+      expect(said()).toEqual(["Opening Producing…"]);
+      expect(getByRole("dialog").querySelector('[role="status"]')?.textContent?.trim()).toBe(
+        "Opening Producing…",
+      );
       if (way === "Escape") await fireEvent.keyDown(getByRole("dialog"), { key: "Escape" });
       else await fireEvent.click(getByLabelText("Close menu"));
       expect(queryByRole("dialog")).toBeNull();
-      expect(said()).toContain("Opening Producing…");
+      // The status went with the menu; the route announcer speaks the new page
+      // on arrival.
+      expect(queryByRole("status")).toBeNull();
     });
   }
 });

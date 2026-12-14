@@ -67,9 +67,9 @@
     isMenuOpen = true;
   };
   // The pending page (below) is not cleared here: closed by Escape or the
-  // Close while that page loads, the menu goes, but the page is still on its
-  // way, and the status saying so (outside the menu) stays until it arrives
-  // (julia-johnson#52). afterNavigate clears it.
+  // Close while that page loads, the menu goes, and the status saying so goes
+  // with it (it lives inside the dialog, for WebKit's sake). The pending page
+  // is kept: the route announcer speaks it on arrival. afterNavigate clears it.
   const closeMenu = () => {
     isMenuOpen = false;
     openMobileIndex = null;
@@ -356,14 +356,6 @@
   </nav>
 {/if}
 
-<!-- Says which page is on its way while it loads; aria-busy alone gave a
-     screen reader nothing (julia-johnson#44 review, round 2). Outside the menu,
-     so a menu closed by Escape or its Close while the page loads does not take
-     the news with it: the site would then move with nothing said in between
-     (julia-johnson#52). Always rendered, so the live region exists before its
-     text changes. -->
-<p class="sr-only" role="status">{pendingLabel}</p>
-
 {#if isMenuOpen}
   <!-- The open trigger above unmounts while the menu is open, so the element
        trapFocus captured is detached by close time — `restoreFocus` hands it
@@ -397,6 +389,14 @@
           <X size={24} />
         </span>
       </button>
+      <!-- Says which page is on its way while it loads; aria-busy alone gave a
+           screen reader nothing (julia-johnson#44 review, round 2). Inside the
+           dialog: WebKit ignores live regions outside an aria-modal dialog that
+           holds focus, so VoiceOver would not speak it (julia-johnson#144
+           review). Only one of the two dialogs is ever rendered. A menu
+           closed mid-load takes this with it; the route announcer speaks the
+           new page on arrival. -->
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
         <a
@@ -416,7 +416,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center-safe menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -443,6 +443,7 @@
           <X size={24} />
         </span>
       </button>
+      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -524,13 +525,6 @@
     }
   }
 
-  /* The phone menu's items are her 36px (text-4xl at a 16px default), but
-     never wider than a narrow screen allows: at 320 wide with a reader's 24px
-     default, 2.25rem was 54px and "PRODUCING" ran from -44px to 349px in a
-     305px menu, its first letter cut off where a centred column cannot scroll
-     back to it (julia-johnson#52). Floored at 36px, so a 16px default renders
-     exactly as before at every width, and 9vw lets a larger default grow
-     only as far as the screen has room: at 320 the word is 36px and fits. */
   /* The Close sits exactly over the Open it replaces, at any default size.
      The Open is centred in the bar's row: 0.75rem of padding, then the
      taller of the logo's 46.17px and the 2.75rem button. So the Close's top
@@ -553,6 +547,13 @@
     padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
   }
 
+  /* The phone menu's items are her 36px (text-4xl at a 16px default), but
+     never wider than a narrow screen allows: at 320 wide with a reader's 24px
+     default, 2.25rem was 54px and "PRODUCING" ran from -44px to 349px in a
+     305px menu, its first letter cut off where a centred column cannot scroll
+     back to it (julia-johnson#52). Floored at 36px, so a 16px default renders
+     exactly as before at every width, and 9vw lets a larger default grow
+     only as far as the screen has room: at 320 the word is 36px and fits. */
   .menu-item {
     font-size: min(2.25rem, max(36px, 9vw));
     line-height: calc(2.5 / 2.25);

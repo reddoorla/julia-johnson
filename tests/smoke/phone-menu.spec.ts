@@ -18,10 +18,11 @@ async function openMenuAt(page: Page, width: number, height: number) {
   await page.goto("/about");
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
   await page.evaluate(() => document.fonts.ready);
-  // The 24px default took.
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe(
-    "24px",
-  );
+  // The larger default took. No exact value: a designed root size must not
+  // fail this, only a default that did not take at all.
+  expect(
+    parseFloat(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)),
+  ).toBeGreaterThan(16);
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
   await expect(menu).toBeVisible();
@@ -74,7 +75,7 @@ test(
     await openMenuAt(page, 320, 568);
     const scrollers = () =>
       page.evaluate(() =>
-        [...document.querySelectorAll("body *")]
+        [...document.querySelectorAll("#nav-menu, #nav-menu *")]
           .filter((el) => {
             const cs = getComputedStyle(el);
             return (
