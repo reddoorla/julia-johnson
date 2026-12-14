@@ -115,6 +115,7 @@
       poster={tile.poster}
       captions={tile.captions}
       ratio={tile.ratio}
+      gallery
       class="h-full"
     />
   {:else}

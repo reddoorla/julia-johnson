@@ -1,11 +1,12 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import Play from "@lucide/svelte/icons/play";
+  import PlayMark from "./PlayMark.svelte";
 
   // A YouTube video that costs nothing until it is asked for: a poster button
   // that swaps in the privacy-enhanced (youtube-nocookie.com) player on click.
   // The ADIDAB page carries 23 of these; 23 live iframes on load was most of
-  // what made the Squarespace page heavy.
+  // what made the Squarespace page heavy. At rest the poster reads as an image
+  // under a quiet PlayMark, the same as a file video in a gallery.
   let {
     id,
     title,
@@ -50,19 +51,8 @@
         iframeEl?.focus();
       }}
     >
-      <img
-        src={thumb}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        class="h-full w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
-      />
-      <span
-        class="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-lg"
-        aria-hidden="true"
-      >
-        <Play size={24} fill="currentColor" />
-      </span>
+      <img src={thumb} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+      <PlayMark />
     </button>
   {/if}
 </div>

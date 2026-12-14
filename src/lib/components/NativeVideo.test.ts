@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach } from "vitest";
-import { render, cleanup } from "@testing-library/svelte";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { render, cleanup, fireEvent } from "@testing-library/svelte";
+import { tick } from "svelte";
 import NativeVideo from "./NativeVideo.svelte";
 
 afterEach(() => cleanup());
@@ -34,5 +35,54 @@ describe("NativeVideo captions", () => {
       title: "Fixture native video",
     });
     expect(container.querySelector("track")).toBeNull();
+  });
+});
+
+// A gallery tile reads as an image until it is played (the operator,
+// 2026-12-14): no control bar at rest, one named play button over it, and the
+// browser's controls once it is pressed. The reel (no `gallery`) is unchanged.
+describe("NativeVideo in a gallery", () => {
+  const props = { src: "https://example.com/fixture.mp4", title: "Fixture native video" };
+
+  it("has no controls at rest, and a named play button", () => {
+    const { container, getByRole } = render(NativeVideo, { ...props, gallery: true });
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(false);
+    expect(getByRole("button", { name: "Play video: Fixture native video" })).toBeTruthy();
+  });
+
+  // Focus moving to the video is checked in a real browser (the smoke spec):
+  // jsdom treats no <video> as focusable.
+  it("plays on press and shows its controls", async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockImplementation(() => Promise.resolve());
+    const { container, getByRole, queryByRole } = render(NativeVideo, {
+      ...props,
+      gallery: true,
+    });
+    await fireEvent.click(getByRole("button", { name: "Play video: Fixture native video" }));
+    await tick();
+    const video = container.querySelector("video");
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(video?.hasAttribute("controls")).toBe(true);
+    expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
+    play.mockRestore();
+  });
+
+  it("keeps its controls when the press cannot play the file", async () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, "play")
+      .mockImplementation(() => Promise.reject(new DOMException("no codec", "NotSupportedError")));
+    const { container, getByRole } = render(NativeVideo, { ...props, gallery: true });
+    await fireEvent.click(getByRole("button", { name: "Play video: Fixture native video" }));
+    await tick();
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
+    play.mockRestore();
+  });
+
+  it("outside a gallery (the reel) has its controls from the start and no overlay", () => {
+    const { container, queryByRole } = render(NativeVideo, props);
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
+    expect(queryByRole("button")).toBeNull();
   });
 });

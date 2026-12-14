@@ -43,9 +43,10 @@ source. It is the fastest way to recognise what a thing does.
 | [`LiteYouTube.svelte`](../src/lib/components/LiteYouTube.svelte) | `id`, `title`, `poster`, `ratio` | 1 |  |
 | [`MediaRows.svelte`](../src/lib/components/MediaRows.svelte) | `rows`, `cell`, `cap` | — |  |
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `dialogClass`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
-| [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions`, `ratio` | 3 |  |
+| [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions`, `ratio`, `gallery` | 7 |  |
 | [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo` | 18 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
 | [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label` | 9 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
+| [`PlayMark.svelte`](../src/lib/components/PlayMark.svelte) | — | — |  |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
 | [`PrismicPreview.svelte`](../src/lib/components/PrismicPreview.svelte) | — | — |  |
 | [`PrivacyNotice.svelte`](../src/lib/components/PrivacyNotice.svelte) | — | 1 |  |
@@ -93,4 +94,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-75 modules, 511 tests behind them.
+76 modules, 515 tests behind them.
