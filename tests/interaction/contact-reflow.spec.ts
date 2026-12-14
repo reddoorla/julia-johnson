@@ -129,35 +129,75 @@ for (const { width, height, standard } of [
         });
       });
       await button.focus();
+      // Any moment the button loses focus from here on, recorded as it
+      // happens: a check made once can land before a late blur.
+      await button.evaluate((b) =>
+        b.addEventListener("focusout", () => b.setAttribute("data-test-lost-focus", "")),
+      );
       await page.keyboard.press("Enter");
       const alert = page.getByRole("alert");
       await expect(alert).toContainText("Something went wrong");
-      await expect(button).toBeFocused();
-      // The fixed nav covers the top of the screen (70 to 102px here); nothing
-      // may sit under it. /contact has no <header>: the bar is the layout's
-      // fixed <nav>, and it must be found, or the check below is against 0.
-      const bar = await page.evaluate(() => {
-        const nav = [...document.querySelectorAll("nav")].find(
-          (n) => getComputedStyle(n).position === "fixed",
-        );
-        return nav?.getBoundingClientRect().bottom ?? 0;
-      });
-      expect(bar).toBeGreaterThan(0);
+      // The fixed nav covers the top of the screen; nothing may sit under it.
+      // /contact has no <header>: the bar is the layout's fixed <nav>, and it
+      // must be found, or the check is against 0. Read on every poll, not
+      // once, so a nav that moves (hide on scroll) is measured where it is.
       const box = () =>
         page.evaluate(() => {
+          const nav = [...document.querySelectorAll("nav")].find(
+            (n) => getComputedStyle(n).position === "fixed",
+          );
           const a = document.querySelector('[role="alert"]')!.getBoundingClientRect();
           const b = document.querySelector('main button[type="submit"]')!.getBoundingClientRect();
-          return { at: a.top, ab: a.bottom, bt: b.top, bb: b.bottom, h: window.innerHeight };
+          return {
+            bar: nav?.getBoundingClientRect().bottom ?? 0,
+            at: a.top,
+            ab: a.bottom,
+            bt: b.top,
+            bb: b.bottom,
+            h: window.innerHeight,
+          };
         });
+      expect((await box()).bar).toBeGreaterThan(0);
       await expect
         .poll(
           async () => {
             const r = await box();
-            return r.at >= bar - 0.5 && r.bb <= r.h + 0.5 && r.bt >= bar - 0.5;
+            return r.at >= r.bar - 0.5 && r.bb <= r.h + 0.5 && r.bt >= r.bar - 0.5;
           },
           { timeout: 5000 },
         )
         .toBe(true);
+      // Settled (the page holds still for two frames), the button still has
+      // focus and never lost it on the way.
+      await expect
+        .poll(() =>
+          page.evaluate(async () => {
+            const before = window.scrollY;
+            for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+            return window.scrollY === before;
+          }),
+        )
+        .toBe(true);
+      await expect(button).toBeFocused();
+      await expect(button).not.toHaveAttribute("data-test-lost-focus");
+      // In view is not seen: what is drawn at the refusal's first and last
+      // lines and the button's centre is the refusal and the button, not a
+      // bar fixed over them (a cookie banner, a toolbar).
+      const hits = await page.evaluate(() => {
+        const alert = document.querySelector('[role="alert"]')!;
+        const submit = document.querySelector('main button[type="submit"]')!;
+        const a = alert.getBoundingClientRect();
+        const b = submit.getBoundingClientRect();
+        const ax = a.left + Math.min(a.width / 2, 8);
+        const on = (x: number, y: number, el: Element) =>
+          el.contains(document.elementFromPoint(x, y));
+        return {
+          alertTop: on(ax, a.top + 2, alert),
+          alertBottom: on(ax, a.bottom - 2, alert),
+          button: on(b.left + b.width / 2, b.top + b.height / 2, submit),
+        };
+      });
+      expect(hits).toEqual({ alertTop: true, alertBottom: true, button: true });
     } finally {
       await ctx.close();
     }
