@@ -192,3 +192,40 @@ test.describe("the nav is readable on its own ground", () => {
     );
   }
 });
+
+// The tabs and the wordmark are set in capitals with `text-transform`, and
+// Chromium's own accessibility tree applies the transform to a name taken
+// from the text: without their `aria-label`s the links read "ABOUT",
+// "PRODUCING", "CONTACT" (#106, measured on #105). Playwright's `getByRole`
+// and `ariaSnapshot` compute names from the DOM and ignore the transform, so
+// the names are read from Chrome's tree, through CDP.
+test(
+  "in Chrome's own accessibility tree the nav names keep her case, in the bar and the menu",
+  { tag: "@smoke" },
+  async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "reads Chromium's accessibility tree through CDP");
+    const cdp = await page.context().newCDPSession(page);
+    const linkNames = async () => {
+      const { nodes } = (await cdp.send("Accessibility.getFullAXTree")) as {
+        nodes: { role?: { value: string }; name?: { value: string } }[];
+      };
+      return nodes.filter((n) => n.role?.value === "link").map((n) => n.name?.value ?? "");
+    };
+    const expectHerCase = (names: string[], where: string) => {
+      for (const [, name] of PAGES) {
+        expect(names, `${where}: ${name}`).toContain(name);
+        expect(names, `${where}: ${name} in capitals`).not.toContain(name.toUpperCase());
+      }
+    };
+
+    await open(page, "/contact", "night", 1280);
+    const bar = await linkNames();
+    expectHerCase(bar, "the bar at 1280");
+    expect(bar).toContain("Julia Johnson, home");
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
+    expectHerCase(await linkNames(), "the menu at 390");
+  },
+);
