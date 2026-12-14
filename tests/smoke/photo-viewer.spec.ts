@@ -24,7 +24,9 @@ async function openViewer(page: Page, nth = 0): Promise<Locator> {
 }
 
 /** Nothing the visitor can see lies over the control's middle: the topmost
- *  element there is the control or something inside it. */
+ *  element there is the control or something inside it. This guards WCAG 2.4.11
+ *  (focus not obscured): a yes/no on whether anything covers the focused
+ *  control. It pins no size or position, so it belongs in the gate. */
 const onTop = (control: Locator) =>
   control.evaluate((el) => {
     const r = el.getBoundingClientRect();
@@ -79,12 +81,15 @@ test.describe("the photo viewer, by keyboard", () => {
         // fixed to the screen, and a scroll key on one must still scroll
         // the dialog to the caption.
         const text = viewer.getByText(caption);
+        // Settled at the top before the key: only the caption's first line shows.
+        await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBe(0);
         await page.keyboard.press("End");
-        // Not 1: the viewer reaches past the root's reserved scrollbar
-        // gutter (#13), which this check's viewport leaves out, and headless
-        // Chromium reserves one even with its scrollbars hidden. Before End,
-        // only the caption's first line shows.
-        await expect(text).toBeInViewport({ ratio: 0.9 });
+        // End from a fixed control scrolls the dialog to its end, where the
+        // caption is (the controls are fixed, so the key must be passed on).
+        await expect
+          .poll(() => viewer.evaluate((d) => d.scrollHeight - d.clientHeight - d.scrollTop))
+          .toBeLessThanOrEqual(1);
+        await expect(text).toBeInViewport();
         for (const name of ["Previous photo", "Next photo"])
           await expect(viewer.getByRole("button", { name }), name).toBeInViewport({ ratio: 1 });
         // The scroll that raced the focus in Chromium: a key scroll, then a
