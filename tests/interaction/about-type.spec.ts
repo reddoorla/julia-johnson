@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import { withDefaultFontSize } from "./font-size";
 
 // The About page set in the brand sheet's type scale (tokens.json, approved
 // 2026-12-01). Computed sizes and families are design values, so this is
@@ -21,14 +22,7 @@ const openAbout = async (page: Page, width: number) => {
 // rule that were pinned here moved to type-system.spec.ts, which measures her
 // spec (titles may wrap between words, never mid-word).
 const titles = ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."];
-// A reader's larger default font size (round 3). A root style would move rem
-// but not the rem media queries, which read the browser's default, so the
-// default itself is set, through Chromium's DevTools protocol.
-const withDefaultFontSize = async (page: Page, browserName: string, size: number) => {
-  test.skip(browserName !== "chromium", "sets the default font size through CDP");
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.setFontSizes", { fontSizes: { standard: size } });
-};
+// A reader's larger default font size (round 3): ./font-size.ts.
 // At 24px (Chrome's "Very large") the display step is 72px and the column
 // cap, 14% of the column, sets the size instead. What must hold is that every
 // line still fits its column: the Range check is the guard. The page-width
@@ -131,10 +125,19 @@ test("/about at 320 with a 24px default: titles sit further apart than a wrapped
   await openAbout(page, 320);
   await page.evaluate(() => document.fonts.ready);
   const m = await page.locator(".headlines").evaluate((el) => {
+    // Each line's top, from the title's text alone. A Range over the whole
+    // <p> also returns the staggered spans' block boxes, whose tops sit 5px
+    // above their text's, so every line read as two and the step came out
+    // -5 (the 12-10 stagger made every title two block lines).
     const rows = [...el.querySelectorAll("p")].map((p) => {
-      const range = document.createRange();
-      range.selectNodeContents(p);
-      return [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
+      const tops: number[] = [];
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) if (r.width > 0) tops.push(Math.round(r.top));
+      }
+      return [...new Set(tops)].sort((a, b) => a - b);
     });
     const wrapped = rows.findIndex((r, i) => r.length > 1 && i < rows.length - 1);
     if (wrapped < 0) return { rows, wrapStep: 0, titleStep: 0 };
@@ -177,4 +180,36 @@ test("/about at 320 with a 24px default: the wordmark keeps one line and the nav
   });
   expect(m.lines, JSON.stringify(m)).toBe(1);
   expect(m.navBottom, JSON.stringify(m)).toBeLessThanOrEqual(m.contentTop);
+});
+
+// reddoorla/julia-johnson#34: below lg the page is one column, and her photo
+// is capped (36rem) so that a 1023×700 tablet shows her first title on the
+// first screen. Since the 12-10 stagger every title is two lines, and the
+// second line of the first ends at 712.6px of 700 (measured 2026-12-14), so
+// what the cap still holds is the first line; without the cap the first line
+// starts at about 870px. Geometry, so scaffold tier.
+test("/about at 1023×700: the first title's first line is on the first screen", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 1023, height: 700 });
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  // The photo's own size sets where the titles start, so wait for it.
+  await expect
+    .poll(() =>
+      page
+        .locator("main img")
+        .first()
+        .evaluate((img: HTMLImageElement) => img.complete),
+    )
+    .toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => ({
+    scrollY,
+    bottom: document.querySelector(".headlines p > span")!.getBoundingClientRect().bottom,
+    height: innerHeight,
+  }));
+  expect(m.scrollY).toBe(0);
+  expect(m.bottom, JSON.stringify(m)).toBeLessThanOrEqual(m.height);
 });

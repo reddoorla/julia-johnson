@@ -92,6 +92,65 @@ test(
   },
 );
 
+// A keyboard visitor who tabs onto a file tile's server-rendered player
+// before the page hydrates keeps their focus when the tile hydrates
+// (reddoorla/julia-johnson#120, round 3): the tile stays a player with its
+// controls rather than going quiet and dropping focus to <body>. Scripts are
+// held at the network until the video has focus and released after, so
+// "before hydration" is an event the test controls, not a time window.
+test(
+  "a file tile tabbed onto before hydration keeps focus and its controls once hydrated",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await asReturningVisitor(page);
+    // Name a file tile from a hydrated load: before hydration every file video
+    // has controls, so only a hydrated page says which ones are tiles.
+    await page.goto("/producing/wwe-2k");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    const tiles = page.locator("main div:has(> video):has(> button) > video");
+    // Two tiles: the one tabbed onto, and one left alone as the control.
+    expect(await tiles.count()).toBeGreaterThan(1);
+    const [title, other] = await Promise.all([
+      tiles.nth(0).getAttribute("aria-label"),
+      tiles.nth(1).getAttribute("aria-label"),
+    ]);
+
+    // Hold every script the page asks for until the video has focus.
+    const held: (() => Promise<void>)[] = [];
+    let holding = true;
+    await page.route("**/*", (route) => {
+      if (holding && route.request().resourceType() === "script") {
+        held.push(() => route.continue());
+      } else {
+        void route.continue();
+      }
+    });
+    await page.goto("/producing/wwe-2k", { waitUntil: "commit" });
+    const video = page.locator("main video").and(page.getByLabel(title!, { exact: true }));
+    await expect(video).toHaveAttribute("controls");
+    await expect(page.locator(HYDRATED)).toHaveCount(0);
+    // Tab, as a keyboard visitor does, until the tile's player has focus.
+    for (let i = 0; i < 120; i++) {
+      if (await video.evaluate((v) => document.activeElement === v)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(video).toBeFocused();
+    await expect(page.locator(HYDRATED)).toHaveCount(0);
+
+    holding = false;
+    await Promise.all(held.splice(0).map((go) => go()));
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+
+    // Positive control: hydration did quiet a tile nobody was on.
+    await expect(
+      page.getByRole("button", { name: `Play video: ${other}`, exact: true }).first(),
+    ).toBeVisible();
+    await expect(video).toBeFocused();
+    await expect(video).toHaveAttribute("controls");
+    await expect(video.locator("xpath=following-sibling::button")).toHaveCount(0);
+  },
+);
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 

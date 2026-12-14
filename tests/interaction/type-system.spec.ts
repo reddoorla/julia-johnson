@@ -223,9 +223,12 @@ for (const width of [390, 1280] as const) {
       const step = ROLES.display.size[width === 390 ? 0 : 1];
       expectRole({ ...h1, size: step }, ROLES.display, width, "h1");
       expect(h1.size).toBeCloseTo(Math.min(step, 0.1372 * column), 0);
-      // A section header that names something: the display face at the card step.
+      // A section header that names something: the display face at the card
+      // step. Found by its place (the Credits section's header), not its
+      // words: her CMS copy changed under this spec once already, and a
+      // missing header timed it out rather than failing it.
       expectRole(
-        await style(page, 'main h2:text-is("NBA 2K GLOBAL REVEAL STREAM")'),
+        await style(page, 'main [data-slice-type="credits"] h2'),
         ROLES.displayCard,
         width,
         "section header",

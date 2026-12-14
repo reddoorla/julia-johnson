@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { isPlaceholderRepo, HYDRATION_TIMEOUT } from "../smoke/routes";
 
-// The first-visit intro's two races against a clock, in the nightly tier
+// The first-visit intro's races against a clock, in the nightly tier
 // (package.json test:nightly), beside the modal scroll lock: real behaviour a
 // visitor would notice, but each waits on a timer.
 
@@ -22,7 +22,9 @@ test("if the app never loads, the cover lifts and the site shows", async ({ page
 // The head script also asks document.fonts for the cover's face. A browser
 // without document.fonts (EdgeHTML, old Safari) must still get the failsafe:
 // the font call once came first and its throw skipped the timer (#82 review,
-// round 3). Scripts refused by type, as above.
+// round 3). Scripts refused by type, as above. It shadows document.fonts in
+// Chromium, so it proves the script's order (the failsafe is armed before the
+// font call can throw), not EdgeHTML or old Safari themselves (#84).
 test("without document.fonts, the cover still lifts if the app never loads", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.addInitScript(() =>
@@ -139,4 +141,23 @@ test.describe("Escape then Tab at once still reaches the skip link", () => {
     expect(counted, "runs that reached the fade-in").toBe(20);
     expect(lost, "runs whose Tab was lost").toEqual([]);
   });
+});
+
+// Escape, then Tab at once: the Tab must start at the top of the page. A race
+// against a clock: under reduced motion a Tab within about 20ms of the Escape
+// is lost (reddoorla/julia-johnson#67, open), and in the gate the Tab landed
+// in that window once under load (#136), so it left the gate unchanged. The
+// gate keeps the same contract through the ✕ (first-visit-intro.spec.ts).
+// When this goes red, it is #67.
+test("after Escape closes it, the next Tab starts at the top of the page", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.goto("/");
+  const lightbox = page.getByRole("dialog");
+  await expect(lightbox).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await page.keyboard.press("Escape");
+  await expect(lightbox).toHaveCount(0);
+  // No wait for anything else: focus is handed back in the same task as the
+  // close (round 6 of #51 found the wait added in round 5 synced on nothing).
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
 });
