@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT } from "../smoke/routes";
+import { ratio, rgbaIn } from "./contrast";
 
 // /contact at a large browser default font (PR #39, review round 1). A
 // <fieldset> keeps min-inline-size: min-content, so at 20 or 24px its inputs
@@ -62,33 +63,18 @@ test("/contact: the send button's focus ring shows on the page ground", async ({
   await expect(button).toBeFocused();
   // Polled: under a cold `vite dev` the utilities' stylesheet can arrive
   // after hydration, and the first read then sees the base ring (white).
-  const ratio = () =>
-    button.evaluate((b) => {
-      const lum = (c: string) => {
-        const [r, g, bl] = c
-          .match(/[\d.]+/g)!
-          .slice(0, 3)
-          .map(Number)
-          .map((v) => {
-            const x = v / 255;
-            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
-          });
-        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-      };
-      // The ground must be an opaque colour: a transparent one parses as
-      // black, so a white ring would score 21 against nothing at all.
-      // The form sits on the page's own ground since 2026-12-10, so that is
-      // the body's background.
-      const bg = getComputedStyle(document.body).backgroundColor;
-      // Only opaque rgb() counts: rgba(), or any other form Chrome may give
-      // (color(), oklab() with a "/ alpha"), refuses rather than guesses.
-      if (!/^rgb\(/.test(bg)) return -1;
-      const ring = lum(getComputedStyle(b).outlineColor);
-      const ground = lum(bg);
-      const [hi, lo] = [ring, ground].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
-    });
-  await expect.poll(ratio, { timeout: 5000 }).toBeGreaterThanOrEqual(3);
+  // The form sits on the page's own ground since 2026-12-10, so that is the
+  // body's background. It must be opaque: `ratio` refuses a translucent one
+  // rather than score a white ring 21:1 against nothing at all.
+  const measure = async () => {
+    const css = await button.evaluate((b) => [
+      getComputedStyle(b).outlineColor,
+      getComputedStyle(document.body).backgroundColor,
+    ]);
+    const [ring, ground] = await rgbaIn(button, css);
+    return ratio(ring, ground);
+  };
+  await expect.poll(measure, { timeout: 5000 }).toBeGreaterThanOrEqual(3);
 });
 
 // A failed send draws the refusal just above the button (review round 3). With
