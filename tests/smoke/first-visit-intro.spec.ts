@@ -157,15 +157,18 @@ test.describe("the first-visit intro", () => {
     });
   }
 
+  // Closed by its ✕, the next Tab starts at the top. The Escape case raced a
+  // clock: a Tab within about 20ms of an instant close is lost
+  // (reddoorla/julia-johnson#67), and under load the gate's Tab landed in
+  // that window once (#136). It runs nightly now
+  // (first-visit-intro-nightly.spec.ts); the ✕ loses no Tab (0 of 40, #67).
   test(
     "after it closes, the next Tab starts at the top of the page",
     { tag: "@smoke" },
     async ({ page }) => {
       await reachLightbox(page);
-      await page.keyboard.press("Escape");
+      await lightbox(page).getByRole("button", { name: "Close" }).click();
       await expect(lightbox(page)).toHaveCount(0);
-      // No wait for anything else: focus is handed back in the same task as
-      // the close (round 6 found the wait added in round 5 synced on nothing).
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     },

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { isPlaceholderRepo, HYDRATION_TIMEOUT } from "../smoke/routes";
 
-// The first-visit intro's two races against a clock, in the nightly tier
+// The first-visit intro's races against a clock, in the nightly tier
 // (package.json test:nightly), beside the modal scroll lock: real behaviour a
 // visitor would notice, but each waits on a timer.
 
@@ -46,4 +46,23 @@ test("the page behind does not scroll while the reel is up", async ({ page }) =>
   expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe("hidden");
   await page.mouse.wheel(0, 600);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+// Escape, then Tab at once: the Tab must start at the top of the page. A race
+// against a clock: under reduced motion a Tab within about 20ms of the Escape
+// is lost (reddoorla/julia-johnson#67, open), and in the gate the Tab landed
+// in that window once under load (#136), so it left the gate unchanged. The
+// gate keeps the same contract through the ✕ (first-visit-intro.spec.ts).
+// When this goes red, it is #67.
+test("after Escape closes it, the next Tab starts at the top of the page", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs her home page");
+  await page.goto("/");
+  const lightbox = page.getByRole("dialog");
+  await expect(lightbox).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+  await page.keyboard.press("Escape");
+  await expect(lightbox).toHaveCount(0);
+  // No wait for anything else: focus is handed back in the same task as the
+  // close (round 6 of #51 found the wait added in round 5 synced on nothing).
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
 });
