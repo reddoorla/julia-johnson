@@ -89,6 +89,8 @@ test.describe("the photo viewer, by keyboard", () => {
         await expect
           .poll(() => viewer.evaluate((d) => d.scrollHeight - d.clientHeight - d.scrollTop))
           .toBeLessThanOrEqual(1);
+        // A sanity check only (the first line shows before End too): the
+        // poll above is the assertion.
         await expect(text).toBeInViewport();
         for (const name of ["Previous photo", "Next photo"])
           await expect(viewer.getByRole("button", { name }), name).toBeInViewport({ ratio: 1 });
