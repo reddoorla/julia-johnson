@@ -184,9 +184,7 @@ test("through the phone menu the menu is held into a whole-screen fade, and name
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
   await menu.getByRole("link", { name: "Producing" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Opening" })).toHaveText(
-    "Opening Producing…",
-  );
+  await expect(menu.getByRole("status")).toHaveText("Opening Producing…");
   release();
   await expect(page).toHaveURL(/\/producing$/);
   await expect(menu).toHaveCount(0);

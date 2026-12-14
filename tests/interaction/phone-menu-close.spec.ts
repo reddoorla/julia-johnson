@@ -41,8 +41,13 @@ for (const [fontSize, width, height] of [
     const menu = page.getByRole("dialog", { name: "Menu" });
     const close = menu.getByRole("button", { name: "Close menu" });
     await expect(close).toBeVisible();
-    for (const scrolled of [false, true]) {
-      if (scrolled) await menu.evaluate((el) => el.scrollTo({ top: 10_000, behavior: "instant" }));
+    // A menu that fits (390×844 at 16px) has no scrolled state to check.
+    const overflows = await menu.evaluate((el) => el.scrollHeight > el.clientHeight);
+    for (const scrolled of overflows ? [false, true] : [false]) {
+      if (scrolled) {
+        await menu.evaluate((el) => el.scrollTo({ top: 10_000, behavior: "instant" }));
+        expect(await menu.evaluate((el) => el.scrollTop), "the menu scrolled").toBeGreaterThan(0);
+      }
       const closeAt = centre(await close.boundingBox());
       expect(Math.abs(closeAt.x - openAt.x), `x, scrolled: ${scrolled}`).toBeLessThanOrEqual(1);
       expect(Math.abs(closeAt.y - openAt.y), `y, scrolled: ${scrolled}`).toBeLessThanOrEqual(1);

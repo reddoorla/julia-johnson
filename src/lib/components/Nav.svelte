@@ -82,8 +82,8 @@
   // one frame (its fade is local to an inner {#if}, so it never plays) and the
   // OLD page showed before the swap began: measured at 390, white menu, then 2
   // frames of the old page, then the fade. While the new page loads, the
-  // tapped link shows it was taken (`pendingHref`, the menu `aria-busy`): on
-  // a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
+  // tapped link shows it was taken (`pendingHref`, and the status in the menu):
+  // on a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
   // tap that will not navigate here (the page already showing, a modifier or
   // `target` for a new tab, a download, another origin) closes at once, as it
   // always did.
@@ -416,7 +416,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center-safe menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -542,9 +542,15 @@
      is 120px a side: at 320×568 the menu held 606px in 568 and scrolled
      inside itself with a native scrollbar (julia-johnson#52). The column is
      centred, so equal padding moves nothing while the items fit: a 16px
-     default looks as before wherever it fitted. */
+     default looks as before wherever it fitted. The column is centred with
+     `safe center` so an overflowing column starts at the top instead of above
+     it (the 667×375 case, julia-johnson#144 round 1); plain `center` is
+     declared first because Safari 16.4 to 17.5 do not parse `safe center` and
+     would otherwise fall back to `normal`, the top (julia-johnson#144 round 2). */
   .menu-panel {
     padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
+    justify-content: center;
+    justify-content: safe center;
   }
 
   /* The phone menu's items are her 36px (text-4xl at a 16px default), but
