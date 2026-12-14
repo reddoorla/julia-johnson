@@ -131,10 +131,19 @@ test("/about at 320 with a 24px default: titles sit further apart than a wrapped
   await openAbout(page, 320);
   await page.evaluate(() => document.fonts.ready);
   const m = await page.locator(".headlines").evaluate((el) => {
+    // Each line's top, from the title's text alone. A Range over the whole
+    // <p> also returns the staggered spans' block boxes, whose tops sit 5px
+    // above their text's, so every line read as two and the step came out
+    // -5 (the 12-10 stagger made every title two block lines).
     const rows = [...el.querySelectorAll("p")].map((p) => {
-      const range = document.createRange();
-      range.selectNodeContents(p);
-      return [...new Set([...range.getClientRects()].map((r) => Math.round(r.top)))];
+      const tops: number[] = [];
+      const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        for (const r of range.getClientRects()) if (r.width > 0) tops.push(Math.round(r.top));
+      }
+      return [...new Set(tops)].sort((a, b) => a - b);
     });
     const wrapped = rows.findIndex((r, i) => r.length > 1 && i < rows.length - 1);
     if (wrapped < 0) return { rows, wrapStep: 0, titleStep: 0 };
