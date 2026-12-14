@@ -47,8 +47,12 @@
       class="mx-auto block aspect-(--r) h-auto w-[min(100%,72svh*var(--r))] object-contain md:aspect-[2/1] md:w-full md:object-cover md:object-top"
     />
   {/if}
-  <!-- @container: the display title sizes to this column (app.css). -->
-  <div class="@container mx-auto max-w-7xl px-5 pt-8 md:px-8 md:pt-12">
+  <!-- @container: the display title sizes to this column (app.css).
+       The bottom space matches the top, so the hero ends below the role line
+       and not on its baseline: with none, a first slice on another ground
+       (House of 2K's title block, on surface) met the role line flush (the
+       operator, 2026-12-14). -->
+  <div class="@container mx-auto max-w-7xl px-5 py-8 md:px-8 md:py-12">
     <!-- A way back: the story had Previous and Next but nothing to the list. -->
     <a
       href="/producing"
