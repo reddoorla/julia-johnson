@@ -2,14 +2,14 @@
   "id": "reel_video",
   "type": "SharedSlice",
   "name": "ReelVideo",
-  "description": "A single click-to-play video in a bone frame (the home reel)",
+  "description": "A single click-to-play video in a white frame (the home reel)",
   "variations": [
     {
       "id": "default",
       "name": "Default",
       "docURL": "...",
       "version": "initial",
-      "description": "A single click-to-play video in a bone frame (the home reel)",
+      "description": "A single click-to-play video in a white frame (the home reel)",
       "imageUrl": "",
       "primary": {
         "title": {
