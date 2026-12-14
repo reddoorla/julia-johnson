@@ -62,6 +62,36 @@ describe("shouldIntercept", () => {
     ).toBe(false);
   });
 
+  // reddoorla/julia-johnson#47: `/about` and `/about/` are one page, so a link
+  // between them is no page change and starts no swap.
+  it("skips a trailing-slash link to the same page", () => {
+    expect(
+      shouldIntercept(
+        nav({
+          from: { url: new URL("https://example.com/about") },
+          to: {
+            url: new URL("https://example.com/about/"),
+            route: { id: "/about" },
+          },
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it("still swaps between two pages that only share a prefix", () => {
+    expect(
+      shouldIntercept(
+        nav({
+          from: { url: new URL("https://example.com/producing") },
+          to: {
+            url: new URL("https://example.com/producing/ho2k"),
+            route: { id: "/producing/[uid]" },
+          },
+        }),
+      ),
+    ).toBe(true);
+  });
+
   it("skips same-pathname query-only navigation", () => {
     expect(
       shouldIntercept(
