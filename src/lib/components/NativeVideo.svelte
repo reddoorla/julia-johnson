@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { ImageField } from "@prismicio/client";
-  import { tick } from "svelte";
+  import { onMount, tick } from "svelte";
   import { imgix } from "$lib/utils/image";
   import PlayMark from "./PlayMark.svelte";
 
@@ -15,7 +15,10 @@
   // under a quiet PlayMark, and the whole tile is one "Play video: <title>"
   // button, so a tap, a click, Enter or Space all start it. From then on the
   // browser's own controls are there, as on any other video. The reel passes
-  // no `gallery` and keeps its controls from the start.
+  // no `gallery` and keeps its controls from the start. The quiet tile needs
+  // script to play, so the server renders the plain player (controls, no
+  // overlay) and the tile turns quiet only once mounted: without JavaScript,
+  // or before hydration, a file video still plays (review round 1).
   let {
     src,
     title,
@@ -43,6 +46,12 @@
 
   let videoEl: HTMLVideoElement | undefined = $state();
   let started = $state(false);
+  let mounted = $state(false);
+  onMount(() => {
+    mounted = true;
+  });
+  // At rest: a gallery tile, hydrated, not yet played.
+  const quiet = $derived(gallery && mounted && !started);
 
   // Play from the press itself, so the browser counts it as the visitor's
   // gesture. If it still refuses (a codec it cannot play), the controls are
@@ -65,11 +74,12 @@
     style:aspect-ratio={ratio}
     {src}
     poster={posterUrl}
-    controls={!gallery || started}
+    controls={!quiet}
     preload="none"
     playsinline
     crossorigin="anonymous"
     aria-label={title}
+    aria-hidden={quiet ? "true" : undefined}
   >
     {#if captions}
       <track kind="captions" src={captions} srclang="en" label="English" default />
@@ -80,10 +90,12 @@
 {#if gallery}
   <div class="relative {passedClasses}">
     {@render player("h-full")}
-    {#if !started}
+    {#if quiet}
+      <!-- The video is hidden from assistive tech while at rest, so the tile
+           is announced once, as this button. -->
       <button
         type="button"
-        class="group absolute inset-0 h-full w-full cursor-pointer"
+        class="group/tile absolute inset-0 h-full w-full cursor-pointer"
         aria-label="Play video: {title}"
         onclick={start}
       >

@@ -67,8 +67,9 @@ describe("VideoGrid slice", () => {
     const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
     expect(container.querySelector("video")).not.toBeNull();
     // A file tile has its own play button since 2026-12-14, so "no button" no
-    // longer tells the two apart; the YouTube tile's thumbnail does.
-    expect(container.querySelector('img[src*="ytimg.com"]')).toBeNull();
+    // longer tells the two apart. A YouTube tile is a button holding its
+    // poster <img> (or, played, an iframe); a file tile's button holds none.
+    expect(container.querySelector("iframe, button img")).toBeNull();
   });
 
   // A video's frame takes the video's own shape, so a portrait is never

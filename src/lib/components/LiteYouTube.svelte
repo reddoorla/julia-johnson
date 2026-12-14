@@ -43,7 +43,7 @@
   {:else}
     <button
       type="button"
-      class="group absolute inset-0 h-full w-full cursor-pointer"
+      class="group/tile absolute inset-0 h-full w-full cursor-pointer"
       aria-label="Play video: {title}"
       onclick={async () => {
         playing = true;

@@ -3,7 +3,10 @@ import { render, cleanup, fireEvent } from "@testing-library/svelte";
 import { tick } from "svelte";
 import NativeVideo from "./NativeVideo.svelte";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("NativeVideo captions", () => {
   it("carries a captions track when a captions file is set", () => {
@@ -44,9 +47,11 @@ describe("NativeVideo captions", () => {
 describe("NativeVideo in a gallery", () => {
   const props = { src: "https://example.com/fixture.mp4", title: "Fixture native video" };
 
-  it("has no controls at rest, and a named play button", () => {
+  it("has no controls at rest, and a named play button announced once", () => {
     const { container, getByRole } = render(NativeVideo, { ...props, gallery: true });
-    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(false);
+    const video = container.querySelector("video");
+    expect(video?.hasAttribute("controls")).toBe(false);
+    expect(video?.getAttribute("aria-hidden")).toBe("true");
     expect(getByRole("button", { name: "Play video: Fixture native video" })).toBeTruthy();
   });
 
@@ -65,10 +70,12 @@ describe("NativeVideo in a gallery", () => {
     const video = container.querySelector("video");
     expect(play).toHaveBeenCalledTimes(1);
     expect(video?.hasAttribute("controls")).toBe(true);
+    expect(video?.hasAttribute("aria-hidden")).toBe(false);
     expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
-    play.mockRestore();
   });
 
+  // Guards the swallowed rejection: without the catch, vitest fails the run on
+  // an unhandled rejection.
   it("keeps its controls when the press cannot play the file", async () => {
     const play = vi
       .spyOn(HTMLMediaElement.prototype, "play")
@@ -76,8 +83,8 @@ describe("NativeVideo in a gallery", () => {
     const { container, getByRole } = render(NativeVideo, { ...props, gallery: true });
     await fireEvent.click(getByRole("button", { name: "Play video: Fixture native video" }));
     await tick();
+    expect(play).toHaveBeenCalledTimes(1);
     expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
-    play.mockRestore();
   });
 
   it("outside a gallery (the reel) has its controls from the start and no overlay", () => {
