@@ -27,7 +27,7 @@ test(
       .locator("main div:has(> video):has(> button) > video")
       .first()
       .getAttribute("aria-label");
-    const video = page.locator(`main video[aria-label="${title?.replace(/"/g, '\\"')}"]`);
+    const video = page.locator("main video").and(page.getByLabel(title!, { exact: true }));
     const play = page.getByRole("button", { name: `Play video: ${title}`, exact: true });
     await expect(play).toBeVisible();
     await expect(video).not.toHaveAttribute("controls");
