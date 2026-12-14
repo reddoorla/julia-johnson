@@ -27,7 +27,12 @@ const scrollsSideways = (page: Page) =>
 // is the screen's.
 const CASES = [
   { path: "/producing/ho2k", title: "main h1 [data-case-name]", widths: [1280, 320] },
-  { path: "/producing", title: "main li a[href^='/producing/'] [data-case-name]", widths: [320] },
+  // The lead card (first li) uses the h1's step (type-display), so the card case targets a non-lead card.
+  {
+    path: "/producing",
+    title: "main li:not(:first-child) a[href^='/producing/'] [data-case-name]",
+    widths: [320],
+  },
 ];
 
 for (const { path, title, widths } of CASES) {
