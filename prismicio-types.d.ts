@@ -46,7 +46,7 @@ type ContentRelationshipFieldWithData<
 		>
 }[Exclude<TCustomType[number], string>["id"]];
 
-type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | LeadTextSlice | RichTextSlice
+type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | RichTextSlice
 
 /**
  * Content for Case study documents
@@ -201,7 +201,7 @@ interface FormRepliesDocumentData {
  */
 export type FormRepliesDocument<Lang extends string = string> = prismic.PrismicDocumentWithoutUID<Simplify<FormRepliesDocumentData>, "form_replies", Lang>;
 
-type PageDocumentDataSlicesSlice = LeadTextSlice | TextColumnsSlice | AccordionSlice | RichTextSlice | HeroSlice | MediaTextSlice | SectionGridSlice | TestimonialSlice | CtaBannerSlice | ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice
+type PageDocumentDataSlicesSlice = RichTextSlice | ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice
 
 /**
  * Content for Page documents
@@ -1150,7 +1150,7 @@ export interface ReelVideoSliceDefaultPrimary {
  * Default variation for ReelVideo Slice
  *
  * - **API ID**: `default`
- * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Description**: A single click-to-play video in a white frame (the home reel)
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type ReelVideoSliceDefault = prismic.SharedSliceVariation<"default", Simplify<ReelVideoSliceDefaultPrimary>, never>;
@@ -1164,7 +1164,7 @@ type ReelVideoSliceVariation = ReelVideoSliceDefault
  * ReelVideo Shared Slice
  *
  * - **API ID**: `reel_video`
- * - **Description**: A single click-to-play video in a bone frame (the home reel)
+ * - **Description**: A single click-to-play video in a white frame (the home reel)
  * - **Documentation**: https://prismic.io/docs/slices
  */
 export type ReelVideoSlice = prismic.SharedSlice<"reel_video", ReelVideoSliceVariation>;

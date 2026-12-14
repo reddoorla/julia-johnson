@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import { createRawSnippet } from "svelte";
-import ContentWidth from "./ContentWidth.svelte";
+import ContentWidth, { edgeWidth } from "./ContentWidth.svelte";
 
 class FakeIntersectionObserver {
   callback: IntersectionObserverCallback;
@@ -59,4 +59,23 @@ describe("ContentWidth", () => {
     expect(inner.style.opacity).toBe("");
     expect(inner.style.transform).toBe("");
   });
+});
+
+// reddoorla/julia-johnson#31: the edge fade must cover exactly the margin the
+// content's box leaves, at every width. jsdom lays nothing out, so the
+// expectation is the box's classes read the way a browser resolves them,
+// written independently of the component's branches: the fade's maths had a
+// fourth case (`(w - 1220) / 2` up to its 1340) that the CSS never draws.
+describe("ContentWidth's edge fade", () => {
+  // The box's own left margin, from its classes, as a browser resolves them:
+  // below xl, `mx-[4%]` and `w-[92%]` capped at 1220px, left-aligned by its
+  // 4% margin; from xl, `xl:mx-auto` centres `w-[92%]` capped at 1440px.
+  const XL = 1280; // Tailwind v4's xl: 80rem at the 16px root.
+  const drawnMargin = (w: number) => (w < XL ? w * 0.04 : (w - Math.min(w * 0.92, 1440)) / 2);
+
+  for (const w of [390, 900, 1279, 1280, 1300, 1330, 1339, 1340, 1440, 1600, 1920]) {
+    it(`is the content's margin at ${w}px`, () => {
+      expect(edgeWidth(w)).toBeCloseTo(drawnMargin(w), 5);
+    });
+  }
 });

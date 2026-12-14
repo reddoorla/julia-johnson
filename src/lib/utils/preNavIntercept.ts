@@ -19,6 +19,28 @@ export interface PreNavState {
   reducedMotion?: boolean;
 }
 
+/** A pathname without its trailing slash; the root stays `/`. */
+const trimSlash = (pathname: string) => pathname.replace(/(.)\/+$/, "$1");
+
+/**
+ * Whether two pathnames name the same page: `/about` and `/about/` do
+ * (julia-johnson#47). The nav's current-page mark and its menu's "this link
+ * goes nowhere new" both ask this, as the page swap does below.
+ */
+export function samePath(a: string, b: string): boolean {
+  return trimSlash(a) === trimSlash(b);
+}
+
+/**
+ * Whether `pathname` is a page under `section` (`/producing/ho2k` under
+ * `/producing`), not the section itself and not a page that only shares its
+ * prefix (`/producingx`).
+ */
+export function underPath(pathname: string, section: string): boolean {
+  const s = trimSlash(section);
+  return s !== "/" && trimSlash(pathname).startsWith(`${s}/`);
+}
+
 /**
  * Decides whether `PreNavTransition` should cancel a navigation and re-issue
  * it after the fade. Everything the browser (or SvelteKit) handles better on
@@ -31,7 +53,8 @@ export interface PreNavState {
  * - unloading navigations: cancel() there triggers the browser's
  *   "leave site?" dialog.
  * - external / unmatched URLs (no route id): full page load, nothing to fade.
- * - same-pathname navs (hash links, query-only changes): no page change to
+ * - same-pathname navs (hash links, query-only changes, and a trailing slash:
+ *   `/about` and `/about/` are one page, julia-johnson#47): no page change to
  *   mask.
  * - our own deferred goto arriving at its target: intercepting again would
  *   loop forever.
@@ -40,7 +63,7 @@ export function shouldIntercept(nav: NavigationLike, state: PreNavState = {}): b
   if (state.reducedMotion) return false;
   if (nav.willUnload || nav.type === "popstate") return false;
   if (!nav.to?.route.id) return false;
-  if (nav.from && nav.to.url.pathname === nav.from.url.pathname) return false;
+  if (nav.from && samePath(nav.to.url.pathname, nav.from.url.pathname)) return false;
   if (state.pendingHref === nav.to.url.href) return false;
   return true;
 }

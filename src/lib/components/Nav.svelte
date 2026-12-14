@@ -5,6 +5,7 @@
   import { afterNavigate } from "$app/navigation";
   import { tick } from "svelte";
   import { trapFocus } from "$lib/actions/trapFocus";
+  import { samePath, underPath } from "$lib/utils/preNavIntercept";
   import { fade } from "$lib/transitions";
   import ThemeToggle from "./ThemeToggle.svelte";
   import type { NavItem, NavLogo } from "$lib/site-config";
@@ -27,9 +28,28 @@
     /** The site logo (resolved from site-config): her name set in the
      * display face (`text`), or an image (`url`); falls back to "Logo". */
     logo?: NavLogo;
+    /** The page's pathname (the layout passes `page.url.pathname`), so the
+     * tab for the page showing is marked `aria-current` (julia-johnson#40). */
+    currentPath?: string;
   }
 
-  let { navLinks = [], items = [], logo }: Props = $props();
+  let { navLinks = [], items = [], logo, currentPath }: Props = $props();
+
+  /** `aria-current` for a tab: "page" on its own page (a trailing slash is the
+   *  same page, julia-johnson#47), "true" on a page under it, as a case study
+   *  sits under Producing: there the tab marks the section, and nothing in the
+   *  nav claims to be the page. Styled by its attribute (`aria-[current]:`),
+   *  ink and underlined like every link on the sheet in force (the operator,
+   *  2026-12-08: links and the current nav item are ink, no accent colour). */
+  const currentFor = (href: string | undefined): "page" | "true" | undefined => {
+    if (!href || !href.startsWith("/") || currentPath === undefined) return undefined;
+    if (samePath(href, currentPath)) return "page";
+    if (underPath(currentPath, href)) return "true";
+    return undefined;
+  };
+
+  /** The current tab's mark: an underline, under the capitals. */
+  const CURRENT = "aria-[current]:underline aria-[current]:underline-offset-8";
 
   let isMenuOpen = $state(false);
   let openButtonEl = $state<HTMLButtonElement>();
@@ -77,16 +97,22 @@
       (link.target && link.target !== "_self") ||
       link.hasAttribute("download") ||
       link.origin !== location.origin ||
-      link.pathname === location.pathname;
+      samePath(link.pathname, location.pathname);
     if (elsewhere) closeMenu();
     else pendingHref = link.getAttribute("href");
   };
 
   /** The tapped link underlined and the rest dimmed, while its page loads.
-   *  60%, not less: her ink at 60% on the menu's white is 4.42:1, so a link
-   *  that can still be tapped stays readable (at 40% it was 2.46:1, round 2).
-   *  Forced colours drop the dim. One opacity class per state, so a child
-   *  link's own 80% is replaced rather than fought over. */
+   *  60%, not less: her ink at 60% on the menu's ground is 4.41:1 on Day's
+   *  white (passing the 3:1 large-text bar at 36px/500) and 6.76:1 on Night's
+   *  ground #1f1e1a, so a link that can still be tapped
+   *  stays readable (at 40% it was 2.46:1 on white, round 2). The page being
+   *  left loses its current-page underline meanwhile, so only the tapped link
+   *  is underlined. The large-text bar covers only the 36px top-level items:
+   *  a body-size navLinks or dropdown child link would be 4.41:1 on Day, under
+   *  4.5:1. Her menu renders none today (#130 if one is added). Forced
+   *  colours drop the dim. One opacity class per state,
+   *  so a child link's own 80% is replaced rather than fought over. */
   const pendingClass = (href: string | undefined, rest = "") =>
     pendingHref === null
       ? rest
@@ -169,7 +195,7 @@
 
     <div class="hidden items-center gap-8 lg:flex">
       {#each navLinks as link (link.href)}
-        <a href={link.href}>{link.text}</a>
+        <a href={link.href} class={CURRENT} aria-current={currentFor(link.href)}>{link.text}</a>
       {/each}
     </div>
 
@@ -191,42 +217,50 @@
     {/if}
   </nav>
 {:else}
-  <!-- site-config (#71) chrome: logo + dropdown nav. -->
+  <!-- site-config (#71) chrome: logo + dropdown nav. The bar is the page's
+       own ground with ink, black with white on Night and white with black on
+       Day, as the brand sheet draws it (the operator, 2026-12-14: "add a dark
+       nav"; it was white in both themes until julia-johnson#48). The bar runs
+       full-bleed; its row sits in the content's column (max-w-7xl and the same
+       gutters), so the wordmark shares the content's left edge and the last
+       item its right edge at every width (julia-johnson#35: at 1440 the
+       wordmark was at 32px and the content at 104.5px). -->
   <nav
     data-swap-keep="nav"
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between border-b border-line bg-background/95 px-5 py-3 text-primary backdrop-blur-sm md:px-8"
+    class="fixed top-0 left-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
   >
-    <!-- The bar keeps the height her logotype image gave it (1501×462 at 150px
+    <div class="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 md:px-8">
+      <!-- The bar keeps the height her logotype image gave it (1501×462 at 150px
          wide, 220px from lg: 46.17px and 67.71px tall), so <main>'s top
          padding, the scroll padding and every page under it stay where they
          were when the logo became type. -->
-    <a
-      href="/"
-      aria-label={logo && "text" in logo ? `${logo.text}, home` : undefined}
-      class="flex items-center text-lg font-bold {logo && 'text' in logo
-        ? 'min-h-[46.17px] lg:min-h-[67.71px]'
-        : ''}"
-    >
-      {#if logo && "text" in logo}
-        <!-- Her name in the display face, in capitals by transform. The link
+      <a
+        href="/"
+        aria-label={logo && "text" in logo ? `${logo.text}, home` : undefined}
+        class="flex items-center text-lg font-bold {logo && 'text' in logo
+          ? 'min-h-[46.17px] lg:min-h-[67.71px]'
+          : ''}"
+      >
+        {#if logo && "text" in logo}
+          <!-- Her name in the display face, in capitals by transform. The link
              is named "Julia Johnson, home" in her case: Chrome would put the
              transform's capitals into a name from content. The name still
              holds her visible words (WCAG 2.5.3). -->
-        <span class="type-logo" data-wordmark>{logo.text}</span>
-      {:else if logo}
-        <img
-          src={logo.url}
-          alt="Home"
-          class="nav-wordmark h-auto w-[150px] lg:w-[220px]"
-          style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
-        />
-      {:else}
-        Logo
-      {/if}
-    </a>
+          <span class="type-logo" data-wordmark>{logo.text}</span>
+        {:else if logo}
+          <img
+            src={logo.url}
+            alt="Home"
+            class="nav-wordmark h-auto w-[150px] lg:w-[220px]"
+            style={logo.maxWidth ? `max-width:${logo.maxWidth}` : undefined}
+          />
+        {:else}
+          Logo
+        {/if}
+      </a>
 
-    {#if items.length > 0}
-      <!-- The tabs are set in capitals (Julia, 2026-12-08), by transform on the
+      {#if items.length > 0}
+        <!-- The tabs are set in capitals (Julia, 2026-12-08), by transform on the
            links that render. Like the logo, each is named in her own case:
            Chrome would put the transform's capitals into a name from content.
            Desktop: inline top items. An item with children is a disclosure —
@@ -234,70 +268,84 @@
            for pointer/keyboard-tab users. Keyed by index: nav labels/hrefs aren't
            unique (two "" heading hrefs or repeated labels would collide and Svelte
            throws each_key_duplicate at hydration). -->
-      <ul class="hidden items-center gap-8 lg:flex">
-        {#each items as item, i (i)}
-          {#if item.children && item.children.length > 0}
-            <li class="group relative">
-              <button
-                type="button"
-                class="flex items-center gap-1"
-                aria-expanded={openDesktopIndex === i}
-                aria-controls="nav-dropdown-{i}"
-                onclick={() => (openDesktopIndex = openDesktopIndex === i ? null : i)}
-                onkeydown={(e) => {
-                  if (e.key === "Escape") openDesktopIndex = null;
-                }}
-              >
-                {item.label}
-                <ChevronDown size={16} aria-hidden="true" />
-              </button>
-              <ul
-                id="nav-dropdown-{i}"
-                class="absolute top-full left-0 flex min-w-48 flex-col gap-1 bg-background p-2 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
-                class:invisible={openDesktopIndex !== i}
-                class:opacity-0={openDesktopIndex !== i}
-              >
-                {#each item.children as child, ci (ci)}
-                  <li>
-                    {#if child.href}
-                      <a href={child.href} class="block px-3 py-2 hover:opacity-70">
-                        {child.label}
-                      </a>
-                    {:else}
-                      <span class="block px-3 py-2">{child.label}</span>
-                    {/if}
-                  </li>
-                {/each}
-              </ul>
-            </li>
-          {:else if item.href}
-            <li><a href={item.href} class="type-nav" aria-label={item.label}>{item.label}</a></li>
-          {:else}
-            <li><span>{item.label}</span></li>
-          {/if}
-        {/each}
-        <!-- Night and Day: the last item, in the bar from lg; the phone menu
+        <ul class="hidden items-center gap-8 lg:flex">
+          {#each items as item, i (i)}
+            {#if item.children && item.children.length > 0}
+              <li class="group relative">
+                <button
+                  type="button"
+                  class="flex items-center gap-1"
+                  aria-expanded={openDesktopIndex === i}
+                  aria-controls="nav-dropdown-{i}"
+                  onclick={() => (openDesktopIndex = openDesktopIndex === i ? null : i)}
+                  onkeydown={(e) => {
+                    if (e.key === "Escape") openDesktopIndex = null;
+                  }}
+                >
+                  {item.label}
+                  <ChevronDown size={16} aria-hidden="true" />
+                </button>
+                <ul
+                  id="nav-dropdown-{i}"
+                  class="absolute top-full left-0 flex min-w-48 flex-col gap-1 bg-ground p-2 shadow-lg transition-opacity group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                  class:invisible={openDesktopIndex !== i}
+                  class:opacity-0={openDesktopIndex !== i}
+                >
+                  {#each item.children as child, ci (ci)}
+                    <li>
+                      {#if child.href}
+                        <a
+                          href={child.href}
+                          class="block px-3 py-2 hover:opacity-70 {CURRENT}"
+                          aria-current={currentFor(child.href)}
+                        >
+                          {child.label}
+                        </a>
+                      {:else}
+                        <span class="block px-3 py-2">{child.label}</span>
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              </li>
+            {:else if item.href}
+              <li>
+                <a
+                  href={item.href}
+                  class="type-nav {CURRENT}"
+                  aria-label={item.label}
+                  aria-current={currentFor(item.href)}
+                >
+                  {item.label}
+                </a>
+              </li>
+            {:else}
+              <li><span>{item.label}</span></li>
+            {/if}
+          {/each}
+          <!-- Night and Day: the last item, in the bar from lg; the phone menu
              has its own below. -->
-        <li class="-ml-2"><ThemeToggle /></li>
-      </ul>
+          <li class="-ml-2"><ThemeToggle /></li>
+        </ul>
 
-      {#if !isMenuOpen}
-        <button
-          bind:this={openButtonEl}
-          type="button"
-          class="group flex min-h-11 min-w-11 items-center justify-center lg:hidden"
-          onclick={openMenu}
-          aria-label="Open menu"
-          aria-expanded={isMenuOpen}
-          aria-controls={MENU_ID}
-          {...pressProps("trigger")}
-        >
-          <span class={ICON_GLYPH}>
-            <Menu size={24} />
-          </span>
-        </button>
+        {#if !isMenuOpen}
+          <button
+            bind:this={openButtonEl}
+            type="button"
+            class="group flex min-h-11 min-w-11 items-center justify-center lg:hidden"
+            onclick={openMenu}
+            aria-label="Open menu"
+            aria-expanded={isMenuOpen}
+            aria-controls={MENU_ID}
+            {...pressProps("trigger")}
+          >
+            <span class={ICON_GLYPH}>
+              <Menu size={24} />
+            </span>
+          </button>
+        {/if}
       {/if}
-    {/if}
+    </div>
   </nav>
 {/if}
 
@@ -311,7 +359,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-background text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-8 bg-ground text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -339,7 +387,12 @@
       <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
-        <a href={link.href} class="px-4 py-3{pendingClass(link.href)}" onclick={closeForLink}>
+        <a
+          href={link.href}
+          class="px-4 py-3 {pendingHref === null ? CURRENT : ''}{pendingClass(link.href)}"
+          aria-current={currentFor(link.href)}
+          onclick={closeForLink}
+        >
           {link.text}
         </a>
       {/each}
@@ -350,7 +403,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-background py-20 text-primary lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-ground py-20 text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -395,7 +448,11 @@
                 {#if child.href}
                   <a
                     href={child.href}
-                    class="px-4 py-2{pendingClass(child.href, ' opacity-80')}"
+                    class="px-4 py-2 {pendingHref === null ? CURRENT : ''}{pendingClass(
+                      child.href,
+                      ' opacity-80',
+                    )}"
+                    aria-current={currentFor(child.href)}
                     onclick={closeForLink}
                   >
                     {child.label}
@@ -409,10 +466,12 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity{pendingClass(
-              item.href,
-            )}"
+            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
+            null
+              ? CURRENT
+              : ''}{pendingClass(item.href)}"
             aria-label={item.label}
+            aria-current={currentFor(item.href)}
             onclick={closeForLink}
           >
             {item.label}
