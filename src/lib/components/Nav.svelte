@@ -385,7 +385,7 @@
       {#each navLinks as link (link.href)}
         <a
           href={link.href}
-          class="px-4 py-3 {CURRENT}{pendingClass(link.href)}"
+          class="px-4 py-3 {pendingHref === null ? CURRENT : ''}{pendingClass(link.href)}"
           aria-current={currentFor(link.href)}
           onclick={closeForLink}
         >
@@ -444,7 +444,10 @@
                 {#if child.href}
                   <a
                     href={child.href}
-                    class="px-4 py-2 {CURRENT}{pendingClass(child.href, ' opacity-80')}"
+                    class="px-4 py-2 {pendingHref === null ? CURRENT : ''}{pendingClass(
+                      child.href,
+                      ' opacity-80',
+                    )}"
                     aria-current={currentFor(child.href)}
                     onclick={closeForLink}
                   >
@@ -459,9 +462,10 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity {CURRENT}{pendingClass(
-              item.href,
-            )}"
+            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
+            null
+              ? CURRENT
+              : ''}{pendingClass(item.href)}"
             aria-label={item.label}
             aria-current={currentFor(item.href)}
             onclick={closeForLink}

@@ -127,6 +127,11 @@ const measureBar = (page: Page, root: string, ring = "") =>
   );
 
 test.describe("the nav is readable on its own ground", () => {
+  // The ring is read the instant a link takes focus. The shared harness forces
+  // "reduce", and under it app.css sets transition-duration to 0.01ms, so the
+  // outline starts a real transition and a same-frame read returns its first
+  // value (3px, currentColor), not the ring the sheet draws. Read at rest.
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
   for (const theme of ["night", "day"] as const) {
     test(
       `in ${theme}: links 4.5:1, the toggle and the focus ring 3:1, bar and phone menu`,

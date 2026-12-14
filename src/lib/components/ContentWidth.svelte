@@ -1,13 +1,11 @@
 <script lang="ts" module>
+  /** The column that holds a page's content at the site's width. With
+   *  `edgeFadeColor` set, it fades each side into that colour, so the content
+   *  does not end in a hard edge. */
   // Width constants mirror the inline classes below; change them here if the
   // content max-width changes so the edge fade math stays in sync.
   const CONTAINER_MAX_MD = 1220;
   const CONTAINER_MAX_XL = 1440;
-  /** Where `xl:` starts: Tailwind v4's 80rem, which app.css leaves as it is.
-   *  It said 1340, the v3 `--screen-xl` the starter named and v4 never read,
-   *  so between 1326 and 1340 the fade was 2 to 9px off what the CSS drew
-   *  (reddoorla/julia-johnson#31). */
-  const XL_BREAKPOINT = 1280;
   const SIDE_MARGIN_RATIO = 0.04;
 
   /** The width of each edge fade at viewport width `w`: the margin the
@@ -17,7 +15,6 @@
     const xlCenteredAt = CONTAINER_MAX_XL / (1 - 2 * SIDE_MARGIN_RATIO);
 
     if (w < mdCenteredAt) return w * SIDE_MARGIN_RATIO;
-    if (w < XL_BREAKPOINT) return (w - CONTAINER_MAX_MD) / 2;
     if (w < xlCenteredAt) return w * SIDE_MARGIN_RATIO;
     return (w - CONTAINER_MAX_XL) / 2;
   }
