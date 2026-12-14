@@ -108,7 +108,10 @@
    *  ground #1f1e1a, so a link that can still be tapped
    *  stays readable (at 40% it was 2.46:1 on white, round 2). The page being
    *  left loses its current-page underline meanwhile, so only the tapped link
-   *  is underlined. Forced colours drop the dim. One opacity class per state,
+   *  is underlined. The large-text bar covers only the 36px top-level items:
+   *  a body-size navLinks or dropdown child link would be 4.41:1 on Day, under
+   *  4.5:1. Her menu renders none today (#130 if one is added). Forced
+   *  colours drop the dim. One opacity class per state,
    *  so a child link's own 80% is replaced rather than fought over. */
   const pendingClass = (href: string | undefined, rest = "") =>
     pendingHref === null
