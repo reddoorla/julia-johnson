@@ -38,7 +38,9 @@ test("at 390 on /about, while Producing loads from the menu, only Producing is u
   );
   await menu.getByRole("link", { name: "Producing", exact: true }).click();
   // The menu says the tap was taken: the pending label is up while the data loads.
-  await expect(menu.getByRole("status")).toContainText("Opening Producing");
+  await expect(page.getByRole("status").filter({ hasText: "Opening" })).toContainText(
+    "Opening Producing",
+  );
 
   const underlined = await menu
     .getByRole("link")

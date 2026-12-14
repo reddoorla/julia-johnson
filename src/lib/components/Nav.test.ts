@@ -239,14 +239,15 @@ describe("Nav — navLinks (per-route override) mode", () => {
     expect(document.activeElement).toBe(getByLabelText("Close menu"));
   });
 
-  it("wraps Tab from the last link back to the close button", async () => {
+  it("wraps Tab from the last control back to the close button", async () => {
     const { getByLabelText, getByRole } = render(Nav, { navLinks });
     await fireEvent.click(getByLabelText("Open menu"));
     await frame();
 
+    // The last focusable control, whatever it is (the theme toggle, since #50).
     const dialog = getByRole("dialog");
-    const links = Array.from(dialog.querySelectorAll("a"));
-    const last = links[links.length - 1];
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>("a, button"));
+    const last = controls[controls.length - 1];
     last.focus();
 
     const e = new KeyboardEvent("keydown", {
@@ -289,6 +290,57 @@ describe("Nav — navLinks (per-route override) mode", () => {
 
     expect(queryByRole("dialog")).toBeNull();
   });
+});
+
+// julia-johnson#50: the navLinks chrome had no Night and Day switch, in the
+// bar or in its menu, while the site-config chrome has one in both.
+describe("Nav — navLinks mode carries the theme switch", () => {
+  it("in the bar and in the phone menu", async () => {
+    const { container, getByLabelText, getByRole } = render(Nav, { navLinks });
+    const bar = container.querySelector("nav")!;
+    expect(bar.querySelectorAll('button[aria-label="Light theme"]')).toHaveLength(1);
+    await fireEvent.click(getByLabelText("Open menu"));
+    expect(getByRole("dialog").querySelectorAll('button[aria-label="Light theme"]')).toHaveLength(
+      1,
+    );
+  });
+});
+
+// julia-johnson#52 (2): a menu link to another page keeps the menu up while
+// that page loads, with a status naming it. Escape (or the Close) during the
+// load closed the menu and took the status with it, so the site later moved
+// with nothing said in between. The status now outlives the menu until the
+// page arrives.
+describe("Nav — a page still loading after the menu closes", () => {
+  const herItems = [
+    { label: "About", href: "/about" },
+    { label: "Producing", href: "/producing" },
+  ];
+  // jsdom implements no navigation: stop the default after Nav has seen the click.
+  const stopNavigation = (e: Event) => e.preventDefault();
+  beforeEach(() => window.addEventListener("click", stopNavigation));
+  afterEach(() => window.removeEventListener("click", stopNavigation));
+
+  for (const way of ["Escape", "the Close button"] as const) {
+    it(`still says which page is on its way after ${way} closes the menu`, async () => {
+      const { getByLabelText, getByRole, queryByRole, getAllByRole } = render(Nav, {
+        items: herItems,
+        currentPath: "/about",
+      });
+      await fireEvent.click(getByLabelText("Open menu"));
+      await frame();
+      const producing = Array.from(getByRole("dialog").querySelectorAll("a")).find(
+        (a) => a.getAttribute("aria-label") === "Producing",
+      )!;
+      await fireEvent.click(producing);
+      const said = () => getAllByRole("status").map((el) => el.textContent?.trim());
+      expect(said()).toContain("Opening Producing…");
+      if (way === "Escape") await fireEvent.keyDown(getByRole("dialog"), { key: "Escape" });
+      else await fireEvent.click(getByLabelText("Close menu"));
+      expect(queryByRole("dialog")).toBeNull();
+      expect(said()).toContain("Opening Producing…");
+    });
+  }
 });
 
 // The trigger unmounts while the menu is open and the overlay renders its own

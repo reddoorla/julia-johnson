@@ -66,9 +66,12 @@
     closedForNavigation = false;
     isMenuOpen = true;
   };
+  // The pending page (below) is not cleared here: closed by Escape or the
+  // Close while that page loads, the menu goes, but the page is still on its
+  // way, and the status saying so (outside the menu) stays until it arrives
+  // (julia-johnson#52). afterNavigate clears it.
   const closeMenu = () => {
     isMenuOpen = false;
-    pendingHref = null;
     openMobileIndex = null;
   };
 
@@ -197,6 +200,8 @@
       {#each navLinks as link (link.href)}
         <a href={link.href} class={CURRENT} aria-current={currentFor(link.href)}>{link.text}</a>
       {/each}
+      <!-- Night and Day, as in the site-config bar (julia-johnson#50). -->
+      <ThemeToggle />
     </div>
 
     {#if !isMenuOpen}
@@ -349,6 +354,14 @@
   </nav>
 {/if}
 
+<!-- Says which page is on its way while it loads; aria-busy alone gave a
+     screen reader nothing (julia-johnson#44 review, round 2). Outside the menu,
+     so a menu closed by Escape or its Close while the page loads does not take
+     the news with it: the site would then move with nothing said in between
+     (julia-johnson#52). Always rendered, so the live region exists before its
+     text changes. -->
+<p class="sr-only" role="status">{pendingLabel}</p>
+
 {#if isMenuOpen}
   <!-- The open trigger above unmounts while the menu is open, so the element
        trapFocus captured is detached by close time — `restoreFocus` hands it
@@ -371,7 +384,7 @@
     >
       <button
         type="button"
-        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="menu-close group fixed right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -382,9 +395,6 @@
           <X size={24} />
         </span>
       </button>
-      <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
-      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
         <a
@@ -396,6 +406,7 @@
           {link.text}
         </a>
       {/each}
+      <ThemeToggle />
     </div>
   {:else}
     <div
@@ -413,9 +424,13 @@
         restoreFocus: () => (closedForNavigation ? null : openButtonEl),
       }}
     >
+      <!-- Fixed, not absolute: in the menu's own scroller the Close moved left
+           by the menu's scrollbar and scrolled away with the links (at 320×400
+           with a 24px default, its bottom went to -38px; julia-johnson#52).
+           Its top is .menu-close's, below. -->
       <button
         type="button"
-        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="menu-close group fixed right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -426,9 +441,6 @@
           <X size={24} />
         </span>
       </button>
-      <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
-      <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -466,7 +478,7 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
+            class="menu-item px-4 py-2 font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
             null
               ? CURRENT
               : ''}{pendingClass(item.href)}"
@@ -495,5 +507,28 @@
     .nav-wordmark {
       filter: invert(1);
     }
+  }
+
+  /* The phone menu's items are her 36px (text-4xl at a 16px default), but
+     never wider than a narrow screen allows: at 320 wide with a reader's 24px
+     default, 2.25rem was 54px and "PRODUCING" ran from -44px to 349px in a
+     305px menu, its first letter cut off where a centred column cannot scroll
+     back to it (julia-johnson#52). Floored at 36px, so a 16px default renders
+     exactly as before at every width, and 9vw lets a larger default grow
+     only as far as the screen has room: at 320 the word is 36px and fits. */
+  /* The Close sits exactly over the Open it replaces, at any default size.
+     The Open is centred in the bar's row: 0.75rem of padding, then the
+     taller of the logo's 46.17px and the 2.75rem button. So the Close's top
+     is the padding plus whatever the row is taller than the button by:
+     13.085px at a 16px default (the 0.8125rem it had), 18px at 24px.
+     0.8125rem alone put it 1.5px low at 24px, as the row does not scale
+     the logo's px (julia-johnson#52). */
+  .menu-close {
+    top: calc(0.75rem + max(0px, 23.085px - 1.375rem));
+  }
+
+  .menu-item {
+    font-size: min(2.25rem, max(36px, 9vw));
+    line-height: calc(2.5 / 2.25);
   }
 </style>
