@@ -19,11 +19,15 @@
     </h2>
   {/if}
   {#if credits.length}
+    <!-- Each credit spans two of the list's rows, its label's and its name's,
+         and shares them with its neighbours (a subgrid): a label that wraps
+         to two lines moves every name in its row down together, so no name
+         sits below the one beside it (#33). -->
     <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {#each credits as credit, i (i)}
-        <div>
+        <div class="row-span-2 grid grid-rows-subgrid gap-y-1">
           <dt class="type-kicker text-ink-muted">{credit.role}</dt>
-          <dd class="mt-1">{credit.name}</dd>
+          <dd>{credit.name}</dd>
         </div>
       {/each}
     </dl>
