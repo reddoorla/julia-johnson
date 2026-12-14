@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import { withDefaultFontSize } from "./font-size";
 
 // The About page set in the brand sheet's type scale (tokens.json, approved
 // 2026-12-01). Computed sizes and families are design values, so this is
@@ -21,14 +22,7 @@ const openAbout = async (page: Page, width: number) => {
 // rule that were pinned here moved to type-system.spec.ts, which measures her
 // spec (titles may wrap between words, never mid-word).
 const titles = ["Creative Producer.", "Experiential Producer.", "Visionary & Doer."];
-// A reader's larger default font size (round 3). A root style would move rem
-// but not the rem media queries, which read the browser's default, so the
-// default itself is set, through Chromium's DevTools protocol.
-const withDefaultFontSize = async (page: Page, browserName: string, size: number) => {
-  test.skip(browserName !== "chromium", "sets the default font size through CDP");
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Page.setFontSizes", { fontSizes: { standard: size } });
-};
+// A reader's larger default font size (round 3): ./font-size.ts.
 // At 24px (Chrome's "Very large") the display step is 72px and the column
 // cap, 14% of the column, sets the size instead. What must hold is that every
 // line still fits its column: the Range check is the guard. The page-width
