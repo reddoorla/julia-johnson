@@ -6,8 +6,9 @@ import { HYDRATED, HYDRATION_TIMEOUT, asReturningVisitor, isPlaceholderRepo } fr
 // baseline: where the first slice is a band on another ground (House of 2K's
 // title block, on `surface`), "COMMERCIAL & EXPERIENTIAL CAMPAIGN" sat flush
 // on the seam (the operator's screenshot, 2026-12-14). What a visitor sees is
-// a line jammed against an edge, so the contract is relational and holds no
-// design value: the last line of the title ends above the hero's bottom edge.
+// a line jammed against an edge, so the contract is relational: the last line
+// of the title ends above where the next ground starts, by at least half its
+// own height. No px value; the threshold is the text's.
 // Every story is found from the Producing grid, so a new one is checked too.
 test.skip(isPlaceholderRepo, "needs the real Prismic content");
 
@@ -33,19 +34,26 @@ for (const size of [
         const m = await page.evaluate(async () => {
           await document.fonts.ready;
           const h1 = document.querySelector("main header h1")!;
+          const header = h1.closest("header")!;
           // The title's last block: the role line when there is one, else
           // the name.
           const last = h1.querySelector(":scope > span:last-of-type") ?? h1;
-          return {
-            room:
-              h1.closest("header")!.getBoundingClientRect().bottom -
-              last.getBoundingClientRect().bottom,
-          };
+          // Where the next ground starts: the first slice after the header.
+          // The hero ends at its own bottom edge, or at that slice's top if
+          // the slice starts first.
+          const first = header.nextElementSibling;
+          const headerBottom = header.getBoundingClientRect().bottom;
+          const edge = first
+            ? Math.min(headerBottom, first.getBoundingClientRect().top)
+            : headerBottom;
+          const lastRect = last.getBoundingClientRect();
+          return { room: edge - lastRect.bottom, lastHeight: lastRect.height };
         });
+        const half = m.lastHeight / 2;
         expect(
           m.room,
-          `${path}: the title's last line is flush on the hero's edge`,
-        ).toBeGreaterThan(0);
+          `${path}: the title's last line is flush on the next ground: room ${m.room} against half its line ${half}`,
+        ).toBeGreaterThanOrEqual(half);
       }
     },
   );
