@@ -544,13 +544,20 @@
      centred, so equal padding moves nothing while the items fit: a 16px
      default looks as before wherever it fitted. The column is centred with
      `safe center` so an overflowing column starts at the top instead of above
-     it (the 667×375 case, julia-johnson#144 round 1); plain `center` is
-     declared first because Safari 16.4 to 17.5 do not parse `safe center` and
-     would otherwise fall back to `normal`, the top (julia-johnson#144 round 2). */
+     it (the 667×375 case, julia-johnson#144 round 1). Safari 16.4 to 17.5 do
+     not parse `safe center` and would fall back to `normal`, the top, so they
+     get plain `center` from an `@supports not` block. Not a second
+     declaration in this rule: the production minifier (lightningcss) keeps
+     only the last of two, and the fallback never shipped
+     (julia-johnson#144 rounds 2 and 3). */
   .menu-panel {
     padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
-    justify-content: center;
     justify-content: safe center;
+  }
+  @supports not (justify-content: safe center) {
+    .menu-panel {
+      justify-content: center;
+    }
   }
 
   /* The phone menu's items are her 36px (text-4xl at a 16px default), but

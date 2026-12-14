@@ -15,11 +15,14 @@ import {
 
 test.skip(isPlaceholderRepo, "her nav needs the wired repository");
 
-for (const [fontSize, width, height] of [
-  [16, 390, 844],
-  [24, 900, 400],
-  [24, 390, 400],
-  [24, 320, 400],
+// The last field says whether the menu is taller than the screen there, so
+// that row's scrolled half has a scroll to check; a row that stops
+// overflowing fails here instead of silently skipping it.
+for (const [fontSize, width, height, overflows] of [
+  [16, 390, 844, false],
+  [24, 900, 400, true],
+  [24, 390, 400, true],
+  [24, 320, 400, true],
 ] as const)
   test(`at ${width}×${height} with a ${fontSize}px default, the Close is over the Open, scrolled or not`, async ({
     page,
@@ -41,8 +44,10 @@ for (const [fontSize, width, height] of [
     const menu = page.getByRole("dialog", { name: "Menu" });
     const close = menu.getByRole("button", { name: "Close menu" });
     await expect(close).toBeVisible();
-    // A menu that fits (390×844 at 16px) has no scrolled state to check.
-    const overflows = await menu.evaluate((el) => el.scrollHeight > el.clientHeight);
+    expect(
+      await menu.evaluate((el) => el.scrollHeight > el.clientHeight),
+      "the menu is taller than the screen",
+    ).toBe(overflows);
     for (const scrolled of overflows ? [false, true] : [false]) {
       if (scrolled) {
         await menu.evaluate((el) => el.scrollTo({ top: 10_000, behavior: "instant" }));
