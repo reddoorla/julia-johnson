@@ -66,9 +66,12 @@
     closedForNavigation = false;
     isMenuOpen = true;
   };
+  // The pending page (below) is not cleared here: closed by Escape or the
+  // Close while that page loads, the menu goes, and the status saying so goes
+  // with it (it lives inside the dialog, for WebKit's sake). The pending page
+  // is kept: the route announcer speaks it on arrival. afterNavigate clears it.
   const closeMenu = () => {
     isMenuOpen = false;
-    pendingHref = null;
     openMobileIndex = null;
   };
 
@@ -79,8 +82,8 @@
   // one frame (its fade is local to an inner {#if}, so it never plays) and the
   // OLD page showed before the swap began: measured at 390, white menu, then 2
   // frames of the old page, then the fade. While the new page loads, the
-  // tapped link shows it was taken (`pendingHref`, the menu `aria-busy`): on
-  // a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
+  // tapped link shows it was taken (`pendingHref`, and the status in the menu):
+  // on a slow load the menu otherwise sat unchanged and looked dead (julia-johnson#44 review, round 1). A
   // tap that will not navigate here (the page already showing, a modifier or
   // `target` for a new tab, a download, another origin) closes at once, as it
   // always did.
@@ -197,6 +200,8 @@
       {#each navLinks as link (link.href)}
         <a href={link.href} class={CURRENT} aria-current={currentFor(link.href)}>{link.text}</a>
       {/each}
+      <!-- Night and Day, as in the site-config bar (julia-johnson#50). -->
+      <ThemeToggle />
     </div>
 
     {#if !isMenuOpen}
@@ -373,7 +378,7 @@
     >
       <button
         type="button"
-        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="menu-close group fixed right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -384,8 +389,13 @@
           <X size={24} />
         </span>
       </button>
-      <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
+      <!-- Says which page is on its way while it loads; aria-busy alone gave a
+           screen reader nothing (julia-johnson#44 review, round 2). Inside the
+           dialog: WebKit ignores live regions outside an aria-modal dialog that
+           holds focus, so VoiceOver would not speak it (julia-johnson#144
+           review). Only one of the two dialogs is ever rendered. A menu
+           closed mid-load takes this with it; the route announcer speaks the
+           new page on arrival. -->
       <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each navLinks as link (link.href)}
@@ -398,6 +408,7 @@
           {link.text}
         </a>
       {/each}
+      <ThemeToggle />
     </div>
   {:else}
     <div
@@ -405,7 +416,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-ground py-20 text-ink lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -415,9 +426,13 @@
         restoreFocus: () => (closedForNavigation ? null : openButtonEl),
       }}
     >
+      <!-- Fixed, not absolute: in the menu's own scroller the Close moved left
+           by the menu's scrollbar and scrolled away with the links (at 320×400
+           with a 24px default, its bottom went to -38px; julia-johnson#52).
+           Its top is .menu-close's, below. -->
       <button
         type="button"
-        class="group absolute top-[0.8125rem] right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
+        class="menu-close group fixed right-5 flex min-h-11 md:right-8 min-w-11 items-center justify-center"
         onclick={closeMenu}
         aria-label="Close menu"
         aria-expanded={isMenuOpen}
@@ -428,8 +443,6 @@
           <X size={24} />
         </span>
       </button>
-      <!-- Says which page is on its way while it loads; aria-busy alone
-           gave a screen reader nothing (julia-johnson#44 review, round 2). -->
       <p class="sr-only" role="status">{pendingLabel}</p>
 
       {#each items as item, i (i)}
@@ -468,7 +481,7 @@
         {:else if item.href}
           <a
             href={item.href}
-            class="px-4 py-2 text-4xl font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
+            class="menu-item px-4 py-2 font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
             null
               ? CURRENT
               : ''}{pendingClass(item.href)}"
@@ -510,5 +523,54 @@
     .nav-wordmark {
       filter: invert(1);
     }
+  }
+
+  /* The Close sits exactly over the Open it replaces, at any default size.
+     The Open is centred in the bar's row: 0.75rem of padding, then the
+     taller of the logo's 46.17px and the 2.75rem button. So the Close's top
+     is the padding plus whatever the row is taller than the button by:
+     13.085px at a 16px default (the 0.8125rem it had), 18px at 24px.
+     0.8125rem alone put it 1.5px low at 24px, as the row does not scale
+     the logo's px (julia-johnson#52). */
+  .menu-close {
+    top: calc(0.75rem + max(0px, 23.085px - 1.375rem));
+  }
+
+  /* The menu's top and bottom padding reaches just past the Close (its top,
+     above, plus its 2.75rem): 57.1px at a 16px default, 84px at 24px, so the
+     first item always clears it. It was py-20, 5rem, which at a 24px default
+     is 120px a side: at 320×568 the menu held 606px in 568 and scrolled
+     inside itself with a native scrollbar (julia-johnson#52). The column is
+     centred, so equal padding moves nothing while the items fit: a 16px
+     default looks as before wherever it fitted. The column is centred with
+     `safe center` so an overflowing column starts at the top instead of above
+     it (the 667×375 case, julia-johnson#144 round 1). The `@supports not`
+     block is a guard for any browser that rejects `safe center`, which would
+     otherwise fall back to `normal`, the top. Whether one exists is
+     disputed: MDN lists Safari support from 17.6, but WebKit's parser at
+     the Safari 16.4 and 17.5 tags accepts `safe` and lays it out as
+     `center`, as Chrome did before 115 (julia-johnson#144 round 4). A
+     second declaration in this rule would not do: the production minifier
+     (lightningcss) keeps only the last of two (round 3). */
+  .menu-panel {
+    padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
+    justify-content: safe center;
+  }
+  @supports not (justify-content: safe center) {
+    .menu-panel {
+      justify-content: center;
+    }
+  }
+
+  /* The phone menu's items are her 36px (text-4xl at a 16px default), but
+     never wider than a narrow screen allows: at 320 wide with a reader's 24px
+     default, 2.25rem was 54px and "PRODUCING" ran from -44px to 349px in a
+     305px menu, its first letter cut off where a centred column cannot scroll
+     back to it (julia-johnson#52). Floored at 36px, so a 16px default renders
+     exactly as before at every width, and 9vw lets a larger default grow
+     only as far as the screen has room: at 320 the word is 36px and fits. */
+  .menu-item {
+    font-size: min(2.25rem, max(36px, 9vw));
+    line-height: calc(2.5 / 2.25);
   }
 </style>

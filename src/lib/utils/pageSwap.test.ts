@@ -179,6 +179,8 @@ describe("letTapsThrough", () => {
       x <= 100 && y <= 50 ? link : document.querySelector("main a");
     const clicked = vi.fn((e: Event) => e.preventDefault());
     link.addEventListener("click", clicked);
+    const contentClicked = vi.fn((e: Event) => e.preventDefault());
+    document.querySelector("main a")!.addEventListener("click", contentClicked);
     let finish!: () => void;
     const finished = new Promise<void>((r) => (finish = r));
     const transition: SwapTransition = {
@@ -197,7 +199,7 @@ describe("letTapsThrough", () => {
       window.dispatchEvent(new MouseEvent("pointerup", { bubbles: true, ...init }));
       root.dispatchEvent(new MouseEvent("click", { bubbles: true, ...init }));
     };
-    return { transition, clicked, press, release, finish };
+    return { transition, clicked, contentClicked, press, release, finish };
   }
   const tick = () => new Promise((r) => setTimeout(r, 0));
 
@@ -240,6 +242,19 @@ describe("letTapsThrough", () => {
     press({ clientX: 50, clientY: 20, button: 0 });
     release({ clientX: 50, clientY: 20, button: 0 });
     expect(transition.skipTransition).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
+  });
+
+  // A press that starts on the held nav and is dragged onto the content before
+  // release: the click still arrives on <html>, and its point now resolves to
+  // a link of the incoming page the visitor cannot see yet. Only a control
+  // inside the held nav is handed the click (julia-johnson#53).
+  it("hands a press dragged off the nav to nothing on the unseen incoming page", async () => {
+    const { clicked, contentClicked, press, release } = setUp();
+    press({ clientX: 50, clientY: 20, button: 0 });
+    await tick();
+    release({ clientX: 50, clientY: 300, button: 0 });
+    expect(contentClicked).not.toHaveBeenCalled();
     expect(clicked).not.toHaveBeenCalled();
   });
 

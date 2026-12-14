@@ -102,7 +102,9 @@
       if (!reduced) await fadedIn(dialogEl);
       // Closed during the fade-in (a second Escape cannot be held back): it
       // has already cleared the attribute, so leave it cleared (round 1).
-      if (cancelled || !open || closing) return;
+      // The dialog's own state too: an instant close lifts the state itself,
+      // before the close event clears `open` (#67).
+      if (cancelled || !open || closing || !dialogEl?.open) return;
       root().setAttribute(INTRO_ATTR, INTRO_STATE.reel);
     })();
     return () => {
@@ -135,7 +137,22 @@
       // state, not `open`, which waits for the close event (round 7).
       if (!dialogEl?.open) return;
     }
+    closeNow();
+  }
+
+  /** Closes the lightbox in this task and gives the page back at once. The
+   *  intro's state comes off <html> here, not only in onclose a task later:
+   *  in the `mark` state (still fading in) the page under the cover is
+   *  `visibility: hidden`, so a Tab sent right after an instant close found
+   *  nothing focusable and was lost, focus staying on <body>
+   *  (julia-johnson#67: 9 of 20 runs during the fade-in on the production
+   *  build, and 1 of 20 under reduced motion). onclose repeats the clean-up;
+   *  it is idempotent. */
+  function closeNow() {
+    videoEl?.pause();
     dialogEl?.close();
+    root().removeAttribute(INTRO_ATTR);
+    root().style.removeProperty("--intro-fade");
     focusTop();
   }
 
@@ -180,9 +197,7 @@
       // page is inert, so focus() did nothing, and a Tab before the close
       // event reached the footer (round 7). The browser's own close then
       // finds it closed already.
-      videoEl?.pause();
-      dialogEl?.close();
-      focusTop();
+      closeNow();
       return;
     }
     e.preventDefault();

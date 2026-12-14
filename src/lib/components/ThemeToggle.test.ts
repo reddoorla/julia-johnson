@@ -70,6 +70,21 @@ describe("ThemeToggle", () => {
     expect(button.getAttribute("aria-pressed")).toBe("true");
   });
 
+  // julia-johnson#68: under #63's split switch, a pointerdown on an end
+  // recorded that end, and a press with no release left the record behind,
+  // so the next assistive-tech click (mousedown, mouseup, click on the
+  // button, detail 1) chose the recorded end and did not toggle. Since #71
+  // nothing is recorded; this pins that input.
+  it("a press on an end with no release does not hold back the next click", async () => {
+    const { getByRole, getByTestId } = render(ThemeToggle);
+    const button = getByRole("button", { name: "Light theme" });
+    await fireEvent.pointerDown(getByTestId("theme-night"), { button: 0, pointerId: 1 });
+    for (const type of ["mouseDown", "mouseUp", "click"] as const)
+      await fireEvent[type](button, { detail: 1, button: 0 });
+    expect(document.documentElement.dataset.theme).toBe("day");
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("two toggles share one state", async () => {
     const one = render(ThemeToggle);
     const two = render(ThemeToggle);
