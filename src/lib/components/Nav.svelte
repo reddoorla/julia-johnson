@@ -544,12 +544,14 @@
      centred, so equal padding moves nothing while the items fit: a 16px
      default looks as before wherever it fitted. The column is centred with
      `safe center` so an overflowing column starts at the top instead of above
-     it (the 667×375 case, julia-johnson#144 round 1). Safari 16.4 to 17.5 do
-     not parse `safe center` and would fall back to `normal`, the top, so they
-     get plain `center` from an `@supports not` block. Not a second
-     declaration in this rule: the production minifier (lightningcss) keeps
-     only the last of two, and the fallback never shipped
-     (julia-johnson#144 rounds 2 and 3). */
+     it (the 667×375 case, julia-johnson#144 round 1). The `@supports not`
+     block is a guard for any browser that rejects `safe center`, which would
+     otherwise fall back to `normal`, the top. Whether one exists is
+     disputed: MDN lists Safari support from 17.6, but WebKit's parser at
+     the Safari 16.4 and 17.5 tags accepts `safe` and lays it out as
+     `center`, as Chrome did before 115 (julia-johnson#144 round 4). A
+     second declaration in this rule would not do: the production minifier
+     (lightningcss) keeps only the last of two (round 3). */
   .menu-panel {
     padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
     justify-content: safe center;
