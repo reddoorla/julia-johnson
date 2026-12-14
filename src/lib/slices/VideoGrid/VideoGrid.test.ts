@@ -176,6 +176,48 @@ describe("VideoGrid slice", () => {
     expect(Math.max(...counts)).toBeLessThan(3);
   });
 
+  // The shown rows' items, row by row and line by line: listitem → its phone
+  // line → its row.
+  const shownLines = (container: HTMLElement) =>
+    [...container.querySelector(".media-rows")!.querySelectorAll(":scope > .media-row")].map(
+      (row) =>
+        [...row.querySelectorAll(":scope > .media-line")].map((line) =>
+          [...line.querySelectorAll("[role=listitem] video")].map((v) =>
+            v.getAttribute("aria-label"),
+          ),
+        ),
+    );
+
+  // reddoorla/julia-johnson#18: when the banded story strains (a landscape
+  // left alone, or a row past maxSum) and the unbanded one strains too, the
+  // opener keeps its band. 16:9, 9:16, 9:16, then four 16:9 is one of the
+  // about 200 openers where both strain.
+  it("keeps the opener's band when packing without it strains too", () => {
+    const shapes = [[1920, 1080], [1080, 1920], [1080, 1920], ...Array(4).fill([1920, 1080])];
+    const videos = shapes.map(([w, h], i) => native(`s${i}`, img("", w, h)));
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const rows = shownLines(container);
+    // A band: the opener alone in the first row, on a line of its own.
+    expect(rows[0]).toEqual([["s0"]]);
+    expect(rows.flat(2)).toHaveLength(7);
+  });
+
+  // reddoorla/julia-johnson#17: a wall pairs its phone lines from each row's
+  // start, so ADIDAB's all-16:9 wall runs band, pair, band at 390 rather than
+  // two bands back to back.
+  it("pairs a wall's phone lines from the start: a row's first line holds two", () => {
+    const videos = Array.from({ length: 12 }, (_, i) => native(`w${i}`, img("", 1920, 1080)));
+    const s = slice("video_grid", { heading: "", columns: "3", videos });
+    const { container } = render(VideoGrid, { props: { ...ctx, slice: s } });
+    const rows = shownLines(container);
+    // The opener's band, then the first row that is not a feature.
+    expect(rows[0]).toEqual([["w0"]]);
+    const firstRow = rows[1];
+    expect(firstRow.flat()).toHaveLength(3);
+    expect(firstRow[0]).toHaveLength(2);
+  });
+
   // Named by her text as written: the heading may be set in capitals by a
   // text-transform, and Chrome folds those into a name from content (#36).
   it("names its heading by her text as written", () => {

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import pkg from "../../package.json" with { type: "json" };
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
+import { withDefaultFontSize } from "../interaction/font-size";
 
 // Reflow (WCAG 1.4.10): at 320 wide, with a reader's 24px default size, no
 // page scrolls sideways. Each defect here was one element that could not
@@ -22,10 +23,8 @@ for (const path of ROUTES) {
     {
       tag: "@smoke",
     },
-    async ({ page }) => {
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send("Page.enable");
-      await cdp.send("Page.setFontSizes", { fontSizes: { standard: 24, fixed: 24 } });
+    async ({ page, browserName }) => {
+      await withDefaultFontSize(page, browserName, 24);
       await asReturningVisitor(page);
       await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(path);

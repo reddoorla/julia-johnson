@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import {
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  asReturningVisitor,
+  isPlaceholderRepo,
+} from "../smoke/routes";
 
 // The UX pass (d, 3 of 3): the Producing grid opens on a full-width lead card,
 // her "Name - Role" titles set as a name over a kicker (her type spec, #78),
@@ -102,11 +107,17 @@ test("/ at 390×844: the reel sits in the middle of the space between nav and fo
 }) => {
   test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
   await page.setViewportSize({ width: 390, height: 844 });
+  // Home itself, not the first-visit intro over it. The intro's lightbox
+  // carries a second video in <main>, so the reel is found by its slice
+  // (reddoorla/julia-johnson#79: `main video` matched both and the strict
+  // locator threw before the centring check ran).
+  await asReturningVisitor(page);
   await ready(page, "/");
-  await expect(page.locator("main video")).toBeVisible();
-  const m = await page.evaluate(() => {
+  const reel = 'main [data-slice-type="reel_video"] video';
+  await expect(page.locator(reel)).toBeVisible();
+  const m = await page.evaluate((reel) => {
     // The video sits centred in its frame, so its centre is the frame's.
-    const frame = document.querySelector("main video")!;
+    const frame = document.querySelector(reel)!;
     const r = frame.getBoundingClientRect();
     const main = document.querySelector("main")!;
     const top = px(getComputedStyle(main).paddingTop) + main.getBoundingClientRect().top + scrollY;
@@ -115,7 +126,7 @@ test("/ at 390×844: the reel sits in the middle of the space between nav and fo
       return Number.parseFloat(s);
     }
     return { mid: r.top + scrollY + r.height / 2, space: (top + bottom) / 2 };
-  });
+  }, reel);
   expect(Math.abs(m.mid - m.space)).toBeLessThan(8);
 });
 
