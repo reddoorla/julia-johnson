@@ -51,8 +51,12 @@ export const INTRO_STATE = /** @type {const} */ ({
  *  `data-jj-mark`: that names the mark itself, in the cover and the tests. */
 export const MARK_FONT_ATTR = "data-mark-font";
 
-/** The face the cover's mark is set in, as document.fonts.load takes it. */
-export const MARK_FONT = '800 1em "JJ Mark"';
+/** The family the cover's mark is set in (declared in app.css). */
+export const MARK_FAMILY = "JJ Mark";
+
+/** The face the cover's mark is set in, as document.fonts.load takes it. A
+ *  px size, so no engine has to resolve a relative unit here (#84). */
+export const MARK_FONT = `800 16px "${MARK_FAMILY}"`;
 
 /** How long the pre-paint cover waits for the app before lifting itself. */
 export const INTRO_FAILSAFE_MS = 6000;

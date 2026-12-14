@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
+import { MARK_FAMILY, MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { HYDRATED, HYDRATION_TIMEOUT, faceOf, isPlaceholderRepo } from "./routes";
 
 // The first-visit intro (FirstVisitIntro.svelte; the operator, 2026-12-02): the
@@ -39,11 +39,13 @@ test.describe("the first-visit intro", () => {
       // (#82 review, round 4).
       await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
       await expect(mark).toHaveText("JJ");
-      expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
-      const faces = await page.evaluate(() =>
-        [...document.fonts]
-          .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
-          .map((f) => f.display),
+      expect(await faceOf(mark)).toEqual({ family: MARK_FAMILY, loaded: true });
+      const faces = await page.evaluate(
+        (family) =>
+          [...document.fonts]
+            .filter((f) => f.family.replace(/["']/g, "") === family)
+            .map((f) => f.display),
+        MARK_FAMILY,
       );
       // The face can be listed twice (seen once in five `pnpm verify` runs on
       // the preview build, 2026-12-07): every copy must block.
@@ -73,10 +75,12 @@ test.describe("the first-visit intro", () => {
       await expect(page.locator(HYDRATED)).not.toBeAttached();
       await expect
         .poll(() =>
-          page.evaluate(() =>
-            [...document.fonts]
-              .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
-              .map((f) => f.status),
+          page.evaluate(
+            (family) =>
+              [...document.fonts]
+                .filter((f) => f.family.replace(/["']/g, "") === family)
+                .map((f) => f.status),
+            MARK_FAMILY,
           ),
         )
         .toContain("error");

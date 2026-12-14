@@ -22,7 +22,9 @@ test("if the app never loads, the cover lifts and the site shows", async ({ page
 // The head script also asks document.fonts for the cover's face. A browser
 // without document.fonts (EdgeHTML, old Safari) must still get the failsafe:
 // the font call once came first and its throw skipped the timer (#82 review,
-// round 3). Scripts refused by type, as above.
+// round 3). Scripts refused by type, as above. It shadows document.fonts in
+// Chromium, so it proves the script's order (the failsafe is armed before the
+// font call can throw), not EdgeHTML or old Safari themselves (#84).
 test("without document.fonts, the cover still lifts if the app never loads", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.addInitScript(() =>
