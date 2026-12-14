@@ -187,3 +187,35 @@ test("/about at 320 with a 24px default: the wordmark keeps one line and the nav
   expect(m.lines, JSON.stringify(m)).toBe(1);
   expect(m.navBottom, JSON.stringify(m)).toBeLessThanOrEqual(m.contentTop);
 });
+
+// reddoorla/julia-johnson#34: below lg the page is one column, and her photo
+// is capped (36rem) so that a 1023×700 tablet shows her first title on the
+// first screen. Since the 12-10 stagger every title is two lines, and the
+// second line of the first ends at 712.6px of 700 (measured 2026-12-14), so
+// what the cap still holds is the first line; without the cap the first line
+// starts at about 870px. Geometry, so scaffold tier.
+test("/about at 1023×700: the first title's first line is on the first screen", async ({
+  page,
+}) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  await page.setViewportSize({ width: 1023, height: 700 });
+  await page.goto("/about");
+  await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+  // The photo's own size sets where the titles start, so wait for it.
+  await expect
+    .poll(() =>
+      page
+        .locator("main img")
+        .first()
+        .evaluate((img: HTMLImageElement) => img.complete),
+    )
+    .toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => ({
+    scrollY,
+    bottom: document.querySelector(".headlines p > span")!.getBoundingClientRect().bottom,
+    height: innerHeight,
+  }));
+  expect(m.scrollY).toBe(0);
+  expect(m.bottom, JSON.stringify(m)).toBeLessThanOrEqual(m.height);
+});
