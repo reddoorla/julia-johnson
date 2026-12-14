@@ -63,3 +63,36 @@ test(
     await expect(close).toBeInViewport({ ratio: 1 });
   },
 );
+
+// The operator's rule (2026-12-08): no native scrollbar inside the page. With
+// py-20 the menu held 606px in 568 at a 24px default and scrolled inside
+// itself (julia-johnson#52).
+test(
+  "at 320×568 with a 24px default size, nothing in the open menu scrolls inside itself",
+  { tag: "@smoke" },
+  async ({ page }) => {
+    await openMenuAt(page, 320, 568);
+    const scrollers = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll("body *")]
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            return (
+              (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight) ||
+              (/(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth)
+            );
+          })
+          .map((el) => el.id || el.tagName),
+      );
+    // The instrument: made to overflow, the menu is found.
+    await page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.id = "probe";
+      probe.style.cssText = "height: 2000px; flex: none";
+      document.getElementById("nav-menu")!.append(probe);
+    });
+    expect(await scrollers(), "the probe made the menu scroll").toContain("nav-menu");
+    await page.evaluate(() => document.getElementById("probe")!.remove());
+    expect(await scrollers()).toEqual([]);
+  },
+);

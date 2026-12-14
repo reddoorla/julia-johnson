@@ -416,7 +416,7 @@
       aria-modal="true"
       aria-label="Menu"
       id={MENU_ID}
-      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center gap-4 overflow-y-auto bg-ground py-20 text-ink lg:hidden"
+      class="fixed inset-0 z-50 flex h-dvh w-full flex-col items-center justify-center menu-panel gap-4 overflow-y-auto bg-ground text-ink lg:hidden"
       transition:fade
       use:trapFocus={{
         onEscape: closeMenu,
@@ -540,6 +540,17 @@
      the logo's px (julia-johnson#52). */
   .menu-close {
     top: calc(0.75rem + max(0px, 23.085px - 1.375rem));
+  }
+
+  /* The menu's top and bottom padding reaches just past the Close (its top,
+     above, plus its 2.75rem): 57.1px at a 16px default, 84px at 24px, so the
+     first item always clears it. It was py-20, 5rem, which at a 24px default
+     is 120px a side: at 320×568 the menu held 606px in 568 and scrolled
+     inside itself with a native scrollbar (julia-johnson#52). The column is
+     centred, so equal padding moves nothing while the items fit: a 16px
+     default looks as before wherever it fitted. */
+  .menu-panel {
+    padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
   }
 
   .menu-item {
