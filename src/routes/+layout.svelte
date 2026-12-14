@@ -52,9 +52,13 @@
   url={page.url}
   noindex={NOINDEX_ENFORCED && isNoindexPage(page.url.pathname, page.data)}
 />
+<!-- The skip link shows over the nav's corner, so it takes the nav's own
+     ground and ink: its ring (the text colour, app.css) is drawn on the nav.
+     White with black text, it drew a black ring on Night's black nav, 1:1
+     (julia-johnson#48). -->
 <a
   href="#main-content"
-  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded focus:shadow"
+  class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:bg-ground focus:text-ink focus:px-4 focus:py-2 focus:rounded focus:shadow"
 >
   Skip to main content
 </a>
@@ -62,7 +66,12 @@
      else from the site-config stub. Each component applies its own
      page-data-over-config precedence. -->
 <div class="flex flex-col min-h-screen">
-  <Nav navLinks={page.data.navLinks} items={siteConfig.nav.items} logo={siteConfig.nav.logo} />
+  <Nav
+    navLinks={page.data.navLinks}
+    items={siteConfig.nav.items}
+    logo={siteConfig.nav.logo}
+    currentPath={page.url.pathname}
+  />
 
   <!-- Clears the fixed nav: its home link is held at 46px tall below lg and
        68px from lg (the old logotype's height), plus 12px of padding each side. -->

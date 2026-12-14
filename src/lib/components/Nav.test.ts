@@ -368,3 +368,50 @@ describe("Nav — the trigger acknowledges a press", () => {
     expect(close.hasAttribute("data-pressed")).toBe(false);
   });
 });
+
+// reddoorla/julia-johnson#40: the nav says which page is showing. The page's
+// own tab is `aria-current="page"`; on a page under a tab (a case study under
+// Producing) that tab is `aria-current="true"`, the section you are in, and no
+// tab claims to be the page itself.
+describe("Nav — the current page", () => {
+  const herItems = [
+    { label: "About", href: "/about" },
+    { label: "Producing", href: "/producing" },
+    { label: "Contact", href: "/contact" },
+  ];
+  const current = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll<HTMLAnchorElement>("a[aria-current]")).map(
+      (a) =>
+        `${a.getAttribute("aria-label") ?? a.textContent?.trim()}=${a.getAttribute("aria-current")}`,
+    );
+
+  for (const [path, want] of [
+    ["/about", ["About=page"]],
+    ["/producing", ["Producing=page"]],
+    ["/contact", ["Contact=page"]],
+    // #47's trap: the same page with a trailing slash is still the page.
+    ["/about/", ["About=page"]],
+    ["/producing/ho2k", ["Producing=true"]],
+    ["/", []],
+    ["/privacy", []],
+  ] as const) {
+    it(`marks ${JSON.stringify(want)} on ${path}, in the bar and in the phone menu`, async () => {
+      const { container, getByLabelText, getByRole } = render(Nav, {
+        items: herItems,
+        currentPath: path,
+      });
+      const bar = container.querySelector("nav")!;
+      expect(current(bar)).toEqual(want);
+      await fireEvent.click(getByLabelText("Open menu"));
+      expect(current(getByRole("dialog"))).toEqual(want);
+    });
+  }
+
+  it("does not mark a tab whose path only shares a prefix with the page", () => {
+    const { container } = render(Nav, {
+      items: [{ label: "Pro", href: "/pro" }],
+      currentPath: "/producing",
+    });
+    expect(current(container)).toEqual([]);
+  });
+});
