@@ -20,10 +20,15 @@ test("at 390 on /about, while Producing loads from the menu, only Producing is u
   await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
 
   // Hold the Producing page's data for 1.5s so the pending state is observable.
-  await page.route("**/producing/__data.json", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    await route.continue();
-  });
+  // SvelteKit requests `/producing/__data.json?x-sveltekit-invalidated=...`, so a
+  // glob on the whole URL never matches; match on the pathname instead.
+  await page.route(
+    (url) => url.pathname === "/producing/__data.json",
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    },
+  );
 
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });

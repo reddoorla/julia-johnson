@@ -103,8 +103,9 @@
   };
 
   /** The tapped link underlined and the rest dimmed, while its page loads.
-   *  60%, not less: her ink at 60% on the menu's ground is 4.42:1 on Day's
-   *  white and 7.29:1 on Night's black, so a link that can still be tapped
+   *  60%, not less: her ink at 60% on the menu's ground is 4.41:1 on Day's
+   *  white (passing the 3:1 large-text bar at 36px/500) and 6.76:1 on Night's
+   *  ground #1f1e1a, so a link that can still be tapped
    *  stays readable (at 40% it was 2.46:1 on white, round 2). The page being
    *  left loses its current-page underline meanwhile, so only the tapped link
    *  is underlined. Forced colours drop the dim. One opacity class per state,
@@ -114,7 +115,7 @@
       ? rest
       : href === pendingHref
         ? `${rest} underline underline-offset-8`
-        : " opacity-60 aria-[current]:no-underline forced-colors:opacity-100";
+        : " opacity-60 forced-colors:opacity-100";
   const pendingLabel = $derived(
     pendingHref === null
       ? ""

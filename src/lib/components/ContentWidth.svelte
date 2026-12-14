@@ -4,19 +4,15 @@
    *  does not end in a hard edge. */
   // Width constants mirror the inline classes below; change them here if the
   // content max-width changes so the edge fade math stays in sync.
-  const CONTAINER_MAX_MD = 1220;
   const CONTAINER_MAX_XL = 1440;
   const SIDE_MARGIN_RATIO = 0.04;
 
   /** The width of each edge fade at viewport width `w`: the margin the
    *  content's box leaves on either side at that width. */
   export function edgeWidth(w: number): number {
-    const mdCenteredAt = CONTAINER_MAX_MD / (1 - 2 * SIDE_MARGIN_RATIO);
     const xlCenteredAt = CONTAINER_MAX_XL / (1 - 2 * SIDE_MARGIN_RATIO);
 
-    if (w < mdCenteredAt) return w * SIDE_MARGIN_RATIO;
-    if (w < xlCenteredAt) return w * SIDE_MARGIN_RATIO;
-    return (w - CONTAINER_MAX_XL) / 2;
+    return w < xlCenteredAt ? w * SIDE_MARGIN_RATIO : (w - CONTAINER_MAX_XL) / 2;
   }
 </script>
 
