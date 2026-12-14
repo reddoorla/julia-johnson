@@ -111,4 +111,22 @@ describe("NativeVideo in a gallery", () => {
     expect(video.hasAttribute("aria-hidden")).toBe(false);
     expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
   });
+
+  it("stays a player when it was played and paused before mount", () => {
+    vi.spyOn(HTMLMediaElement.prototype, "currentTime", "get").mockReturnValue(12);
+    const { container, queryByRole } = render(NativeVideo, { ...props, gallery: true });
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
+    expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
+  });
+
+  // Review round 3: a keyboard visitor on the server-rendered controls keeps
+  // them, and their focus, when the page hydrates.
+  it("stays a player when it holds focus at mount", () => {
+    vi.spyOn(document, "activeElement", "get").mockImplementation(
+      () => document.querySelector("video") ?? document.body,
+    );
+    const { container, queryByRole } = render(NativeVideo, { ...props, gallery: true });
+    expect(container.querySelector("video")?.hasAttribute("controls")).toBe(true);
+    expect(queryByRole("button", { name: /^Play video/ })).toBeNull();
+  });
 });

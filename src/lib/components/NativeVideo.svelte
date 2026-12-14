@@ -50,9 +50,13 @@
   // A visitor may start the server-rendered player before hydration (a slow
   // phone), or start a quiet tile some other way (media keys, Picture in
   // Picture). Either way it is started: it keeps its controls and stays
-  // announced (review round 2).
+  // announced (review round 2). So is one a keyboard visitor has already
+  // tabbed onto: going quiet under them would drop their focus to <body>
+  // (review round 3).
   onMount(() => {
-    if (videoEl && (!videoEl.paused || videoEl.currentTime > 0)) started = true;
+    const inUse =
+      videoEl && (!videoEl.paused || videoEl.currentTime > 0 || document.activeElement === videoEl);
+    if (inUse) started = true;
     mounted = true;
   });
   // At rest: a gallery tile, hydrated, not yet played.

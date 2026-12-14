@@ -27,7 +27,7 @@ test(
       .locator("main div:has(> video):has(> button) > video")
       .first()
       .getAttribute("aria-label");
-    const video = page.locator(`main video[aria-label="${title}"]`);
+    const video = page.locator(`main video[aria-label="${title?.replace(/"/g, '\\"')}"]`);
     const play = page.getByRole("button", { name: `Play video: ${title}`, exact: true });
     await expect(play).toBeVisible();
     await expect(video).not.toHaveAttribute("controls");
@@ -104,7 +104,7 @@ test.describe("without JavaScript", () => {
       // script could answer. (YouTube tiles need script either way.)
       await expect(page.locator("main video").first()).toBeAttached();
       await expect(page.locator("main video:not([controls])")).toHaveCount(0);
-      await expect(page.locator("main video + button")).toHaveCount(0);
+      await expect(page.locator("main video ~ button[aria-label^='Play video: ']")).toHaveCount(0);
     },
   );
 });
