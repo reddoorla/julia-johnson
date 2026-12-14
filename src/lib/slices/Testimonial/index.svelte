@@ -33,7 +33,7 @@
   contentClass="max-w-3xl px-6 py-10"
 >
   {#if slice.primary.label}
-    <h2 class="mb-3 text-sm font-semibold tracking-wide text-secondary uppercase">
+    <h2 class="mb-3 text-sm font-semibold tracking-wide text-ink-muted uppercase">
       {slice.primary.label}
     </h2>
   {/if}
@@ -42,7 +42,7 @@
     <figure>
       {#if slice.primary.quote}
         <blockquote>
-          <p class="quote text-lg leading-relaxed text-primary">
+          <p class="quote text-lg leading-relaxed text-ink">
             {slice.primary.quote}
           </p>
         </blockquote>
@@ -64,10 +64,10 @@
           {/if}
           <div class="min-w-0">
             {#if slice.primary.name}
-              <p class="font-semibold text-primary">{slice.primary.name}</p>
+              <p class="font-semibold text-ink">{slice.primary.name}</p>
             {/if}
             {#if slice.primary.role}
-              <p class="text-sm text-secondary">{slice.primary.role}</p>
+              <p class="text-sm text-ink-muted">{slice.primary.role}</p>
             {/if}
             {#if needsSrName}
               <p class="sr-only">{avatarAlt}</p>

@@ -54,4 +54,25 @@ describe("RichTextBody", () => {
     expect(p.textContent).toBe("paragraph-1");
     expect(p.hasAttribute("aria-level")).toBe(false);
   });
+
+  it("keeps a hyperlink span a link to its target, with its own text (#90)", () => {
+    const body = [
+      {
+        type: "paragraph",
+        text: "See her work here.",
+        spans: [
+          {
+            type: "hyperlink",
+            start: 4,
+            end: 12,
+            data: { link_type: "Web", url: "https://example.com/" },
+          },
+        ],
+      },
+    ] as unknown as RichTextField;
+    const { getByRole } = render(RichTextBody, { field: body });
+    const link = getByRole("link", { name: "her work" });
+    expect(link.getAttribute("href")).toBe("https://example.com/");
+    expect(link.closest("p")!.textContent).toBe("See her work here.");
+  });
 });

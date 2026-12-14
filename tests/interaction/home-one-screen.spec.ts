@@ -51,3 +51,36 @@ for (const size of [
     expect(m.videoWidth, JSON.stringify(m)).toBeGreaterThan(300);
   });
 }
+
+// A portrait screen centres the reel in the space between the nav and the
+// footer, as a phone does: from md the reel's width is set from the height,
+// which fills a landscape screen, but a portrait tablet is width-bound and
+// left the reel at the top with about 450px of black under it at 768×1024
+// (reddoorla/julia-johnson#37). Geometry, so scaffold tier.
+for (const size of [
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 820, height: 1180 },
+]) {
+  test(`/ at ${size.width}×${size.height}: the reel is centred between the nav and the footer`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize(size);
+    await asReturningVisitor(page);
+    await page.goto("/");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await expect(page.locator("main video")).toBeVisible();
+    const m = await page.evaluate(() => {
+      const reel = document.querySelector("main video")!.getBoundingClientRect();
+      return {
+        above: reel.top - document.querySelector("nav")!.getBoundingClientRect().bottom,
+        below: document.querySelector("footer")!.getBoundingClientRect().top - reel.bottom,
+      };
+    });
+    // Positive evidence: there is room to centre in, so equal gaps are not
+    // two zeros.
+    expect(m.above + m.below, JSON.stringify(m)).toBeGreaterThan(200);
+    expect(Math.abs(m.above - m.below), JSON.stringify(m)).toBeLessThanOrEqual(4);
+  });
+}

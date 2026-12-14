@@ -22,5 +22,16 @@ for (const { path, name } of pages) {
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(results.violations).toEqual([]);
+    // axe files text the same colour as its ground (1:1) as "incomplete", not
+    // a violation, in case it is hidden on purpose. A slice that sets a fixed
+    // dark token on Night's black ground makes exactly that (#92: the
+    // testimonial's quote and name were her black on her black), so it fails
+    // here, as in tests/smoke/theme.spec.ts.
+    const sameColour = (
+      results.incomplete.find((v) => v.id === "color-contrast")?.nodes ?? []
+    ).filter((n) =>
+      n.any.some((c) => (c.data as { messageKey?: string } | null)?.messageKey === "equalRatio"),
+    );
+    expect(sameColour.map((n) => n.target.join(" "))).toEqual([]);
   });
 }
