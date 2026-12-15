@@ -275,8 +275,34 @@ describe("VideoGrid posters", () => {
     const { container, getByRole } = render(VideoGrid, { props: { ...ctx, slice: rows({}) } });
     expect(container.querySelector("video")!.hasAttribute("poster")).toBe(false);
     const button = getByRole("button", { name: "Play video: Tube" });
-    expect(button.querySelector("img")!.getAttribute("src")).toBe(
-      "https://i.ytimg.com/vi/8zEfr-CXJt8/hqdefault.jpg",
-    );
+    const thumb = button.querySelector("img")!;
+    expect(thumb.getAttribute("src")).toBe("https://i.ytimg.com/vi/8zEfr-CXJt8/hqdefault.jpg");
+    expect(thumb.hasAttribute("srcset")).toBe(false);
+  });
+
+  // The NBA 2K Global Reveal page (12-15): one YouTube video, the full content
+  // column wide. Its poster was one 960px file drawn 1201px wide at 1280.
+  it("offers a lone YouTube poster at twice the width its sizes claim on a wide screen", () => {
+    const lone = slice("video_grid", {
+      heading: "",
+      columns: "1",
+      videos: [
+        {
+          title: "Reveal",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/watch?v=Bdaa-NKsMpU"),
+          poster: img("", 2500, 1667, "reveal.jpg"),
+          shape: "16:9",
+        },
+      ],
+    });
+    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: lone } });
+    const poster = getByRole("button", { name: "Play video: Reveal" }).querySelector("img")!;
+    const wide = /\(min-width: 1280px\) (\d+)px/.exec(poster.getAttribute("sizes") ?? "");
+    expect(wide, "sizes names the poster's width on a wide screen").not.toBeNull();
+    const widths = (poster.getAttribute("srcset") ?? "")
+      .split(", ")
+      .map((c) => Number(/ (\d+)w$/.exec(c)?.[1] ?? 0));
+    expect(Math.max(...widths)).toBeGreaterThanOrEqual(2 * Number(wide![1]));
   });
 });

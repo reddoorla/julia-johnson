@@ -6,16 +6,23 @@
   import LiteYouTube from "$lib/components/LiteYouTube.svelte";
   import MediaRows from "$lib/components/MediaRows.svelte";
   import NativeVideo from "$lib/components/NativeVideo.svelte";
-  import { packRows, ratioOf, type PackOptions, type Row } from "$lib/media/rows";
+  import {
+    packRows,
+    ratioOf,
+    rowSizes,
+    type PackOptions,
+    type Placed,
+    type Row,
+  } from "$lib/media/rows";
   import { embedYoutubeId, videoUrl } from "$lib/media/video";
-  import { imgix } from "$lib/utils/image";
+  import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.VideoGridSlice> = $props();
 
   type Item = Content.VideoGridSliceDefaultPrimaryVideosItem;
   type Tile = { ratio: number; feature: boolean; title: string } & (
     | { kind: "file"; src: string; poster: Item["poster"]; captions: string | null }
-    | { kind: "youtube"; id: string; poster: string | null }
+    | { kind: "youtube"; id: string; poster: string | null; posterSet: string | undefined }
   );
 
   // A video's shape: the editor's choice, else a YouTube Short's 9:16, else
@@ -39,8 +46,10 @@
         return [{ ...base, kind: "file", src, poster: v.poster, captions: videoUrl(v.captions) }];
       const id = embedYoutubeId(v.embed);
       if (id) {
-        const poster = isFilled.image(v.poster) ? imgix(v.poster.url, { w: 960 }) : null;
-        return [{ ...base, kind: "youtube", id, poster }];
+        const filled = isFilled.image(v.poster);
+        const poster = filled ? imgix(v.poster.url, { w: 960 }) : null;
+        const posterSet = filled ? srcset(v.poster.url) : undefined;
+        return [{ ...base, kind: "youtube", id, poster, posterSet }];
       }
       return [];
     }),
@@ -107,7 +116,8 @@
   const restRows = $derived(packRows(rest, grid));
 </script>
 
-{#snippet video(tile: Tile)}
+{#snippet video(placed: Placed<Tile>, row: Row<Tile>)}
+  {@const tile = placed.item}
   {#if tile.kind === "file"}
     <NativeVideo
       src={tile.src}
@@ -119,7 +129,14 @@
       class="h-full"
     />
   {:else}
-    <LiteYouTube id={tile.id} title={tile.title} poster={tile.poster} ratio={tile.ratio} />
+    <LiteYouTube
+      id={tile.id}
+      title={tile.title}
+      poster={tile.poster}
+      srcset={tile.posterSet}
+      sizes={rowSizes(placed, row)}
+      ratio={tile.ratio}
+    />
   {/if}
 {/snippet}
 
@@ -143,7 +160,7 @@
       </h2>
     {/if}
     <MediaRows rows={shownRows}>
-      {#snippet cell(placed)}{@render video(placed.item)}{/snippet}
+      {#snippet cell(placed, row)}{@render video(placed, row)}{/snippet}
     </MediaRows>
     {#if rest.length}
       <details class="group mt-3 md:mt-4">
@@ -154,7 +171,7 @@
           <span class="hidden group-open:inline">Show fewer videos</span>
         </summary>
         <MediaRows rows={restRows} class="mt-3 md:mt-4">
-          {#snippet cell(placed)}{@render video(placed.item)}{/snippet}
+          {#snippet cell(placed, row)}{@render video(placed, row)}{/snippet}
         </MediaRows>
       </details>
     {/if}

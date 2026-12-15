@@ -282,3 +282,20 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   }
   return rows;
 }
+
+/**
+ * The share of the screen an item takes in `MediaRows`, as an `<img sizes>`,
+ * for the browser's pick from a srcset. 1216px is the content width at
+ * max-w-7xl less its gutters. From 768 to 1279 an item shares its tablet row,
+ * and on a phone its line.
+ */
+export function rowSizes<T extends RowItem>(placed: Placed<T>, row: Row<T>): string {
+  const { ratio } = placed.item;
+  const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
+  return (
+    `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
+    `(min-width: 1024px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw, ` +
+    `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw, ` +
+    `${Math.min(100, Math.ceil((100 * ratio) / total(line)))}vw`
+  );
+}
