@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { packRows, ratioOf, type RowItem } from "./rows";
+import { packRows, ratioOf, rowSizes, type Placed, type Row, type RowItem } from "./rows";
 
 const photo = (ratio: number, feature = false): RowItem => ({ ratio, feature });
 const opts = {
@@ -314,5 +314,69 @@ describe("packRows", () => {
       dense,
     );
     expect(rows.map((r) => r.items.length)).toEqual([4, 4, 4]);
+  });
+});
+
+describe("rowSizes", () => {
+  // Rows built by hand, so each case names exactly the layout it measures.
+  const place = (ratio: number, index = 0, tiers: Placed<RowItem>["tiers"] = []) => ({
+    item: photo(ratio),
+    index,
+    solo: false,
+    tiers,
+  });
+  const rowOf = (items: Placed<RowItem>[], lines = items.map((p) => [p])): Row<RowItem> => ({
+    items,
+    lines,
+    sum: items.reduce((s, p) => s + p.item.ratio, 0),
+    feature: false,
+  });
+  // The entries, widest screen first, split on the commas outside min(…),
+  // each without its media condition.
+  const entries = (sizes: string) =>
+    sizes.split(/, (?![^(]*\))/).map((e) => e.replace(/^\(min-width: \d+px\) /, ""));
+  // The share each entry claims, as a number: [px, vw, vw, vw].
+  const claims = (sizes: string) => entries(sizes).map((e) => Number(/^(\d+)(px|vw)$/.exec(e)![1]));
+
+  it("never claims less on a wider screen: the 1280 claim covers 1024 at its own share", () => {
+    const lone = place(16 / 9);
+    const pair = [place(16 / 9, 0), place(16 / 9, 1)];
+    for (const [p, r] of [
+      [lone, rowOf([lone])],
+      [pair[0], rowOf(pair)],
+    ] as const) {
+      const [wide, at1024, at768] = claims(rowSizes(p, r));
+      expect(wide).toBeGreaterThanOrEqual((at1024 / 100) * 1024);
+      expect((at1024 / 100) * 1024).toBeGreaterThanOrEqual((at768 / 100) * 768);
+    }
+  });
+
+  it("gives each of two equal items half of what one alone claims, at every width", () => {
+    const lone = place(1.5);
+    const pair = [place(1.5, 0), place(1.5, 1)];
+    const alone = claims(rowSizes(lone, rowOf([lone])));
+    const half = claims(rowSizes(pair[0], rowOf(pair, [pair])));
+    alone.forEach((a, i) => expect(Math.abs(half[i] - a / 2)).toBeLessThanOrEqual(1));
+    expect(alone[3]).toBe(100);
+  });
+
+  it("claims an item's tablet-tier share where the tier rows differ from the wide row", () => {
+    const p = place(1, 0, [
+      { start: true, sum: 2 },
+      { start: true, sum: 4 },
+    ]);
+    const [, at1024, at768] = claims(rowSizes(p, rowOf([p, place(1, 1), place(1, 2)])));
+    expect(at1024).toBe(Math.ceil(100 / 4));
+    expect(at768).toBe(Math.ceil(100 / 2));
+  });
+
+  it("with a cap, clamps every entry to the width a capped item stands at", () => {
+    const portrait = place(9 / 16);
+    const r = rowOf([portrait]);
+    const capped = entries(rowSizes(portrait, r, { capVh: 80 }));
+    expect(capped).toHaveLength(4);
+    for (const e of capped)
+      expect(e).toMatch(new RegExp(`^min\\(\\d+(px|vw), ${Math.ceil(80 * (9 / 16))}vh\\)$`));
+    expect(rowSizes(portrait, r)).not.toContain("min(");
   });
 });

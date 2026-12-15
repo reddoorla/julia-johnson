@@ -298,11 +298,13 @@ describe("VideoGrid posters", () => {
     });
     const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: lone } });
     const poster = getByRole("button", { name: "Play video: Reveal" }).querySelector("img")!;
-    const wide = /\(min-width: 1280px\) (\d+)px/.exec(poster.getAttribute("sizes") ?? "");
-    expect(wide, "sizes names the poster's width on a wide screen").not.toBeNull();
+    const claims = [...(poster.getAttribute("sizes") ?? "").matchAll(/(\d+)px/g)].map((m) =>
+      Number(m[1]),
+    );
+    expect(claims.length, "sizes names the poster's width on a wide screen").toBeGreaterThan(0);
     const widths = (poster.getAttribute("srcset") ?? "")
       .split(", ")
       .map((c) => Number(/ (\d+)w$/.exec(c)?.[1] ?? 0));
-    expect(Math.max(...widths)).toBeGreaterThanOrEqual(2 * Number(wide![1]));
+    expect(Math.max(...widths)).toBeGreaterThanOrEqual(2 * Math.max(...claims));
   });
 });
