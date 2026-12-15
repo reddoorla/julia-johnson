@@ -5,7 +5,7 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import MediaRows from "$lib/components/MediaRows.svelte";
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
-  import { packRows, ratioOf, type Placed, type Row } from "$lib/media/rows";
+  import { packRows, ratioOf, rowSizes } from "$lib/media/rows";
   import { photoRowOptions } from "$lib/media/photo-rows";
   import { imgix, srcset } from "$lib/utils/image";
 
@@ -61,20 +61,6 @@
       photoRowOptions,
     ),
   );
-  // The share of the screen a photo takes, for the browser's pick from srcset.
-  // 1216px is the content width at max-w-7xl less its gutters.
-  // From 768 to 1279 a photo shares its tablet row, and on a phone its line.
-  const rowSizes = (placed: Placed<{ ratio: number }>, row: Row<{ ratio: number }>) => {
-    const { ratio } = placed.item;
-    const sumOf = (ps: Placed<{ ratio: number }>[]) => ps.reduce((s, p) => s + p.item.ratio, 0);
-    const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
-    return (
-      `(min-width: 1280px) ${Math.ceil((1216 * ratio) / row.sum)}px, ` +
-      `(min-width: 1024px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw, ` +
-      `(min-width: 768px) ${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw, ` +
-      `${Math.min(100, Math.ceil((100 * ratio) / sumOf(line)))}vw`
-    );
-  };
 
   // The viewer (defect 5: on Squarespace nothing opened a photo larger).
   // PhotoViewer is a full-screen native <dialog>: focus containment, Escape

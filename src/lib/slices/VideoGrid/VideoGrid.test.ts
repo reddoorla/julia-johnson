@@ -275,8 +275,74 @@ describe("VideoGrid posters", () => {
     const { container, getByRole } = render(VideoGrid, { props: { ...ctx, slice: rows({}) } });
     expect(container.querySelector("video")!.hasAttribute("poster")).toBe(false);
     const button = getByRole("button", { name: "Play video: Tube" });
-    expect(button.querySelector("img")!.getAttribute("src")).toBe(
-      "https://i.ytimg.com/vi/8zEfr-CXJt8/hqdefault.jpg",
+    const thumb = button.querySelector("img")!;
+    expect(thumb.getAttribute("src")).toBe("https://i.ytimg.com/vi/8zEfr-CXJt8/hqdefault.jpg");
+    expect(thumb.hasAttribute("srcset")).toBe(false);
+  });
+
+  // The NBA 2K Global Reveal page (12-15): one YouTube video, the full content
+  // column wide. Its poster was one 960px file drawn 1201px wide at 1280.
+  // A lone portrait stands at the row cap, a third of the column wide at
+  // 1280x800: claiming the column fetched about eleven times its pixels.
+  it("clamps a portrait YouTube poster's sizes to the height the rows stand at", () => {
+    const portrait = slice("video_grid", {
+      heading: "",
+      columns: "1",
+      videos: [
+        {
+          title: "Tall",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/watch?v=Bdaa-NKsMpU"),
+          poster: img("", 1080, 1920, "tall.jpg"),
+          shape: "9:16",
+        },
+      ],
+    });
+    const { container, getByRole } = render(VideoGrid, { props: { ...ctx, slice: portrait } });
+    // The cap the rows actually stand at, read from the rendered list.
+    const cap = Number(
+      /--cap:\s*(\d+(?:\.\d+)?)svh/.exec(
+        container.querySelector('[role="list"]')!.getAttribute("style") ?? "",
+      )![1],
     );
+    const sizes = getByRole("button", { name: "Play video: Tall" })
+      .querySelector("img")!
+      .getAttribute("sizes")!;
+    const entries = sizes.split(/, (?![^(]*\))/);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const e of entries) {
+      const vh = Number(/, (\d+)vh\)$/.exec(e)?.[1]);
+      // Never short of the frame a capped portrait stands at, and no wider.
+      expect(vh).toBeGreaterThanOrEqual(cap * (9 / 16));
+      expect(vh).toBeLessThan(cap * (9 / 16) + 1);
+    }
+  });
+
+  it("offers a lone YouTube poster at twice the width its sizes claim on a wide screen", () => {
+    const lone = slice("video_grid", {
+      heading: "",
+      columns: "1",
+      videos: [
+        {
+          title: "Reveal",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/watch?v=Bdaa-NKsMpU"),
+          poster: img("", 2500, 1667, "reveal.jpg"),
+          shape: "16:9",
+        },
+      ],
+    });
+    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: lone } });
+    const poster = getByRole("button", { name: "Play video: Reveal" }).querySelector("img")!;
+    // Each entry's claim without its media condition: the widths, never a breakpoint.
+    const claims = (poster.getAttribute("sizes") ?? "")
+      .split(/, (?![^(]*\))/)
+      .map((e) => e.replace(/^\([^)]*\) /, ""))
+      .flatMap((e) => [...e.matchAll(/(\d+)px/g)].map((m) => Number(m[1])));
+    expect(claims.length, "sizes names the poster's width on a wide screen").toBeGreaterThan(0);
+    const widths = (poster.getAttribute("srcset") ?? "")
+      .split(", ")
+      .map((c) => Number(/ (\d+)w$/.exec(c)?.[1] ?? 0));
+    expect(Math.max(...widths)).toBeGreaterThanOrEqual(2 * Math.max(...claims));
   });
 });

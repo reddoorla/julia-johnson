@@ -6,21 +6,32 @@
   import LiteYouTube from "$lib/components/LiteYouTube.svelte";
   import MediaRows from "$lib/components/MediaRows.svelte";
   import NativeVideo from "$lib/components/NativeVideo.svelte";
-  import { packRows, ratioOf, type PackOptions, type Row } from "$lib/media/rows";
+  import {
+    packRows,
+    ratioOf,
+    rowSizes,
+    type PackOptions,
+    type Placed,
+    type Row,
+  } from "$lib/media/rows";
   import { embedYoutubeId, videoUrl } from "$lib/media/video";
-  import { imgix } from "$lib/utils/image";
+  import { imgix, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.VideoGridSlice> = $props();
 
   type Item = Content.VideoGridSliceDefaultPrimaryVideosItem;
   type Tile = { ratio: number; feature: boolean; title: string } & (
     | { kind: "file"; src: string; poster: Item["poster"]; captions: string | null }
-    | { kind: "youtube"; id: string; poster: string | null }
+    | { kind: "youtube"; id: string; poster: string | null; posterSet: string | undefined }
   );
 
   // A video's shape: the editor's choice, else a YouTube Short's 9:16, else
   // the poster's (the posters were cut from the videos), else 16:9. A
   // portrait video framed 16:9 is pillarboxed, which is what this replaced.
+  // The rows' height cap, in svh for MediaRows and in vh for the posters'
+  // `sizes` (vh is the larger, so a claim never falls short of the frame).
+  const ROW_CAP_VH = 80;
+  const POSTER_WIDTHS = [480, 768, 960, 1440, 1920, 2560];
   const shapes: Record<string, number> = { "16:9": 16 / 9, "9:16": 9 / 16, "4:5": 4 / 5, "1:1": 1 };
   const ratioFor = (v: Item) => {
     if (v.shape && shapes[v.shape]) return shapes[v.shape];
@@ -39,8 +50,12 @@
         return [{ ...base, kind: "file", src, poster: v.poster, captions: videoUrl(v.captions) }];
       const id = embedYoutubeId(v.embed);
       if (id) {
-        const poster = isFilled.image(v.poster) ? imgix(v.poster.url, { w: 960 }) : null;
-        return [{ ...base, kind: "youtube", id, poster }];
+        const filled = isFilled.image(v.poster);
+        const poster = filled ? imgix(v.poster.url, { w: 960 }) : null;
+        // 960 in the ladder: a tile in a row of three at 1280 on a 2x screen
+        // needs 812px, and the default ladder's next step is 1024.
+        const posterSet = filled ? srcset(v.poster.url, POSTER_WIDTHS) : undefined;
+        return [{ ...base, kind: "youtube", id, poster, posterSet }];
       }
       return [];
     }),
@@ -107,7 +122,8 @@
   const restRows = $derived(packRows(rest, grid));
 </script>
 
-{#snippet video(tile: Tile)}
+{#snippet video(placed: Placed<Tile>, row: Row<Tile>)}
+  {@const tile = placed.item}
   {#if tile.kind === "file"}
     <NativeVideo
       src={tile.src}
@@ -119,7 +135,14 @@
       class="h-full"
     />
   {:else}
-    <LiteYouTube id={tile.id} title={tile.title} poster={tile.poster} ratio={tile.ratio} />
+    <LiteYouTube
+      id={tile.id}
+      title={tile.title}
+      poster={tile.poster}
+      srcset={tile.posterSet}
+      sizes={rowSizes(placed, row, { capVh: ROW_CAP_VH })}
+      ratio={tile.ratio}
+    />
   {/if}
 {/snippet}
 
@@ -142,8 +165,8 @@
         {slice.primary.heading}
       </h2>
     {/if}
-    <MediaRows rows={shownRows}>
-      {#snippet cell(placed)}{@render video(placed.item)}{/snippet}
+    <MediaRows rows={shownRows} cap="{ROW_CAP_VH}svh">
+      {#snippet cell(placed, row)}{@render video(placed, row)}{/snippet}
     </MediaRows>
     {#if rest.length}
       <details class="group mt-3 md:mt-4">
@@ -153,8 +176,8 @@
           <span class="group-open:hidden">Show {rest.length} more videos</span>
           <span class="hidden group-open:inline">Show fewer videos</span>
         </summary>
-        <MediaRows rows={restRows} class="mt-3 md:mt-4">
-          {#snippet cell(placed)}{@render video(placed.item)}{/snippet}
+        <MediaRows rows={restRows} cap="{ROW_CAP_VH}svh" class="mt-3 md:mt-4">
+          {#snippet cell(placed, row)}{@render video(placed, row)}{/snippet}
         </MediaRows>
       </details>
     {/if}

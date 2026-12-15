@@ -282,3 +282,29 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
   }
   return rows;
 }
+
+/**
+ * The share of the screen an item takes in `MediaRows`, as an `<img sizes>`,
+ * for the browser's pick from a srcset. 1216px is the content width at
+ * max-w-7xl less its gutters. From 768 to 1279 an item shares its tablet row,
+ * and on a phone its line. With `capVh` (the rows' `cap`, in vh), every entry
+ * is clamped to the width a capped item stands at, `capVh × ratio`: a lone
+ * portrait at the cap is a third of the column wide, and claiming the column
+ * fetched about eleven times the pixels it shows.
+ */
+export function rowSizes<T extends RowItem>(
+  placed: Placed<T>,
+  row: Row<T>,
+  { capVh }: { capVh?: number } = {},
+): string {
+  const { ratio } = placed.item;
+  const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
+  const capped = (width: string) =>
+    capVh ? `min(${width}, ${Math.ceil(capVh * ratio)}vh)` : width;
+  return (
+    `(min-width: 1280px) ${capped(`${Math.ceil((1216 * ratio) / row.sum)}px`)}, ` +
+    `(min-width: 1024px) ${capped(`${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw`)}, ` +
+    `(min-width: 768px) ${capped(`${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw`)}, ` +
+    capped(`${Math.min(100, Math.ceil((100 * ratio) / total(line)))}vw`)
+  );
+}
