@@ -22,6 +22,13 @@ const theme = (() => {
   for (const m of body.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim();
   return out;
 })();
+// Day's values for the moving roles, from the `[data-theme="day"]` rule.
+const day = (() => {
+  const body = /\[data-theme="day"\]\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  const out: Record<string, string> = { ...theme };
+  for (const m of body.matchAll(/--color-([a-z0-9-]+):\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+})();
 const NAMED: Record<string, string> = { white: "#ffffff", black: "#000000" };
 const luminance = (value: string) => {
   const raw = (NAMED[value] ?? value).replace("#", "");
@@ -33,8 +40,8 @@ const luminance = (value: string) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const contrast = (a: string, b: string) => {
-  const [hi, lo] = [luminance(theme[a]), luminance(theme[b])].sort((x, y) => y - x);
+const contrast = (a: string, b: string, tokens: Record<string, string> = theme) => {
+  const [hi, lo] = [luminance(tokens[a]), luminance(tokens[b])].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
 
@@ -80,11 +87,13 @@ describe("the keyboard-focus floor", () => {
     ].pop()?.[1];
     expect(style, "the floor's outline has no style, so it draws nothing").toBeDefined();
     expect(["none", "hidden"]).not.toContain(style);
-    // Julia's site paints three grounds (white nav, black page and footer,
-    // the surface band), so its ring is currentColor: the element's own
-    // text colour, which theme-contrast.test.ts holds to AA on its ground. A
-    // fixed token ring was invisible on most of them. The @smoke test "every focus
-    // ring contrasts with its ground" measures the drawn ring on real pages.
+    // Julia's site paints its grounds in two themes (the page and the nav on
+    // `ground`, black on Night and white on Day since julia-johnson#48; the
+    // black footer; the surface band), so its ring is currentColor: the
+    // element's own text colour, which theme-contrast.test.ts holds to AA on
+    // its ground. A fixed token ring was invisible on most of them. The
+    // scaffold spec "every focus ring contrasts with its ground" and the
+    // @smoke nav spec measure the drawn ring on real pages.
     const ringDecl = [
       ...floor.matchAll(
         /(?<![\w-])outline(?:-color)?:[^;]*?(currentColor|var\(--color-[a-z0-9-]+\))/gi,
@@ -96,21 +105,43 @@ describe("the keyboard-focus floor", () => {
     ).toBeDefined();
     if (/^currentcolor$/i.test(ringDecl!)) {
       // A currentColor ring is the element's text colour, so it must clear 3:1
-      // on each ground the site paints: white nav, black page and footer, and
-      // the surface band.
+      // on each ground the site paints, in each theme: ink and muted ink on
+      // the page and the nav (`ground`) and on the surface band, white on the
+      // footer's black, and the template's primary on its white panels.
       const PAIRS: [string, string][] = [
-        ["primary", "background"],
-        ["white", "black"],
-        ["white", "surface"],
+        ["ink", "ground"],
+        ["ink", "surface"],
+        ["ink-muted", "ground"],
+        ["ink-muted", "surface"],
       ];
-      for (const [text, ground] of PAIRS) {
-        expect(contrast(text, ground), `${text} ring on ${ground}`).toBeGreaterThanOrEqual(3);
+      for (const [name, tokens] of [
+        ["Night", theme],
+        ["Day", day],
+      ] as const) {
+        for (const [text, ground] of PAIRS) {
+          expect(
+            contrast(text, ground, tokens),
+            `${name}: ${text} ring on ${ground}`,
+          ).toBeGreaterThanOrEqual(3);
+        }
       }
+      expect(contrast("white", "black"), "white ring on the footer's black").toBeGreaterThanOrEqual(
+        3,
+      );
+      expect(contrast("primary", "background"), "primary ring on white").toBeGreaterThanOrEqual(3);
       return;
     }
     const ring = /--color-([a-z0-9-]+)/.exec(ringDecl!)![1];
-    for (const ground of ["background", "white"]) {
-      expect(contrast(ring, ground), `${ring} ring on ${ground}`).toBeGreaterThanOrEqual(3);
+    for (const [name, tokens] of [
+      ["Night", theme],
+      ["Day", day],
+    ] as const) {
+      for (const ground of ["ground", "surface"]) {
+        expect(
+          contrast(ring, ground, tokens),
+          `${name}: ${ring} ring on ${ground}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 });

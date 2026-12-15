@@ -53,12 +53,18 @@ for (const size of [
     test.skip(isPlaceholderRepo, "needs her pages");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize(size);
-    await page.goto("/about");
+    // From Privacy to home: neither is a nav tab, so the nav's own marks are
+    // the same on both sides and any change in it is the swap's. From About,
+    // the bar at 1280 rightly drops About's current-page underline as it
+    // leaves (#127), which read as 229 levels of difference on one row of
+    // pixels, the underline's, and nothing else.
+    await page.goto("/privacy");
     await page.locator(HYDRATED).waitFor({ state: "attached", timeout: HYDRATION_TIMEOUT });
 
     const nav = page.locator("nav");
     const navBox = (await nav.boundingBox())!;
     const contentClip = { x: 0, y: navBox.height + 8, width: size.width, height: 300 };
+    await expect(nav.locator("[aria-current]")).toHaveCount(0);
     const navAtRest = await page.screenshot({ clip: navBox });
     const before = await page.screenshot({ clip: contentClip });
 

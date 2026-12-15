@@ -28,7 +28,7 @@
 
 {#snippet contact()}
   {#if email}
-    <a href={`mailto:${email}`} class="underline">{email}</a>
+    <a href={`mailto:${email}`} class="underline wrap-anywhere">{email}</a>
   {:else}
     <span>[privacy contact email]</span>
   {/if}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
+import { MARK_FAMILY, MARK_FONT_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { HYDRATED, HYDRATION_TIMEOUT, faceOf, isPlaceholderRepo } from "./routes";
 
 // The first-visit intro (FirstVisitIntro.svelte; the operator, 2026-12-02): the
@@ -39,11 +39,13 @@ test.describe("the first-visit intro", () => {
       // (#82 review, round 4).
       await expect(page.locator("html")).toHaveAttribute(MARK_FONT_ATTR, "");
       await expect(mark).toHaveText("JJ");
-      expect(await faceOf(mark)).toEqual({ family: "JJ Mark", loaded: true });
-      const faces = await page.evaluate(() =>
-        [...document.fonts]
-          .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
-          .map((f) => f.display),
+      expect(await faceOf(mark)).toEqual({ family: MARK_FAMILY, loaded: true });
+      const faces = await page.evaluate(
+        (family) =>
+          [...document.fonts]
+            .filter((f) => f.family.replace(/["']/g, "") === family)
+            .map((f) => f.display),
+        MARK_FAMILY,
       );
       // The face can be listed twice (seen once in five `pnpm verify` runs on
       // the preview build, 2026-12-07): every copy must block.
@@ -73,10 +75,12 @@ test.describe("the first-visit intro", () => {
       await expect(page.locator(HYDRATED)).not.toBeAttached();
       await expect
         .poll(() =>
-          page.evaluate(() =>
-            [...document.fonts]
-              .filter((f) => f.family.replace(/["']/g, "") === "JJ Mark")
-              .map((f) => f.status),
+          page.evaluate(
+            (family) =>
+              [...document.fonts]
+                .filter((f) => f.family.replace(/["']/g, "") === family)
+                .map((f) => f.status),
+            MARK_FAMILY,
           ),
         )
         .toContain("error");
@@ -153,15 +157,18 @@ test.describe("the first-visit intro", () => {
     });
   }
 
+  // Closed by its ✕, the next Tab starts at the top. The Escape case raced a
+  // clock: a Tab within about 20ms of an instant close is lost
+  // (reddoorla/julia-johnson#67), and under load the gate's Tab landed in
+  // that window once (#136). It runs nightly now
+  // (first-visit-intro-nightly.spec.ts); the ✕ loses no Tab (0 of 40, #67).
   test(
     "after it closes, the next Tab starts at the top of the page",
     { tag: "@smoke" },
     async ({ page }) => {
       await reachLightbox(page);
-      await page.keyboard.press("Escape");
+      await lightbox(page).getByRole("button", { name: "Close" }).click();
       await expect(lightbox(page)).toHaveCount(0);
-      // No wait for anything else: focus is handed back in the same task as
-      // the close (round 6 found the wait added in round 5 synced on nothing).
       await page.keyboard.press("Tab");
       await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
     },

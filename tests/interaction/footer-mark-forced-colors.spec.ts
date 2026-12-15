@@ -9,9 +9,14 @@ import type { Page } from "@playwright/test";
 // (reddoorla/julia-johnson#9). This measures what a visitor sees: the darkest
 // and lightest pixels inside the mark's box must differ by at least 3:1, the
 // non-text contrast floor. Both marks are type now (2026-12-03 and 12-07),
-// and a contrast theme recolours text itself. Whether this spec can still
-// catch anything is unproven: a filter on the mark did not turn it red in
-// emulation (M6 on #82, reddoorla/julia-johnson#83).
+// and a contrast theme recolours text itself, so what can still hide the mark
+// is a mark that opts out of the theme. Proven in this harness
+// (reddoorla/julia-johnson#83): `forced-color-adjust: none` with a white
+// colour on the mark turns the light case red (1:1), and with black the dark
+// case. A filter does not: in Playwright's emulated forced colours the mark's
+// computed filter reads `none` (M6 on #82), so a filter is not guarded here.
+// Pixels, so not the gate; it runs in `pnpm test:nightly` (#8), since nothing
+// ran it before.
 const MARKS: { name: string; locate: (page: Page) => ReturnType<Page["locator"]> }[] = [
   {
     name: "the footer's JJ mark",

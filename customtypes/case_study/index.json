@@ -60,9 +60,6 @@
             "marquee": {
               "type": "SharedSlice"
             },
-            "lead_text": {
-              "type": "SharedSlice"
-            },
             "rich_text": {
               "type": "SharedSlice"
             }

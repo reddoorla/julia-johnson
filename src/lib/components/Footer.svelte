@@ -83,12 +83,15 @@
     </a>
     <!-- Reddoor Personal sites are not white-labelled: the credit is part of
          the tier (decisions/2026-12-01-1640, workspace). tests/smoke
-         asserts it. -->
+         asserts it. It is a credit, so it is in the muted grey, as the brand
+         sheet sets credits (julia-johnson#28; the footer is Night in both
+         themes, so 5.48:1 on its black), still underlined as every link is;
+         a hover lifts it to ink, the way the other links drop to grey. -->
     <a
       href="https://reddoorla.com"
       target="_blank"
       rel="noopener"
-      class="py-0.5 underline underline-offset-4 hover:text-ink-muted"
+      class="py-0.5 text-ink-muted underline underline-offset-4 hover:text-ink"
       data-testid="site-credit"
     >
       Site by Reddoor

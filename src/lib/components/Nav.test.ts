@@ -239,14 +239,15 @@ describe("Nav — navLinks (per-route override) mode", () => {
     expect(document.activeElement).toBe(getByLabelText("Close menu"));
   });
 
-  it("wraps Tab from the last link back to the close button", async () => {
+  it("wraps Tab from the last control back to the close button", async () => {
     const { getByLabelText, getByRole } = render(Nav, { navLinks });
     await fireEvent.click(getByLabelText("Open menu"));
     await frame();
 
+    // The last focusable control, whatever it is (the theme toggle, since #50).
     const dialog = getByRole("dialog");
-    const links = Array.from(dialog.querySelectorAll("a"));
-    const last = links[links.length - 1];
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>("a, button"));
+    const last = controls[controls.length - 1];
     last.focus();
 
     const e = new KeyboardEvent("keydown", {
@@ -289,6 +290,82 @@ describe("Nav — navLinks (per-route override) mode", () => {
 
     expect(queryByRole("dialog")).toBeNull();
   });
+});
+
+// julia-johnson#50: the navLinks chrome had no Night and Day switch, in the
+// bar or in its menu, while the site-config chrome has one in both.
+describe("Nav — navLinks mode carries the theme switch", () => {
+  it("in the bar and in the phone menu", async () => {
+    const { container, getByLabelText, getByRole } = render(Nav, { navLinks });
+    const bar = container.querySelector("nav")!;
+    expect(bar.querySelectorAll('button[aria-label="Light theme"]')).toHaveLength(1);
+    await fireEvent.click(getByLabelText("Open menu"));
+    expect(getByRole("dialog").querySelectorAll('button[aria-label="Light theme"]')).toHaveLength(
+      1,
+    );
+  });
+});
+
+// julia-johnson#52 (2): a menu link to another page keeps the menu up while
+// that page loads, with a status naming it. Escape (or the Close) during the
+// load closed the menu and took the status with it, so the site later moved
+// with nothing said in between. The status goes with the menu; the tapped page
+// stays pending, so a menu reopened before it arrives still names it; the route
+// announcer speaks the page on arrival.
+describe("Nav — a page still loading after the menu closes", () => {
+  const herItems = [
+    { label: "About", href: "/about" },
+    { label: "Producing", href: "/producing" },
+  ];
+  const herNavLinks = [
+    { text: "About", href: "/about" },
+    { text: "Producing", href: "/producing" },
+  ];
+  // The two dialog branches render their status separately; both must hold.
+  const shapes = [
+    ["items", { items: herItems }],
+    ["navLinks", { navLinks: herNavLinks }],
+  ] as const;
+  // jsdom implements no navigation: stop the default after Nav has seen the click.
+  const stopNavigation = (e: Event) => e.preventDefault();
+  beforeEach(() => window.addEventListener("click", stopNavigation));
+  afterEach(() => window.removeEventListener("click", stopNavigation));
+
+  for (const [shape, props] of shapes)
+    for (const way of ["Escape", "the Close button"] as const) {
+      it(`[${shape}] says which page is on its way inside the open menu; ${way} takes it with the menu`, async () => {
+        const { getByLabelText, getByRole, queryByRole, getAllByRole } = render(Nav, {
+          ...props,
+          currentPath: "/about",
+        });
+        await fireEvent.click(getByLabelText("Open menu"));
+        await frame();
+        const producing = Array.from(getByRole("dialog").querySelectorAll("a")).find(
+          (a) =>
+            a.getAttribute("aria-label") === "Producing" || a.textContent?.trim() === "Producing",
+        )!;
+        await fireEvent.click(producing);
+        const said = () => getAllByRole("status").map((el) => el.textContent?.trim());
+        // One live region, inside the aria-modal dialog: WebKit ignores a live
+        // region outside a focused aria-modal dialog (julia-johnson#144 review).
+        expect(said()).toEqual(["Opening Producing…"]);
+        expect(getByRole("dialog").querySelector('[role="status"]')?.textContent?.trim()).toBe(
+          "Opening Producing…",
+        );
+        if (way === "Escape") await fireEvent.keyDown(getByRole("dialog"), { key: "Escape" });
+        else await fireEvent.click(getByLabelText("Close menu"));
+        expect(queryByRole("dialog")).toBeNull();
+        // The status went with the menu; the route announcer speaks the new page
+        // on arrival.
+        expect(queryByRole("status")).toBeNull();
+        // The tapped page is still on its way: a menu reopened before it arrives names it.
+        await fireEvent.click(getByLabelText("Open menu"));
+        await frame();
+        expect(getByRole("dialog").querySelector('[role="status"]')?.textContent?.trim()).toBe(
+          "Opening Producing…",
+        );
+      });
+    }
 });
 
 // The trigger unmounts while the menu is open and the overlay renders its own
@@ -366,5 +443,52 @@ describe("Nav — the trigger acknowledges a press", () => {
     expect(close.hasAttribute("data-pressed")).toBe(true);
     await fireEvent.pointerUp(close);
     expect(close.hasAttribute("data-pressed")).toBe(false);
+  });
+});
+
+// reddoorla/julia-johnson#40: the nav says which page is showing. The page's
+// own tab is `aria-current="page"`; on a page under a tab (a case study under
+// Producing) that tab is `aria-current="true"`, the section you are in, and no
+// tab claims to be the page itself.
+describe("Nav — the current page", () => {
+  const herItems = [
+    { label: "About", href: "/about" },
+    { label: "Producing", href: "/producing" },
+    { label: "Contact", href: "/contact" },
+  ];
+  const current = (root: HTMLElement) =>
+    Array.from(root.querySelectorAll<HTMLAnchorElement>("a[aria-current]")).map(
+      (a) =>
+        `${a.getAttribute("aria-label") ?? a.textContent?.trim()}=${a.getAttribute("aria-current")}`,
+    );
+
+  for (const [path, want] of [
+    ["/about", ["About=page"]],
+    ["/producing", ["Producing=page"]],
+    ["/contact", ["Contact=page"]],
+    // #47's trap: the same page with a trailing slash is still the page.
+    ["/about/", ["About=page"]],
+    ["/producing/ho2k", ["Producing=true"]],
+    ["/", []],
+    ["/privacy", []],
+  ] as const) {
+    it(`marks ${JSON.stringify(want)} on ${path}, in the bar and in the phone menu`, async () => {
+      const { container, getByLabelText, getByRole } = render(Nav, {
+        items: herItems,
+        currentPath: path,
+      });
+      const bar = container.querySelector("nav")!;
+      expect(current(bar)).toEqual(want);
+      await fireEvent.click(getByLabelText("Open menu"));
+      expect(current(getByRole("dialog"))).toEqual(want);
+    });
+  }
+
+  it("does not mark a tab whose path only shares a prefix with the page", () => {
+    const { container } = render(Nav, {
+      items: [{ label: "Pro", href: "/pro" }],
+      currentPath: "/producing",
+    });
+    expect(current(container)).toEqual([]);
   });
 });

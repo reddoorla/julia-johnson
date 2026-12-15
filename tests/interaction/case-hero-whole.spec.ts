@@ -30,7 +30,35 @@ async function measureHero(page: Page, path: string) {
     const r = img.getBoundingClientRect();
     const h1 = document.querySelector("h1")!.getBoundingClientRect();
     const style = getComputedStyle(img);
+    // What of the picture an ancestor lets show: its box, cut by every
+    // ancestor that clips. An ancestor clips when its overflow is not
+    // visible, or when its clip-path is set, or when its contain includes
+    // paint (both clip on both axes). Measuring the <img> alone could not see
+    // a future overflow-hidden with a max height on the <header> cropping it
+    // (#61).
+    let shown = { top: r.top, right: r.right, bottom: r.bottom, left: r.left };
+    for (let el = img.parentElement; el && el !== document.body; el = el.parentElement) {
+      const cs = getComputedStyle(el);
+      const b = el.getBoundingClientRect();
+      const boxClips = cs.clipPath !== "none" || cs.contain.includes("paint");
+      if (boxClips || cs.overflowX !== "visible") {
+        shown = {
+          ...shown,
+          left: Math.max(shown.left, b.left),
+          right: Math.min(shown.right, b.right),
+        };
+      }
+      if (boxClips || cs.overflowY !== "visible") {
+        shown = {
+          ...shown,
+          top: Math.max(shown.top, b.top),
+          bottom: Math.min(shown.bottom, b.bottom),
+        };
+      }
+    }
     return {
+      shownWidth: Math.max(0, shown.right - shown.left),
+      shownHeight: Math.max(0, shown.bottom - shown.top),
       box: r.width / r.height,
       file: img.naturalWidth / img.naturalHeight,
       width: r.width,
@@ -56,6 +84,11 @@ test("every case study at 390×844: the hero's box has its image's shape", async
       0.01,
     );
     expect(m.height, path).toBeLessThanOrEqual(844);
+    // No ancestor crops the picture.
+    expect(m.shownHeight, `${path}: shown ${m.shownHeight} of ${m.height}`).toBeGreaterThan(
+      m.height - 1,
+    );
+    expect(m.shownWidth, path).toBeGreaterThan(m.width - 1);
     // On a phone the title stays on the first screen, as it was.
     expect(m.h1Bottom, path).toBeLessThanOrEqual(844);
   }
@@ -82,6 +115,60 @@ for (const size of [
       expect(m.position.split(" ")[1], path).toBe("0%");
       // At most a quarter of a 3:2 goes: the box is no wider than 2:1.
       expect(m.box, path).toBeLessThanOrEqual(2.01);
+      // No ancestor crops the picture's box further.
+      expect(m.shownHeight, `${path}: shown ${m.shownHeight} of ${m.height}`).toBeGreaterThan(
+        m.height - 1,
+      );
+      expect(m.shownWidth, path).toBeGreaterThan(m.width - 1);
     }
   });
 }
+
+// The phone cap: a hero is never taller than 72svh. No thumbnail is portrait
+// today, so no story reaches that term and removing it went unnoticed (#61).
+// One story's thumbnail is rewritten to a fixed tall shape, 1:3 (1000×3000),
+// in its page data (as photo-viewer-fit.spec.ts writes a caption), in both
+// places the page reads it: the serialized data hydration uses, and the
+// server-rendered --r on the <img>. From md there is no height cap since
+// #109: the hero fills the header's width at 2:1, which the test above holds.
+test("at 390×844 a portrait thumbnail's hero stays within 72svh, whole", async ({ page }) => {
+  test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+  const viewport = { width: 390, height: 844 };
+  await page.setViewportSize(viewport);
+  const path = "/producing/ho2k";
+  const tall = { width: 1000, height: 3000 };
+  await page.route(`**${path}`, async (route) => {
+    const res = await route.fetch();
+    const html = await res.text();
+    const m = html.match(/thumbnail:\{dimensions:\{width:(\d+),height:(\d+)\}/);
+    expect(m, "the page data names its thumbnail's dimensions").not.toBeNull();
+    const [w, h] = [Number(m![1]), Number(m![2])];
+    const body = html
+      .replace(m![0], `thumbnail:{dimensions:{width:${tall.width},height:${tall.height}}`)
+      .replace(`--r: ${w / h}`, `--r: ${tall.width / tall.height}`);
+    expect(body, "the rewrite took").not.toBe(html);
+    await route.fulfill({ response: res, body });
+  });
+  const m = await measureHero(page, path);
+  // The box is portrait now (the file is not, so the shape is read from the box).
+  expect(m.box, "the rewrite reached the hero").toBeLessThan(1);
+  const cap = await page.evaluate(() => {
+    const probe = document.createElement("div");
+    probe.style.height = "72svh";
+    document.body.append(probe);
+    const px = probe.getBoundingClientRect().height;
+    probe.remove();
+    return px;
+  });
+  // Without the cap the box would be the column's full width at 1:3, which
+  // must exceed 72svh of the viewport, or this test passes vacuously.
+  const uncapped = m.header * (tall.height / tall.width);
+  expect(
+    uncapped,
+    `uncapped height ${uncapped} must exceed 72% of the ${viewport.height}px viewport (${0.72 * viewport.height})`,
+  ).toBeGreaterThan(0.72 * viewport.height);
+  expect(m.height, `${m.height} against 72svh = ${cap}`).toBeLessThanOrEqual(cap + 1);
+  // Whole: object-contain on a box of its declared shape, and nothing crops it.
+  expect(m.fit).toBe("contain");
+  expect(m.shownHeight).toBeGreaterThan(m.height - 1);
+});

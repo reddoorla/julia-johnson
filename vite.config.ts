@@ -23,8 +23,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     // scripts/ too: the capability index and its prompt hook live there, and a
-    // repo-invariant test that never runs is a comment.
-    include: ["src/**/*.test.{js,ts}", "scripts/**/*.test.{js,ts}"],
+    // repo-invariant test that never runs is a comment. tests/ for the specs'
+    // own helpers (tests/interaction/contrast.test.ts); Playwright's specs are
+    // *.spec.ts, so none is picked up here.
+    include: ["src/**/*.test.{js,ts}", "scripts/**/*.test.{js,ts}", "tests/**/*.test.{js,ts}"],
     setupFiles: ["./vitest-setup.ts"],
     server: {
       deps: {

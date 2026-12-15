@@ -82,8 +82,8 @@
      names, which v4 never read, so `sm:` was 640px
      (reddoorla/julia-johnson#20). md (48rem) and lg (64rem) are v4's
      defaults, and xl stays v4's 80rem: the 1340px the starter named was
-     never in effect. Only ContentWidth's edge-fade constant still assumes
-     it (reddoorla/julia-johnson#31). */
+     never in effect. ContentWidth's edge-fade constant now says 1280 too
+     (reddoorla/julia-johnson#31). */
   --breakpoint-sm: 35rem;
 
   --color-transparent: transparent;
@@ -96,17 +96,20 @@
      letterbox and overlay on her black too. */
   --color-black: #1f1e1a;
   --color-white: #ffffff;
-  /* The template's roles, on her palette. `background` is the white the nav
-     sits on, and the role tokens are TEXT on it (theme-contrast.test.ts
+  /* The template's roles, on her palette. `background` is the template's
+     white, and the role tokens are TEXT on it (theme-contrast.test.ts
      measures every pair). The page itself is black: body sets it, and the
-     slices use the brand tokens. */
+     slices use the brand tokens. The nav no longer sits on `background`: it
+     takes the page's `ground` and `ink`, black on Night and white on Day
+     (reddoorla/julia-johnson#48). */
   --color-background: #ffffff;
   --color-light: #f3f3f4;
   --color-primary: #1f1e1a;
   --color-dark: #1f1e1a;
   /* Fixed in both themes, meant for text on the white panels: Day's
-     `ink-muted` value, 5.50:1 on white. Three slices also set it on
-     the page ground, 3.03:1 on Night (reddoorla/julia-johnson#92). */
+     `ink-muted` value, 5.50:1 on white. Text on the page ground takes
+     `ink-muted` instead, which moves with the theme: LeadText, TextColumns
+     and Testimonial set this on the page ground until #92, 3.03:1 on Night. */
   --color-secondary: #6a6964;
 
   /* The two themes' moving roles (the sheet's `ground` and `ink`). These
@@ -201,12 +204,16 @@
    role, not five properties. The display face is ALL CAPS by transform: the
    text and its accessible name keep her own case. */
 
-/* The logo, "JULIA JOHNSON": 24px at 390, 28px at 1280, leading 1.0. */
+/* The logo, "JULIA JOHNSON": 24px at 390, 28px at 1280, leading 1.0. The
+   step is a variable so the nav can cap it by its row (Nav.svelte). */
+:root {
+  --logo-step: clamp(1.5rem, 1.3906rem + 0.4494vw, 1.75rem);
+}
 @utility type-logo {
   font-family: var(--font-display);
   font-weight: 800;
   text-transform: uppercase;
-  font-size: clamp(1.5rem, 1.3906rem + 0.4494vw, 1.75rem);
+  font-size: var(--logo-step);
   line-height: 1;
   letter-spacing: -0.01em;
 }
@@ -236,7 +243,12 @@
    cap, it ran 1px past the column. With it the word is 7.2728 to 7.2735em at
    every size from 20px to 64px.
    The step itself is one variable, so About's headlines (which cap at their
-   own longest word) read the same size. */
+   own longest word) read the same size.
+   The cap is sized for her words; a longer one (about 11 capitals or more,
+   a content case) breaks at the column's edge rather than scroll the page
+   sideways (#125). `break-word`, not `anywhere`: it leaves the min-content
+   width alone, so a title in a flex row keeps its width and no title that
+   fits today wraps differently. */
 :root {
   --display-step: clamp(3rem, 2.5618rem + 1.7978vw, 4rem);
 }
@@ -247,7 +259,7 @@
   font-size: min(var(--display-step), 13.72cqi);
   line-height: 0.95;
   letter-spacing: -0.01em;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   text-rendering: geometricPrecision;
 }
 /* A project title on a grid card or a previous / next link, and a case-study
@@ -258,7 +270,8 @@
    320 (#78 review). The case-study section headers take this step too
    (`headerClass`), and "PHOTOGRAPHY" ("NYFW Photography") is the widest word
    in either: 7.6537 times its size in capitals, so the cap is 100 / 7.6537 =
-   13.06% of the column, not BORDERLANDS' 13.72. */
+   13.06% of the column, not BORDERLANDS' 13.72. A longer word breaks at the
+   column's edge, as on `type-display` (#125). */
 @utility type-display-card {
   font-family: var(--font-display);
   font-weight: 800;
@@ -266,7 +279,7 @@
   font-size: min(clamp(1.75rem, 1.5306rem + 0.8989vw, 2.25rem), 13.06cqi);
   line-height: 0.95;
   letter-spacing: -0.01em;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   text-rendering: geometricPrecision;
 }
 /* H2: the positioning banner, 28px to 34px, 1.2. */
@@ -468,13 +481,22 @@ main > section.hero-band:first-child {
   min-height: 100vh;
 }
 
-/* The home reel centres in the space a phone leaves under it (ReelVideo
-   grows to fill main). From md the reel's width is sized to the screen's
-   height and fills it, so this is phone-only. */
-@media (width < 48rem) {
+/* The home reel centres in the space a phone leaves under it: main becomes a
+   column and the reel's band grows to fill it. From md the reel's width is
+   sized to the screen's height, which fills a landscape screen, but a portrait
+   tablet is width-bound and left the reel at the top with about 450px of
+   black under it at 768×1024 (#37), so portrait screens centre it too. A
+   landscape screen keeps the reel where it was. */
+@media (width < 48rem), (orientation: portrait) {
   main:has(section[data-slice-type="reel_video"]) {
     display: flex;
     flex-direction: column;
+  }
+  main > section[data-slice-type="reel_video"] {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    justify-content: center;
   }
 }
 
@@ -567,8 +589,9 @@ main > section.hero-band:first-child {
     overflow-y: auto;
     margin: 0;
     /* The page is ground with ink text: black and white on Night, the
-       other way round on Day. `background` stays the white the nav and the
-       template's light-ground roles sit on, in both themes. */
+       other way round on Day. The nav takes the same pair (#48).
+       `background` stays the white the template's light-ground roles sit
+       on, in both themes. */
     background-color: var(--color-ground);
     color: var(--color-ink);
   }
@@ -666,11 +689,14 @@ main > section.hero-band:first-child {
      pseudo-class and every authored `focus-visible:ring-*` utility still wins
      twice over: higher specificity AND a later cascade layer than `base`. Form
      controls are deliberately absent — Field.svelte styles its own. */
-  /* The ring takes the element's own text colour: the site paints three
-     grounds (white nav, black page and footer, the surface band), and text is already
-     chosen to contrast with each. A fixed role colour (it was charcoal) is
-     invisible on most of them. <video> is here because its controls take focus
-     and the UA draws no ring on it. */
+  /* The ring takes the element's own text colour: the site paints its
+     grounds in two themes (the page and the nav on `ground`, the black
+     footer, the surface band), and text is already chosen to contrast with
+     each. A fixed role colour (it was charcoal) is invisible on most of them.
+     The sheet in force says the same (brand/2026-12-08-…-desaturated: "2px in
+     the element's own text colour, 2px clear of it"; the operator kept it on
+     2026-12-08 over the first sheet's pool and sky). <video> is here because
+     its controls take focus and the UA draws no ring on it. */
   :where(a, button, summary, video, [tabindex]:not([tabindex="-1"])):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;

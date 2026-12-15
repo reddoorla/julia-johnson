@@ -69,12 +69,13 @@
   // and the page's own color-scheme (dark on Night, light on Day) draws its
   // autofill, so a filled field keeps light text on dark or dark on light.
   //
-  // Red is `--error-ink` (app.css): red-400 on Night (5.78:1) and red-700
-  // on Day (6.42:1), set on each theme's selector over a zero-specificity
+  // Red is `--error-ink` (app.css): red-400 on Night (5.78:1) and red-700 on
+  // Day (6.42:1), set on each theme's selector over a zero-specificity
   // default, so Day on <html> and a Night island inside it both get their
-  // own. A white panel elsewhere sets both `data-theme="day"` and a light color-scheme on
-  // itself: the attribute swaps the colours, but `color-scheme` is set only on
-  // the root, and without it the panel's autofill would be drawn dark.
+  // own. A white panel elsewhere sets both `data-theme="day"` and a light
+  // color-scheme on itself: the attribute swaps the colours, but
+  // `color-scheme` is set only on the root, and without it the panel's
+  // autofill would be drawn dark.
   //
   // `focus:outline-hidden`, NOT the outline utility's `-none` form: in Tailwind
   // v4 that one resolves to `outline-style: none` and takes the forced-colors
