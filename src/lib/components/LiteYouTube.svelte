@@ -11,6 +11,8 @@
     id,
     title,
     poster,
+    srcset,
+    sizes,
     ratio,
   }: {
     /** The 11-character YouTube id. */
@@ -19,6 +21,10 @@
     title: string;
     /** A poster URL. Defaults to YouTube's own thumbnail. */
     poster?: string | null;
+    /** Width candidates for `poster`, so a wide player gets a sharp one. */
+    srcset?: string;
+    /** The poster's rendered width, for the browser's pick from `srcset`. */
+    sizes?: string;
     /** Width over height; 16:9 unless given (a Short is 9:16). */
     ratio?: number;
   } = $props();
@@ -51,7 +57,15 @@
         iframeEl?.focus();
       }}
     >
-      <img src={thumb} alt="" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+      <img
+        src={thumb}
+        srcset={poster ? srcset : undefined}
+        sizes={poster && srcset ? sizes : undefined}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="h-full w-full object-cover"
+      />
       <PlayMark />
     </button>
   {/if}
