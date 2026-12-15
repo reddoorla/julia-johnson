@@ -282,6 +282,30 @@ describe("VideoGrid posters", () => {
 
   // The NBA 2K Global Reveal page (12-15): one YouTube video, the full content
   // column wide. Its poster was one 960px file drawn 1201px wide at 1280.
+  // A lone portrait stands at the row cap, a third of the column wide at
+  // 1280x800: claiming the column fetched about eleven times its pixels.
+  it("clamps a portrait YouTube poster's sizes to the height the rows stand at", () => {
+    const portrait = slice("video_grid", {
+      heading: "",
+      columns: "1",
+      videos: [
+        {
+          title: "Tall",
+          video: { link_type: "Any" },
+          embed: yt("https://www.youtube.com/watch?v=Bdaa-NKsMpU"),
+          poster: img("", 1080, 1920, "tall.jpg"),
+          shape: "9:16",
+        },
+      ],
+    });
+    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: portrait } });
+    const sizes = getByRole("button", { name: "Play video: Tall" })
+      .querySelector("img")!
+      .getAttribute("sizes")!;
+    const entries = sizes.split(/, (?![^(]*\))/);
+    for (const e of entries) expect(e).toMatch(/min\(\d+(px|vw), \d+vh\)$/);
+  });
+
   it("offers a lone YouTube poster at twice the width its sizes claim on a wide screen", () => {
     const lone = slice("video_grid", {
       heading: "",
