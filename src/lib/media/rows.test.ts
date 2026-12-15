@@ -356,8 +356,28 @@ describe("rowSizes", () => {
     const pair = [place(1.5, 0), place(1.5, 1)];
     const alone = claims(rowSizes(lone, rowOf([lone])));
     const half = claims(rowSizes(pair[0], rowOf(pair, [pair])));
-    alone.forEach((a, i) => expect(Math.abs(half[i] - a / 2)).toBeLessThanOrEqual(1));
-    expect(alone[3]).toBe(100);
+    alone.forEach((a, i) => {
+      expect(half[i]).toBeGreaterThanOrEqual(a / 2);
+      expect(half[i]).toBeLessThanOrEqual(a / 2 + 1);
+    });
+  });
+
+  it("never claims less than an item's share of its row", () => {
+    // 1 of a row summing 3: a third of what a lone item gets, a fraction.
+    const lone = place(1);
+    const row = [place(1, 0), place(2, 1)];
+    const alone = claims(rowSizes(lone, rowOf([lone])));
+    const share = claims(rowSizes(row[0], rowOf(row, [row])));
+    alone.forEach((a, i) => expect(share[i]).toBeGreaterThanOrEqual(a / 3));
+  });
+
+  it("on a phone, claims its own line, not the wide row it shares", () => {
+    const lone = place(1.5);
+    const pair = [place(1.5, 0), place(1.5, 1)];
+    const alone = claims(rowSizes(lone, rowOf([lone])));
+    // The default rowOf puts each item on a line of its own.
+    const split = claims(rowSizes(pair[0], rowOf(pair)));
+    expect(split[3]).toBe(alone[3]);
   });
 
   it("claims an item's tablet-tier share where the tier rows differ from the wide row", () => {
@@ -371,12 +391,16 @@ describe("rowSizes", () => {
   });
 
   it("with a cap, clamps every entry to the width a capped item stands at", () => {
-    const portrait = place(9 / 16);
+    // 2/3 at 80vh is 53.33vh: the clamp must not round below it.
+    const portrait = place(2 / 3);
     const r = rowOf([portrait]);
     const capped = entries(rowSizes(portrait, r, { capVh: 80 }));
     expect(capped).toHaveLength(4);
-    for (const e of capped)
-      expect(e).toMatch(new RegExp(`^min\\(\\d+(px|vw), ${Math.ceil(80 * (9 / 16))}vh\\)$`));
+    for (const e of capped) {
+      const vh = Number(/^min\(\d+(?:px|vw), (\d+)vh\)$/.exec(e)?.[1]);
+      expect(vh).toBeGreaterThanOrEqual(80 * (2 / 3));
+      expect(vh).toBeLessThan(80 * (2 / 3) + 1);
+    }
     expect(rowSizes(portrait, r)).not.toContain("min(");
   });
 });

@@ -298,12 +298,24 @@ describe("VideoGrid posters", () => {
         },
       ],
     });
-    const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: portrait } });
+    const { container, getByRole } = render(VideoGrid, { props: { ...ctx, slice: portrait } });
+    // The cap the rows actually stand at, read from the rendered list.
+    const cap = Number(
+      /--cap:\s*(\d+(?:\.\d+)?)svh/.exec(
+        container.querySelector('[role="list"]')!.getAttribute("style") ?? "",
+      )![1],
+    );
     const sizes = getByRole("button", { name: "Play video: Tall" })
       .querySelector("img")!
       .getAttribute("sizes")!;
     const entries = sizes.split(/, (?![^(]*\))/);
-    for (const e of entries) expect(e).toMatch(/min\(\d+(px|vw), \d+vh\)$/);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const e of entries) {
+      const vh = Number(/, (\d+)vh\)$/.exec(e)?.[1]);
+      // Never short of the frame a capped portrait stands at, and no wider.
+      expect(vh).toBeGreaterThanOrEqual(cap * (9 / 16));
+      expect(vh).toBeLessThan(cap * (9 / 16) + 1);
+    }
   });
 
   it("offers a lone YouTube poster at twice the width its sizes claim on a wide screen", () => {
@@ -322,9 +334,11 @@ describe("VideoGrid posters", () => {
     });
     const { getByRole } = render(VideoGrid, { props: { ...ctx, slice: lone } });
     const poster = getByRole("button", { name: "Play video: Reveal" }).querySelector("img")!;
-    const claims = [...(poster.getAttribute("sizes") ?? "").matchAll(/(\d+)px/g)].map((m) =>
-      Number(m[1]),
-    );
+    // Each entry's claim without its media condition: the widths, never a breakpoint.
+    const claims = (poster.getAttribute("sizes") ?? "")
+      .split(/, (?![^(]*\))/)
+      .map((e) => e.replace(/^\([^)]*\) /, ""))
+      .flatMap((e) => [...e.matchAll(/(\d+)px/g)].map((m) => Number(m[1])));
     expect(claims.length, "sizes names the poster's width on a wide screen").toBeGreaterThan(0);
     const widths = (poster.getAttribute("srcset") ?? "")
       .split(", ")
