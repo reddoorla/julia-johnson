@@ -1,4 +1,5 @@
-export const PRIVACY_POLICY_DRAFT = true;
+// Final since launch (2026-12-16, the operator: "clear and date it"): no banner, indexed, in the sitemap.
+export const PRIVACY_POLICY_DRAFT = false;
 
 export const PRIVACY_PATH = "/privacy";
 
