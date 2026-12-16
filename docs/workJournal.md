@@ -1789,3 +1789,11 @@ Found and not fixed here: the live `/privacy` shows "DRAFT: this policy has not 
 The live `/privacy` opened with "DRAFT: this policy has not yet been reviewed by a lawyer and is not final" and "Effective [effective date]". The starter's `PRIVACY_POLICY_DRAFT` was still `true`, and `site-config.json`'s `privacy.effectiveDate` was blank. Nothing in the launch caught it: `launch-check`'s `privacy` step checks only that the page answers and that the home page links to it. It was found in the `/privacy` captures for #159. The operator chose "clear and date it" at 1:35pm PT (the workspace's `decisions/2026-12-16-2108-jj-privacy-draft-banner.md`); a legal review is not something Reddoor gives.
 
 Clearing the flag does three things together: the banner goes, the page drops its `noindex`, and `/privacy` joins the sitemap. `server.test.ts`'s "stays DRAFT" pin now asserts the final state. With the flag set back to `true` it goes red (1 of 3). `pnpm verify` passed: 109 files, 903 tests, 111 Playwright. On the production build at 1280, 900 and 390 there is no banner, the page reads "Effective December 16, 2026", there is no robots meta and no horizontal overflow, and the sitemap lists `/privacy`.
+
+## 2026-12-16 — A backslash or control character in a uid answers 404, not 500 (P1-145)
+
+`https://julia-johnson-rd.netlify.app/foo%5C` and `/producing/foo%5C` both answered 500, while a plain miss on either route answered 404 (the P1-145 census measured the first; the second was measured in this session). `@prismicio/client` escapes `"` but not `\` when it builds a query, so uid `foo\` threw a ParsingError, and both loaders rethrow everything that is not a miss. `loadPage` and `loadCaseStudy` now answer 404 before they query when the uid holds a backslash or a `\p{Cc}` control character, the guard from reddoorla/reddoor-starter#262 (squash `17bd9a9`). The starter has no case-study route, so the second guard is this site's own.
+
+Each loader has a new test, and each test went red on its own mutant (the guard removed from that loader): 1 of 15 failed each time. `pnpm verify` passed: 905 unit tests and 111 Playwright tests. `docs/COMPONENTS.md` was regenerated for the new test counts.
+
+Lands on `staging`. Production gets it at the operator's next staging → main promotion.
