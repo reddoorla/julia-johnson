@@ -25,9 +25,16 @@ export const CASE_STUDY_LINK_FIELDS = ["case_study.title", "case_study.thumbnail
  *  5xx at runtime and fails a prerender loudly instead of baking a false
  *  "Page not found" into the build.
  *
+ *  A uid holding a backslash or a control character is a 404 before any
+ *  query: no Prismic uid can hold one, and @prismicio/client does not escape
+ *  `\` when it builds the query, so `/foo%5C` (uid `foo\`) would otherwise
+ *  throw a ParsingError and answer 500. (Ported from
+ *  reddoorla/reddoor-starter#262, 2026-12-16.)
+ *
  *  (The route loaders answer 404 themselves on the placeholder repo before
  *  calling this, so an unconfigured clone still builds.) */
 export async function loadPage(client: PageClient, uid: string) {
+  if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
   try {
     const page = withDocumentLinks(
       await client.getByUID("page", uid, { fetchLinks: CASE_STUDY_LINK_FIELDS }),

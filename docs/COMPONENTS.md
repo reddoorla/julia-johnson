@@ -20,7 +20,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`animateIn.ts`](../src/lib/actions/animateIn.ts) | `animateIn` | 34 |  |
 | [`swipe.ts`](../src/lib/actions/swipe.ts) | `SWIPE_MIN_PX`, `swipe` | 7 | Horizontal swipe on touch, pen or mouse, as a Svelte action: `use:swipe={(dir) => …}` calls back with "left" or "right" |
 | [`trapFocus.ts`](../src/lib/actions/trapFocus.ts) | `trapFocus` | 24 | Focus management for modal overlays (WCAG 2.4.3 focus order + 2.1.2 no keyboard trap). Apply with `use:trapFocus` to an overlay element that is gated by an `{#if}` block, so the action's mount/destroy lifecycle matches open/close |
-| [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 8 |  |
+| [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 9 |  |
 | [`cms-href.ts`](../src/lib/cms-href.ts) | `withDocumentLinks` | 2 | Document links as the hrefs the routes-free client cannot fill |
 | [`Accordion.svelte`](../src/lib/components/Accordion.svelte) | `items`, `allowMultiple` | 4 |  |
 | [`AnimateInTriggered.svelte`](../src/lib/components/Animation/AnimateInTriggered.svelte) | `trigger`, `style`, `transitionDuration`, `children` | — |  |
@@ -67,7 +67,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`photo-rows.ts`](../src/lib/media/photo-rows.ts) | `PORTRAIT_BELOW`, `PHOTO_FLOOR`, `photoRowOptions` | 7 | How PhotoGrid packs an uncropped gallery: dense rows (option C, the operator's choice of 2026-12-08, after Julia's email asked for more photos on each line and less endless scrolling). Kept here, out of the slice, so the tests pack with exactly what ships |
 | [`rows.ts`](../src/lib/media/rows.ts) | `ratioOf`, `packRows`, `rowSizes` | 34 | Justified rows for photos and videos: each item keeps its own shape, and the items in a row share one height. A row's items get widths in proportion to their aspect ratios (width / height), so nothing is cropped or letterboxed |
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
-| [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 5 |  |
+| [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 6 |  |
 | [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
 | [`parked-pages.ts`](../src/lib/parked-pages.ts) | `PARKED_PAGE_UIDS`, `PARKED_PAGE_IDS`, `isParkedPage`, `isParkedDoc` | — | Page documents the site does not show, though Prismic still publishes them |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 5 |  |
@@ -94,4 +94,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-76 modules, 538 tests behind them.
+76 modules, 540 tests behind them.
