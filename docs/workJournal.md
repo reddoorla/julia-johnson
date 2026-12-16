@@ -1773,3 +1773,9 @@ Filed, not fixed:
 
 - #156: a poster wider than its frame under-claims (a Short, or a set Shape). No live page has that content.
 - #157: a lone first-row poster still loads lazily.
+
+## 2026-12-16 — /privacy is final: no DRAFT banner, effective December 16, 2026
+
+The live `/privacy` opened with "DRAFT: this policy has not yet been reviewed by a lawyer and is not final" and "Effective [effective date]". The starter's `PRIVACY_POLICY_DRAFT` was still `true`, and `site-config.json`'s `privacy.effectiveDate` was blank. Nothing in the launch caught it: `launch-check`'s `privacy` step checks only that the page answers and that the home page links to it. It was found in the `/privacy` captures for #159. The operator chose "clear and date it" at 1:35pm PT (the workspace's `decisions/2026-12-16-2108-jj-privacy-draft-banner.md`); a legal review is not something Reddoor gives.
+
+Clearing the flag does three things together: the banner goes, the page drops its `noindex`, and `/privacy` joins the sitemap. `server.test.ts`'s "stays DRAFT" pin now asserts the final state. With the flag set back to `true` it goes red (1 of 3). `pnpm verify` passed: 109 files, 903 tests, 111 Playwright. On the production build at 1280, 900 and 390 there is no banner, the page reads "Effective December 16, 2026", there is no robots meta and no horizontal overflow, and the sitemap lists `/privacy`.
