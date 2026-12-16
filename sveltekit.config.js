@@ -216,13 +216,22 @@ const config = {
         "https://challenges.cloudflare.com",
         // The first-visit intro's pre-paint script (src/lib/intro/first-visit-script.js).
         FIRST_VISIT_SCRIPT_HASH,
+        // GA4's loader (src/hooks.client.ts, launch step 6).
+        "https://www.googletagmanager.com",
       ],
       // Google Fonts stylesheet host (paired with fonts.gstatic.com under
       // font-src). Self-hosted fonts need nothing extra.
       "style-src": ["self", "unsafe-inline", "https://fonts.googleapis.com"],
       // i.ytimg.com: the YouTube poster a lite embed shows before it is clicked
       // (LiteYouTube.svelte) when the editor gave no poster of their own.
-      "img-src": ["self", "data:", "https://*.prismic.io", "https://i.ytimg.com"],
+      "img-src": [
+        "self",
+        "data:",
+        "https://*.prismic.io",
+        "https://i.ytimg.com",
+        "https://www.googletagmanager.com",
+        "https://*.google-analytics.com",
+      ],
       // Prismic hosts non-image media (e.g. .mp4 assets) on
       // <repo>.cdn.prismic.io — first-party content, same origin family as
       // images.prismic.io already allowed under img-src.
@@ -238,7 +247,13 @@ const config = {
         // Cloudflare Turnstile renders its challenge in an iframe from this host.
         "https://challenges.cloudflare.com",
       ],
-      "connect-src": ["self", "https://*.prismic.io"],
+      "connect-src": [
+        "self",
+        "https://*.prismic.io",
+        "https://www.googletagmanager.com",
+        "https://*.google-analytics.com",
+        "https://*.google.com",
+      ],
       "font-src": ["self", "data:", "https://fonts.gstatic.com"],
       "base-uri": ["self"],
       "form-action": ["self"],

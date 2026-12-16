@@ -76,14 +76,15 @@ export default { csp: { directives: { ...base } } };`,
 
 // Julia's site, not the bare starter any more: the /contact form (restored by
 // the design pass, ask 7), the YouTube player its lite embeds load, and Vimeo trimmed from the
-// CSP because nothing uses it.
+// CSP because nothing uses it. GA4 joined at launch (2026-12-16): src/hooks.client.ts starts it,
+// so the privacy page now discloses Google Analytics.
 describe("the site itself", () => {
-  it("lists the form, Netlify and the YouTube its CSP admits, and no Vimeo, GA4 or fonts it never loads", async () => {
+  it("lists the form, Netlify, GA4 and the YouTube its CSP admits, and no Vimeo or fonts it never loads", async () => {
     const starter = join(dirname(fileURLToPath(import.meta.url)), "..");
     expect(await collectBuildServices(starter)).toEqual({
       forms: true,
       newsletter: false,
-      ga4: false,
+      ga4: true,
       netlify: true,
       vimeo: false,
       youtube: true,
