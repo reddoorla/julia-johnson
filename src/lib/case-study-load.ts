@@ -59,8 +59,11 @@ const isMiss = (err: unknown) =>
 
 /** One case study, its head payload, and its neighbours. Same error contract
  *  as loadPage: only a genuine miss is a 404; everything else stays loud. A
- *  missing Producing page is a miss too, and only costs the neighbours. */
+ *  missing Producing page is a miss too, and only costs the neighbours. A uid
+ *  holding a backslash or a control character is a 404 before any query, as
+ *  in loadPage (`/producing/foo%5C` answered 500 before, P1-145). */
 export async function loadCaseStudy(client: CaseStudyClient, uid: string) {
+  if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
   let doc: CaseStudyDocument;
   try {
     doc = withDocumentLinks(await client.getByUID("case_study", uid), linkResolver);

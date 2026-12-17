@@ -86,6 +86,20 @@ describe("loadCaseStudy", () => {
     });
   });
 
+  it("answers 404 for a backslash or control character without querying", async () => {
+    let queried = 0;
+    const counting = {
+      getByUID: async (type: string) => {
+        queried++;
+        return type === "case_study" ? study("a") : producing([]);
+      },
+    } as unknown as CaseStudyClient;
+    for (const uid of ["foo\\", '\\"', "a\nb", "a\tb", "a\rb", "a\u0000b", "a\u007fb"]) {
+      await expect(loadCaseStudy(counting, uid)).rejects.toMatchObject({ status: 404 });
+    }
+    expect(queried).toBe(0);
+  });
+
   it("still renders when the Producing page is missing, without neighbours", async () => {
     const data = await loadCaseStudy(
       client(() => Promise.reject(miss())),
