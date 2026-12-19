@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import {
   jsonLdScript,
@@ -14,6 +16,7 @@ import {
   SITE_NAME,
   OG_IMAGE_WIDTH,
   OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE,
 } from "./seo";
 
 const PRISMIC = "https://images.prismic.io/acme/abc.png?auto=compress";
@@ -244,5 +247,29 @@ describe("siteOrigin and the prerender placeholder", () => {
 
   it("keeps the placeholder when the build had no URL (a local build)", () => {
     expect(canonicalUrl(placeholder, null)).toBe(`${PRERENDER_PLACEHOLDER_ORIGIN}/about/`);
+  });
+});
+
+function jpegSize(bytes: Buffer): { width: number; height: number } | undefined {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return undefined;
+  let i = 2;
+  while (i + 9 < bytes.length) {
+    if (bytes[i] !== 0xff) return undefined;
+    const marker = bytes[i + 1];
+    const length = bytes.readUInt16BE(i + 2);
+    const isStartOfFrame = marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker);
+    if (isStartOfFrame) {
+      return { height: bytes.readUInt16BE(i + 5), width: bytes.readUInt16BE(i + 7) };
+    }
+    i += 2 + length;
+  }
+  return undefined;
+}
+
+describe("the default share card", () => {
+  it("is a shipped static JPEG at the card canvas, so every page without its own image shares one", () => {
+    const path = new URL(DEFAULT_OG_IMAGE, "https://site.invalid").pathname;
+    const bytes = readFileSync(resolve(process.cwd(), "static", `.${path}`));
+    expect(jpegSize(bytes)).toEqual({ width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT });
   });
 });

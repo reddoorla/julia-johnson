@@ -17,8 +17,10 @@ export const DEFAULT_DESCRIPTION =
  *  card (Twitter downgrades to a small summary). Set this to a shipped asset
  *  (e.g. "/og-default.png") per site so shares are never imageless — a
  *  Reddoor-branded default is deliberately NOT shipped, since every cloned
- *  site would then leak the Reddoor card until the owner replaced it. */
-export const DEFAULT_OG_IMAGE = "/og-default.jpg";
+ *  site would then leak the Reddoor card until the owner replaced it.
+ *  The card is made by scripts/og-card.mjs. Bump `?v=` when it changes:
+ *  iMessage and other apps cache a preview per URL. */
+export const DEFAULT_OG_IMAGE = "/og-default.jpg?v=2";
 
 /** Social-card canvas. Prismic og images are cropped to this exact box so a
  *  card never ships a multi-MB original, and width/height can be advertised. */
