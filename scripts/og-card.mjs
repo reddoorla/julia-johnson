@@ -5,8 +5,9 @@
 // site's logo gets, so a face swap is a re-run. Bump DEFAULT_OG_IMAGE's ?v= in
 // src/lib/seo.ts after re-running it.
 //
-// Usage (from the repo root): node scripts/og-card.mjs [out.jpg]
+// Usage: node scripts/og-card.mjs [out.jpg]
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const WIDTH = 1200;
@@ -16,7 +17,7 @@ const INK = "#ffffff";
 const JJ_CAP_PX = 190;
 const NAME_CAP_PX = 56;
 const GAP_PX = 64;
-const out = process.argv[2] ?? "static/og-default.jpg";
+const out = process.argv[2] ?? fileURLToPath(new URL("../static/og-default.jpg", import.meta.url));
 
 const font = readFileSync(new URL("../static/fonts/jj-display.woff2", import.meta.url)).toString(
   "base64",
