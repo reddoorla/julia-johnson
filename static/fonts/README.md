@@ -23,6 +23,15 @@ icon links in `src/app.html` and in `static/manifest.webmanifest`: browsers
 cache a favicon apart from the page, and on 12-08 Julia's tab still showed
 #7's mark two releases later.
 
+The share card, `static/og-default.jpg` (the JJ over "JULIA JOHNSON", white
+on black, 1200×630), is also drawn from this file and does not follow a swap
+by itself. Re-make it with `node scripts/og-card.mjs`, which lays the text
+out in Chromium with the logo's kerning and tracking and refuses to render if
+the face fails to load, then bump the `?v=` on `DEFAULT_OG_IMAGE` in
+`src/lib/seo.ts`: iMessage and other apps cache a link preview per URL. On
+12-18 Julia's link preview still showed the 12-01 serif wordmark, because the
+12-09 favicon swap missed the card.
+
 One check after a swap: three caps are set from this cut's widths, so a wider
 face could break her longest word at 390. `type-display` (`src/app.css`)
 caps at `13.72cqi` because "BORDERLANDS" is 7.2728em wide here (100 / 7.2728
