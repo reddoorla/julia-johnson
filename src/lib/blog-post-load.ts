@@ -7,6 +7,10 @@ import { linkResolver } from "$lib/prismicio";
 
 /** The client surface the loader needs (as `PageClient` in $lib/page-load). */
 export type BlogPostClient = {
+  getByType(
+    type: "blog_post",
+    params?: { pageSize?: number },
+  ): Promise<{ total_results_size: number }>;
   getByUID(type: "blog_post", uid: string): Promise<BlogPostDocument>;
 };
 
@@ -18,12 +22,21 @@ export type BlogPostClient = {
  *  title is its meta title, and with none, nothing (the layout then uses the
  *  site's name).
  *
+ *  While no post is published, Prismic does not know the type's fields: its
+ *  Content API refuses a query on `my.blog_post.uid` as an unexpected field
+ *  (a ParsingError), and every /blog/<uid> answered 500 on the 2026-12-22
+ *  build. So the loader first asks whether the type has any documents, and
+ *  with none answers 404 without the uid query. The count is asked of the
+ *  same client, so a preview's ref counts its drafts.
+ *
  *  Errors are handled as `loadPage` handles them: a uid no post can hold, or
  *  a genuine miss, is a 404; anything else (an outage, a wrong repository
  *  name) is rethrown, so it fails a prerender loudly. */
 export async function loadBlogPost(client: BlogPostClient, uid: string) {
   if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
   try {
+    const { total_results_size } = await client.getByType("blog_post", { pageSize: 1 });
+    if (total_results_size === 0) error(404, "Page not found");
     const page = withDocumentLinks(await client.getByUID("blog_post", uid), linkResolver);
     return {
       page,

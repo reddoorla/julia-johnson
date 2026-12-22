@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
+import { isHttpError } from "@sveltejs/kit";
 
 const prismic = vi.hoisted(() => ({
   isPlaceholderRepo: false,
   getAllByType: vi.fn(async (_type: string) => [] as { uid: string }[]),
+  // How many blog_post documents the repository has.
+  getByType: vi.fn(async (_type: string, _params?: unknown) => ({ total_results_size: 1 })),
   getByUID: vi.fn(async (_type: string, uid: string): Promise<unknown> => ({
     uid,
     type: "blog_post",
@@ -14,7 +17,11 @@ vi.mock("$lib/prismicio", async (importOriginal) => ({
   get isPlaceholderRepo() {
     return prismic.isPlaceholderRepo;
   },
-  createClient: () => ({ getAllByType: prismic.getAllByType, getByUID: prismic.getByUID }),
+  createClient: () => ({
+    getAllByType: prismic.getAllByType,
+    getByType: prismic.getByType,
+    getByUID: prismic.getByUID,
+  }),
 }));
 
 const { load, entries } = await import("./+page.server");
@@ -41,6 +48,14 @@ describe("the /blog/[uid] route", () => {
       title: "On set",
     });
     expect(prismic.getByUID).toHaveBeenLastCalledWith("blog_post", "first-post");
+  });
+
+  it("answers 404 while the repository has no posts", async () => {
+    prismic.getByType.mockResolvedValueOnce({ total_results_size: 0 });
+    prismic.getByUID.mockClear();
+    const thrown = await loadUid("no-such-post").catch((e: unknown) => e);
+    expect(isHttpError(thrown) && thrown.status).toBe(404);
+    expect(prismic.getByUID).not.toHaveBeenCalled();
   });
 
   it("asks nothing of an unconfigured repository", async () => {
