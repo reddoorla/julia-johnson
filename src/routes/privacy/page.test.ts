@@ -152,6 +152,14 @@ describe("the form paragraph's IP sentence", () => {
     );
   });
 
+  it('keeps the space after "message" with Turnstile on and off', () => {
+    expect(text(page({ forms: true, turnstile: true }).container)).toContain(
+      "with your message and is used to confirm the form came from a real browser. It is not saved",
+    );
+    cleanup();
+    expect(text(page({ forms: true }).container)).toContain("with your message. It is not saved");
+  });
+
   it("discloses the cross-site spam comparison with the forms recipient", () => {
     expect(text(page({ forms: true }).getByTestId("service-forms"))).toMatch(
       /compares your email address and message with messages sent through those websites/,
