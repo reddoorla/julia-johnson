@@ -46,6 +46,66 @@ type ContentRelationshipFieldWithData<
 		>
 }[Exclude<TCustomType[number], string>["id"]];
 
+type BlogPostDocumentDataSlicesSlice = TextBlockSlice
+
+/**
+ * Content for Blog Post documents
+ */
+interface BlogPostDocumentData {
+	/**
+	 * Slice Zone field in *Blog Post*
+	 *
+	 * - **Field Type**: Slice Zone
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: blog_post.slices[]
+	 * - **Tab**: Main
+	 * - **Documentation**: https://prismic.io/docs/slices
+	 */
+	slices: prismic.SliceZone<BlogPostDocumentDataSlicesSlice>;/**
+	 * Meta Title field in *Blog Post*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A title of the page used for social media and search engines
+	 * - **API ID Path**: blog_post.meta_title
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_title: prismic.KeyTextField;
+	
+	/**
+	 * Meta Description field in *Blog Post*
+	 *
+	 * - **Field Type**: Text
+	 * - **Placeholder**: A brief summary of the page
+	 * - **API ID Path**: blog_post.meta_description
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/text
+	 */
+	meta_description: prismic.KeyTextField;
+	
+	/**
+	 * Meta Image field in *Blog Post*
+	 *
+	 * - **Field Type**: Image
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: blog_post.meta_image
+	 * - **Tab**: SEO & Metadata
+	 * - **Documentation**: https://prismic.io/docs/fields/image
+	 */
+	meta_image: prismic.ImageField<never>;
+}
+
+/**
+ * Blog Post document from Prismic
+ *
+ * - **API ID**: `blog_post`
+ * - **Repeatable**: `true`
+ * - **Documentation**: https://prismic.io/docs/content-modeling
+ *
+ * @typeParam Lang - Language API ID of the document.
+ */
+export type BlogPostDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<BlogPostDocumentData>, "blog_post", Lang>;
+
 type CaseStudyDocumentDataSlicesSlice = ReelVideoSlice | ProfileIntroSlice | CaseStudyGridSlice | PhotoGridSlice | VideoGridSlice | TitleBlockSlice | CreditsSlice | MediaCarouselSlice | MarqueeSlice | RichTextSlice
 
 /**
@@ -272,7 +332,7 @@ interface PageDocumentData {
  */
 export type PageDocument<Lang extends string = string> = prismic.PrismicDocumentWithUID<Simplify<PageDocumentData>, "page", Lang>;
 
-export type AllDocumentTypes = CaseStudyDocument | FormRepliesDocument | PageDocument;
+export type AllDocumentTypes = BlogPostDocument | CaseStudyDocument | FormRepliesDocument | PageDocument;
 
 /**
  * Item in *Accordion → Default → Primary → items*
@@ -1379,6 +1439,44 @@ type TestimonialSliceVariation = TestimonialSliceDefault
 export type TestimonialSlice = prismic.SharedSlice<"testimonial", TestimonialSliceVariation>;
 
 /**
+ * Primary content in *Text Block → Default → Primary*
+ */
+export interface TextBlockSliceDefaultPrimary {
+	/**
+	 * Text field in *Text Block → Default → Primary*
+	 *
+	 * - **Field Type**: Rich Text
+	 * - **Placeholder**: *None*
+	 * - **API ID Path**: text_block.default.primary.text
+	 * - **Documentation**: https://prismic.io/docs/fields/rich-text
+	 */
+	text: prismic.RichTextField;
+}
+
+/**
+ * Default variation for Text Block Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type TextBlockSliceDefault = prismic.SharedSliceVariation<"default", Simplify<TextBlockSliceDefaultPrimary>, never>;
+
+/**
+ * Slice variation for *Text Block*
+ */
+type TextBlockSliceVariation = TextBlockSliceDefault
+
+/**
+ * Text Block Shared Slice
+ *
+ * - **API ID**: `text_block`
+ * - **Description**: *None*
+ * - **Documentation**: https://prismic.io/docs/slices
+ */
+export type TextBlockSlice = prismic.SharedSlice<"text_block", TextBlockSliceVariation>;
+
+/**
  * Item in *TextColumns → Default → Primary → columns*
  */
 export interface TextColumnsSliceDefaultPrimaryColumnsItem {
@@ -1682,6 +1780,9 @@ declare module "@prismicio/client" {
 	
 	namespace Content {
 		export type {
+			BlogPostDocument,
+			BlogPostDocumentData,
+			BlogPostDocumentDataSlicesSlice,
 			CaseStudyDocument,
 			CaseStudyDocumentData,
 			CaseStudyDocumentDataSlicesSlice,
@@ -1761,6 +1862,10 @@ declare module "@prismicio/client" {
 			TestimonialSliceDefaultPrimary,
 			TestimonialSliceVariation,
 			TestimonialSliceDefault,
+			TextBlockSlice,
+			TextBlockSliceDefaultPrimary,
+			TextBlockSliceVariation,
+			TextBlockSliceDefault,
 			TextColumnsSlice,
 			TextColumnsSliceDefaultPrimaryColumnsItem,
 			TextColumnsSliceDefaultPrimary,

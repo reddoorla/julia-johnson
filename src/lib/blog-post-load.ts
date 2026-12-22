@@ -1,0 +1,42 @@
+import { error } from "@sveltejs/kit";
+import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
+
+import type { BlogPostDocument } from "../../prismicio-types";
+import { withDocumentLinks } from "$lib/cms-href";
+import { linkResolver } from "$lib/prismicio";
+
+/** The client surface the loader needs (as `PageClient` in $lib/page-load). */
+export type BlogPostClient = {
+  getByUID(type: "blog_post", uid: string): Promise<BlogPostDocument>;
+};
+
+/** Load one `blog_post` document and the layout's head payload for it.
+ *
+ *  The type was made in her Prismic repository, not in this one, and adopted
+ *  (P1-164b, the operator, 2026-12-21): it has a uid, a slice zone that takes
+ *  only `text_block`, and the SEO fields, but no title field. So the page's
+ *  title is its meta title, and with none, nothing (the layout then uses the
+ *  site's name).
+ *
+ *  Errors are handled as `loadPage` handles them: a uid no post can hold, or
+ *  a genuine miss, is a 404; anything else (an outage, a wrong repository
+ *  name) is rethrown, so it fails a prerender loudly. */
+export async function loadBlogPost(client: BlogPostClient, uid: string) {
+  if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
+  try {
+    const page = withDocumentLinks(await client.getByUID("blog_post", uid), linkResolver);
+    return {
+      page,
+      title: page.data.meta_title ?? "",
+      meta_description: page.data.meta_description,
+      meta_title: page.data.meta_title,
+      meta_image: page.data.meta_image?.url,
+      meta_image_alt: page.data.meta_image?.alt ?? undefined,
+    };
+  } catch (err) {
+    if (err instanceof NotFoundError && !(err instanceof RepositoryNotFoundError)) {
+      error(404, "Page not found");
+    }
+    throw err;
+  }
+}
