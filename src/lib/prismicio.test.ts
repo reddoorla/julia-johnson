@@ -37,6 +37,11 @@ describe("linkResolver", () => {
     expect(linkResolver({ ...doc("page", "kenya-office"), id: "aw8QDBEAACgAgTb3" })).toBe("/");
   });
 
+  it("resolves a case study to /producing/:uid and a blog post to /blog/:uid", () => {
+    expect(linkResolver(doc("case_study", "adidab"))).toBe("/producing/adidab");
+    expect(linkResolver(doc("blog_post", "first-post"))).toBe("/blog/first-post");
+  });
+
   it("returns null for non-page types", () => {
     expect(linkResolver(doc("person", "dr-quan"))).toBeNull();
     expect(linkResolver(doc("settings", "x"))).toBeNull();

@@ -15,6 +15,7 @@ import ReelVideo from "./ReelVideo/index.svelte";
 import RichText from "./RichText/index.svelte";
 import SectionGrid from "./SectionGrid/index.svelte";
 import Testimonial from "./Testimonial/index.svelte";
+import TextBlock from "./TextBlock/index.svelte";
 import TextColumns from "./TextColumns/index.svelte";
 import TitleBlock from "./TitleBlock/index.svelte";
 import VideoGrid from "./VideoGrid/index.svelte";
@@ -35,6 +36,7 @@ export const components = {
 	rich_text: RichText,
 	section_grid: SectionGrid,
 	testimonial: Testimonial,
+	text_block: TextBlock,
 	text_columns: TextColumns,
 	title_block: TitleBlock,
 	video_grid: VideoGrid
