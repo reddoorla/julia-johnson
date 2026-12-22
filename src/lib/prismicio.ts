@@ -35,6 +35,7 @@ export const linkResolver: prismic.LinkResolverFunction = (doc) => {
     return `/${doc.uid}`;
   }
   if (doc.type === "case_study" && doc.uid) return `/producing/${doc.uid}`;
+  if (doc.type === "blog_post" && doc.uid) return `/blog/${doc.uid}`;
   return null;
 };
 

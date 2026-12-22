@@ -68,13 +68,17 @@ describe("GET /sitemap.xml on a netlify.app host", () => {
   const wired = () => {
     prismic.isPlaceholderRepo = false;
     prismic.getAllByType.mockClear();
+    // Each type answers with its own documents, and a type the case does not
+    // name (blog_post) with none, as in her repository today.
     prismic.getAllByType.mockImplementation(async (type: string) =>
       type === "case_study"
         ? [{ uid: "nba-2k-mart", last_publication_date: "2026-09-02T00:00:00Z" }]
-        : [
-            { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
-            { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
-          ],
+        : type === "page"
+          ? [
+              { uid: "home", last_publication_date: "2026-09-01T00:00:00Z" },
+              { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
+            ]
+          : [],
     );
   };
 
@@ -125,7 +129,7 @@ describe("GET /sitemap.xml with a parked page published", () => {
   it("leaves the parked page out and keeps the rest", async () => {
     prismic.isPlaceholderRepo = false;
     prismic.getAllByType.mockImplementation(async (type: string) =>
-      type === "case_study"
+      type !== "page"
         ? []
         : [
             { uid: "about", last_publication_date: "2026-09-01T00:00:00Z" },
@@ -142,5 +146,23 @@ describe("GET /sitemap.xml with a parked page published", () => {
     expect(found).toContain("https://www.example.com/about");
     expect(found).not.toContain("https://www.example.com/nairobi");
     expect(found).not.toContain("https://www.example.com/kenya-office");
+  });
+});
+
+// blog_post was adopted from her Prismic repository (P1-164b): a published
+// post is listed at the address its route prerenders, /blog/<uid>.
+describe("GET /sitemap.xml with a blog post published", () => {
+  it("lists the post at /blog/<uid> with its lastmod", async () => {
+    prismic.isPlaceholderRepo = false;
+    prismic.getAllByType.mockImplementation(async (type: string) =>
+      type === "blog_post"
+        ? [{ uid: "first-post", last_publication_date: "2026-12-01T00:00:00Z" }]
+        : [],
+    );
+    const xml = await body("https://www.example.com");
+    expect(locs(xml)).toContain("https://www.example.com/blog/first-post");
+    expect(xml).toMatch(
+      /<loc>https:\/\/www\.example\.com\/blog\/first-post<\/loc>\s*<lastmod>2026-12-01T00:00:00\.000Z<\/lastmod>/,
+    );
   });
 });

@@ -30,9 +30,13 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
   // unconfigured starter so the route works before Prismic is wired.
   type Entry = { path: string; lastmod?: string };
   const client = mirror || isPlaceholderRepo ? null : createClient({ fetch });
-  const [pages, caseStudies] = client
-    ? await Promise.all([client.getAllByType("page"), client.getAllByType("case_study")])
-    : [[], []];
+  const [pages, caseStudies, blogPosts] = client
+    ? await Promise.all([
+        client.getAllByType("page"),
+        client.getAllByType("case_study"),
+        client.getAllByType("blog_post"),
+      ])
+    : [[], [], []];
   const lastmod = (d: { last_publication_date?: string | null }) =>
     new Date(d.last_publication_date ?? Date.now()).toISOString();
   const pageEntries: Entry[] = [
@@ -44,6 +48,7 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
         lastmod: lastmod(page),
       })),
     ...caseStudies.map((cs) => ({ path: `/producing/${cs.uid}`, lastmod: lastmod(cs) })),
+    ...blogPosts.map((post) => ({ path: `/blog/${post.uid}`, lastmod: lastmod(post) })),
   ];
 
   // A static route carries no <lastmod>. While this was prerendered, build time
