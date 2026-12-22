@@ -20,7 +20,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`animateIn.ts`](../src/lib/actions/animateIn.ts) | `animateIn` | 34 |  |
 | [`swipe.ts`](../src/lib/actions/swipe.ts) | `SWIPE_MIN_PX`, `swipe` | 7 | Horizontal swipe on touch, pen or mouse, as a Svelte action: `use:swipe={(dir) => …}` calls back with "left" or "right" |
 | [`trapFocus.ts`](../src/lib/actions/trapFocus.ts) | `trapFocus` | 24 | Focus management for modal overlays (WCAG 2.4.3 focus order + 2.1.2 no keyboard trap). Apply with `use:trapFocus` to an overlay element that is gated by an `{#if}` block, so the action's mount/destroy lifecycle matches open/close |
-| [`blog-post-load.ts`](../src/lib/blog-post-load.ts) | `loadBlogPost` | 9 |  |
+| [`blog-post-load.ts`](../src/lib/blog-post-load.ts) | `loadBlogPost` | 9 | One blog_post and its head payload for /blog/<uid>; a 404 while the type has no documents |
 | [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 9 |  |
 | [`cms-href.ts`](../src/lib/cms-href.ts) | `withDocumentLinks` | 2 | Document links as the hrefs the routes-free client cannot fill |
 | [`Accordion.svelte`](../src/lib/components/Accordion.svelte) | `items`, `allowMultiple` | 4 |  |

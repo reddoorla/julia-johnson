@@ -1,3 +1,7 @@
+// One blog_post and its head payload for /blog/<uid>; a 404 while the type has no documents.
+//
+// The blog_post twin of $lib/page-load (P1-164b).
+
 import { error } from "@sveltejs/kit";
 import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 
@@ -27,9 +31,11 @@ export type BlogPostClient = {
  *  (a ParsingError), and every /blog/<uid> answered 500 on the 2026-12-22
  *  build. So the loader first asks whether the type has any documents, and
  *  with none answers 404 without the uid query. The count is asked of the
- *  same client, so a preview's ref counts its drafts.
+ *  same client, so under a preview's ref a draft-only post counts; whether
+ *  Prismic then accepts the uid query under that ref, before any post is
+ *  published, is untested (#174).
  *
- *  Errors are handled as `loadPage` handles them: a uid no post can hold, or
+ *  Past that count, the outcomes are `loadPage`'s: a uid no post can hold, or
  *  a genuine miss, is a 404; anything else (an outage, a wrong repository
  *  name) is rethrown, so it fails a prerender loudly. */
 export async function loadBlogPost(client: BlogPostClient, uid: string) {
