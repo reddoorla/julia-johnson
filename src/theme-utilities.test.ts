@@ -325,7 +325,9 @@ describe("classes the markup spells", () => {
 describe("the easing animateIn writes", () => {
   it("is a token app.css's @theme declares", () => {
     const node = document.createElement("div");
-    const { destroy } = animateIn(node);
+    // Triggered mode writes no transition-delay after the shorthand; once one
+    // follows it, a browser reads a var() shorthand back as "".
+    const { destroy } = animateIn(node, false);
     const transition = node.style.transition;
     destroy();
     expect(transition, "animateIn wrote no transition to read").not.toBe("");

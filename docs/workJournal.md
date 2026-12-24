@@ -1855,3 +1855,15 @@ The entry above left the hero, `CaseStudyGrid` and `PhotoGrid` as JPEG and offer
 **The list is measured, not chosen by eye**, because eyes failed twice on #180. `pnpm check:photos` compares every photo, at each width the site serves it, against a lossless rendition and fails on one that loses grain, or that weighs more as AVIF, and is not listed. Its worst photos are the ones review had found by looking: the WWE 2K picture, `adidab-05` and `adidab-03`. The line is 3% of tiles. At the 5% used on #180, the sky in `borderlands-14` and the red wall in `nba-2k-mart-02` passed at 3.8% and still looked softer at 2x. 34 of 72 photos are listed, 23 for grain and 11 because AVIF saves next to nothing. That includes a few just under the line, so an imgix re-render does not raise a false alarm; review found the first draft asked for `w=` where the site asks for `width=`, which imgix renders separately, up to 0.9 points apart. The ADIDAB page is nearly all JPEG.
 
 **She uploads without a PR, so the check runs in `nightly.yml`**, not in the gate, and opens one issue naming the photo. Until somebody adds the line, that photo is on the site as AVIF, a little smoother at worst.
+
+## 2026-12-24 — jsdom 31, with the tests reading the transition a browser reports (#188, P1-164b)
+
+Renovate's #169 (jsdom 30 to 31) was red on 8 unit tests in three files. The site was never wrong. jsdom 31 reads two inline styles back the way a browser does and jsdom 30 did not: `translateY(0)` comes back as `translateY(0px)`, and a `transition` shorthand holding a `var()` comes back as `""` once `transition-delay` is written after it.
+
+**Belief corrected on contact.** The 12-22 entry above blamed the nested `var()` easing. The nesting is not it: jsdom 31 returns that exact string intact until the `transition-delay` write that `animateIn` makes in viewport mode. Triggered mode writes no delay, so its reads never broke.
+
+The operator settled this class on 11-06 for six other sites (reddoor-workspace `decisions/2026-11-06-1745-p1-102-jsdom-31-style-serialisation.md`): change how the tests read, never the source. So the reads are now `getComputedStyle`, which gives `opacity, transform` and `1.2s, 1.2s`. Two tests that stayed green on jsdom 31 had a transition check that checked nothing, because the read is `""` there whatever the action wrote: the viewport no-op update and the viewport reduced-motion one. They read computed values too. Review found the first draft of the release check blind to an inline `transition: all`; it now reads the duration too. Seven source mutations and one on the test environment each turned a test red.
+
+The bump is made here by hand, on `staging`, so that CI proves the tests on jsdom 31. Renovate closes #169 itself once this reaches `main`.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-24), because one session did two sites.
