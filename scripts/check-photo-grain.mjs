@@ -7,8 +7,9 @@
 // photo minus a blur of itself) is averaged per 60px tile, as a share of the
 // same tile in a lossless PNG. A tile is harmed when AVIF keeps 30 points less
 // of it than the JPEG does; a photo is, when over 3% of its tiles are at any
-// width below (at 4%, a sky and a red wall still looked softer at 2x). A photo whose AVIFs weigh more than its JPEGs belongs on the
-// list too: it would lose a little and save nothing.
+// width the site serves it at. (At 4%, a sky and a red wall still looked softer
+// at 2x.) A photo whose AVIFs weigh more than its JPEGs belongs on the list
+// too: it would lose a little and save nothing.
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -17,7 +18,9 @@ import { KEEP_JPEG, photoId } from "../src/lib/keep-jpeg.ts";
 import { isParkedDoc } from "../src/lib/parked-pages.ts";
 import { PHOTO_PARAMS } from "../src/lib/utils/image.ts";
 
-const WIDTHS = [480, 800, 1200, 1920];
+/** The `widths` each call site gives PrismicImage: change them together. */
+const HERO_AND_CARD_WIDTHS = [480, 640, 800, 960, 1200, 1280, 1920, 2560];
+const PHOTO_GRID_WIDTHS = [320, 480, 800, 1200, 1600, 2400];
 const TILE = 60;
 /** Below this much detail (0 to 255) a tile is flat, with no grain to lose. */
 const FLAT = 0.6;
@@ -33,6 +36,7 @@ async function tiles(image) {
   ]);
   const columns = Math.floor(info.width / TILE);
   const rows = Math.floor(info.height / TILE);
+  if (columns * rows === 0) throw new Error(`too small to measure: ${info.width}x${info.height}`);
   const sums = new Float64Array(columns * rows);
   for (let y = 0; y < rows * TILE; y++)
     for (let x = 0; x < columns * TILE; x++) {
@@ -55,6 +59,12 @@ export async function grainLoss(lossless, today, candidate) {
   return harmed / reference.length;
 }
 
+/** What the measurements ask for: the photos AVIF harms, and those not listed. */
+export function verdict(found, listed) {
+  const harmed = found.filter(({ loss, weight }) => loss > PHOTO_LOSS || weight > 1);
+  return { harmed, missing: harmed.filter(({ id }) => !listed.has(id)) };
+}
+
 async function get(url, accept = "*/*") {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -75,8 +85,13 @@ async function photos() {
   const api = `https://${prismicConfig.repositoryName}.cdn.prismic.io/api/v2`;
   const { refs } = JSON.parse(Buffer.from((await get(api)).body));
   const ref = refs.find((r) => r.isMasterRef).ref;
-  const urls = new Map();
-  const add = (image) => image?.url && urls.set(photoId(image.url), image.url.split("?")[0]);
+  const drawn = new Map();
+  const add = (image, widths) => {
+    if (!image?.url) return;
+    const id = photoId(image.url);
+    const known = drawn.get(id)?.widths ?? [];
+    drawn.set(id, { url: image.url.split("?")[0], widths: [...new Set([...known, ...widths])] });
+  };
   for (let page = 1, pages = 1; page <= pages; page++) {
     const search = `${api}/documents/search?ref=${ref}&pageSize=100&page=${page}`;
     const found = JSON.parse(Buffer.from((await get(search)).body));
@@ -84,24 +99,24 @@ async function photos() {
     for (const doc of found.results) {
       if (isParkedDoc(doc)) continue;
       const { type, data } = doc;
-      if (type === "case_study") add(data.thumbnail);
+      if (type === "case_study") add(data.thumbnail, HERO_AND_CARD_WIDTHS);
       for (const slice of data.slices ?? [])
         if (slice.slice_type === "photo_grid")
-          for (const { image } of slice.primary.photos ?? []) add(image);
+          for (const { image } of slice.primary.photos ?? []) add(image, PHOTO_GRID_WIDTHS);
     }
   }
-  return urls;
+  return drawn;
 }
 
-async function measure(url) {
+async function measure({ url, widths }) {
   const avif = `auto=${PHOTO_PARAMS.auto.join(",")}&q=${PHOTO_PARAMS.q}`;
   let loss = 0;
   const bytes = { jpeg: 0, avif: 0 };
-  for (const width of WIDTHS) {
+  for (const width of widths) {
     const [lossless, today, candidate] = await Promise.all([
-      get(`${url}?w=${width}&fm=png`),
-      get(`${url}?w=${width}`),
-      get(`${url}?w=${width}&${avif}`, "image/avif,*/*"),
+      get(`${url}?width=${width}&fm=png`),
+      get(`${url}?width=${width}`),
+      get(`${url}?width=${width}&${avif}`, "image/avif,*/*"),
     ]);
     if (candidate.type !== "image/avif") throw new Error(`${url}: sent as ${candidate.type}`);
     loss = Math.max(loss, await grainLoss(lossless.body, today.body, candidate.body));
@@ -119,19 +134,20 @@ async function main() {
   await Promise.all(
     Array.from({ length: 6 }, async () => {
       for (let next; (next = queue.shift());) {
-        const [id, url] = next;
-        found.push({ id, ...(await measure(url)) });
+        const [id, photo] = next;
+        found.push({ id, ...(await measure(photo)) });
       }
     }),
   );
   found.sort((a, b) => b.loss - a.loss);
   const percent = (share) => `${(share * 100).toFixed(1)}%`;
-  const harmed = found.filter(({ loss, weight }) => loss > PHOTO_LOSS || weight > 1);
-  const line = ({ id, loss, weight }) =>
-    `  ${KEEP_JPEG.has(id) ? "listed " : "MISSING"} ${id}: grain lost in ${percent(loss)} of tiles, AVIF weighs ${percent(weight)} of the JPEG`;
+  const { harmed, missing } = verdict(found, KEEP_JPEG);
+  const label = (photo) =>
+    missing.includes(photo) ? "MISSING" : KEEP_JPEG.has(photo.id) ? "listed " : "fine   ";
+  const line = (photo) =>
+    `  ${label(photo)} ${photo.id}: grain lost in ${percent(photo.loss)} of tiles, AVIF weighs ${percent(photo.weight)} of the JPEG`;
   if (process.argv.includes("--all")) console.log(found.map(line).join("\n"));
   else console.log(harmed.map(line).join("\n"));
-  const missing = harmed.filter(({ id }) => !KEEP_JPEG.has(id));
   console.log(
     `check-photo-grain: ${total} photos, ${harmed.length} harmed, ${missing.length} not listed`,
   );

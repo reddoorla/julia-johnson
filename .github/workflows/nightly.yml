@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       script:
-        description: "Which Playwright tier to run"
+        description: "Which Playwright tier to run, or the photo check"
         type: choice
         options:
           - test:nightly
