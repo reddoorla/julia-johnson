@@ -1825,3 +1825,25 @@ Her Prismic repository has had a `blog_post` type (repeatable page; uid, a slice
 Nothing visible changed: there are 0 posts, nothing links to `/blog`, and no zone was widened, so `text_block` is still only in `blog_post`. The browser check rendered a `TextBlock` on a throwaway `/dev` page in a production build at 1280, 900 and 390, with the same copy through `RichText` beneath it as a control. The computed styles were identical, including lists with `list-style: none` and h2 at 17px, which is a site-wide rich-text trait now filed as #173. 15 mutations each turned a test red. One survived at first (the loader counting the wrong type) and got an assertion.
 
 Review round 1 (three lenses) was clean, with minors only. Three comment fixes were folded in. The rest is filed: #174 covers previewing a draft-only first post (untested: whether Prismic accepts the uid field under a preview ref before anything is published), counting only after a `ParsingError` (one request on the normal path), a count-outage test, and a smoke route. #175 is the page's h1 depending on `meta_title`. #176 is the third copy of the loaders' 404 contract. `prismic-models / dry` is red on the known `PRISMIC_WRITE_TOKEN` 403, which is out of scope here.
+
+## 2026-12-24 — AVIF for About and the carousel; the hero and the grids stay JPEG, for the grain (#180, R11)
+
+Every photo drawn by a `PrismicImage` was a JPEG. Her Prismic URLs carry no query string, and the six live call sites passed no `imgixParams`, so nothing asked for a better format; `VideoGrid`'s posters were already AVIF because they go through `imgix()`. The fleet review found it (F07-03) and proposed `auto=format,compress` at all six, for files 2.3 to 3.3 times smaller. **It works at two.** `ProfileIntro` and `MediaCarousel` pass it with `q=92`, and so does `TitleBlock`, which has no live logo to look at. The case-study hero, `CaseStudyGrid` and `PhotoGrid` are as they were.
+
+**Why not the other three.** AVIF smooths film grain off plain walls, and her photographs are full of both. `compress` with no `q` wiped it out: the Borderlands hero at 1920 fell from 462,402 bytes to 175,045 because the picture lost something. Even at q92 the wall behind the lamp in `adidab-05` is smooth, with faint vertical bands, where the JPEG has even grain; the orange wall in WWE 2K, which is a hero and a card, goes the same way, more faintly. In each cell: renditions where more than 5% of 60px tiles lose 30 points or more of fine detail against today's JPEG (both measured against a lossless one), then the bytes as a share of that JPEG.
+
+|                      | q75     | q85     | q92    | q95     |
+| -------------------- | ------- | ------- | ------ | ------- |
+| Case-study hero (21) | 8, 51%  | 7, 57%  | 3, 74% | 1, 94%  |
+| `CaseStudyGrid` (9)  | 4, 52%  | 3, 58%  | 1, 74% | 1, 94%  |
+| `PhotoGrid` (120)    | 22, 61% | 16, 68% | 5, 85% | 0, 106% |
+| `ProfileIntro` (2)   | 2, 57%  | 0, 63%  | 0, 79% | 0, 97%  |
+| `MediaCarousel` (4)  | 0, 37%  | 0, 41%  | 0, 51% | 0, 64%  |
+
+Where the grain survives, the saving mostly does not. To revive it: a setting per photo rather than per call site, since most of her photos hold up at q92; or the operator may decide the loss is too small to matter on a 2x or 3x screen.
+
+**Belief corrected twice.** The PR first gave all six q75, then q92 (85 for two of them), each time saying no loss could be seen, and each time review found one. The crops were picked by largest pixel difference, which finds busy detail, exactly where AVIF does well. The loss is in the dull parts of a picture. Look there first: the flattest area with the most grain.
+
+A browser with neither AVIF nor WebP gets a JPEG 13% to 15% heavier than before at these call sites, because `q` applies to every format. Filed, not fixed: #181 (`MediaCarousel` passes no `sizes`) and #182 (the photo viewer uses `compress` with no `q`, so an enlarged photo is compressed harder than its tile).
+
+Usage: $14.54, 9,251/142,624 tokens, 21,846,638/1,214,738 cache, rate limit allowed (before landing).

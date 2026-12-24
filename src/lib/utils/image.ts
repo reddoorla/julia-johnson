@@ -10,6 +10,23 @@
 
 const PRISMIC_IMAGE_HOST = "images.prismic.io";
 
+/**
+ * `imgixParams` for a `PrismicImage`. Her Prismic URLs carry no query string,
+ * so a call site that leaves this out gets the photo as JPEG. `format` picks
+ * AVIF, WebP or the original from the browser's Accept header, and `q` is there
+ * because `compress` alone picks a much lower quality.
+ *
+ * The case-study hero, CaseStudyGrid and PhotoGrid leave it out on purpose.
+ * AVIF smooths the film grain off plain walls: at 92 it still shows in
+ * `adidab-05` and the WWE 2K picture, and at 95, where most of it survives, the
+ * files are on the whole about as heavy as the JPEGs (2026-12-24, #180). Look at
+ * those two photos before you add it there.
+ */
+export const PHOTO_PARAMS = {
+  auto: ["format", "compress"] as ("format" | "compress")[],
+  q: 92,
+};
+
 /** Width breakpoints used to build srcset candidates (device-pixel aware). */
 export const DEFAULT_IMAGE_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
 
