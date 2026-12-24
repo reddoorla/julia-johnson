@@ -1,9 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
-import CaseStudyPage from "../../routes/[[preview=preview]]/producing/[uid]/+page.svelte";
-import CaseStudyGrid from "./CaseStudyGrid/index.svelte";
 import MediaCarousel from "./MediaCarousel/index.svelte";
-import PhotoGrid from "./PhotoGrid/index.svelte";
 import ProfileIntro from "./ProfileIntro/index.svelte";
 import TitleBlock from "./TitleBlock/index.svelte";
 import { ctx, img, rt, slice, stubAnimate } from "./_test-fixtures";
@@ -18,46 +15,10 @@ const photo = () => ({
   url: "https://images.prismic.io/julia-johnson/photo.jpg",
 });
 
-const card = (uid: string) => ({
-  case_study: {
-    link_type: "Document",
-    id: uid,
-    uid,
-    type: "case_study",
-    url: `/producing/${uid}`,
-    data: { title: uid, thumbnail: photo() },
-  },
-});
-
-const callSites: [string, string, () => { container: HTMLElement }][] = [
-  [
-    "the case-study hero",
-    "92",
-    () =>
-      render(CaseStudyPage, {
-        props: {
-          data: { title: "House of 2K", page: { data: { thumbnail: photo(), slices: [] } } },
-        } as never,
-      }),
-  ],
-  [
-    "CaseStudyGrid, the lead card and a plain one",
-    "92",
-    () =>
-      render(CaseStudyGrid, {
-        props: {
-          ...ctx,
-          slice: slice("case_study_grid", {
-            eyebrow: "Work",
-            intro: [],
-            case_studies: [card("ho2k"), card("wwe-2k")],
-          }),
-        },
-      }),
-  ],
+const callSites: [string, number, () => { container: HTMLElement }][] = [
   [
     "MediaCarousel, a linked slide and a plain one",
-    "85",
+    2,
     () =>
       render(MediaCarousel, {
         props: {
@@ -77,27 +38,8 @@ const callSites: [string, string, () => { container: HTMLElement }][] = [
       }),
   ],
   [
-    "PhotoGrid, two tiles",
-    "92",
-    () =>
-      render(PhotoGrid, {
-        props: {
-          ...ctx,
-          slice: slice("photo_grid", {
-            heading: "",
-            columns: "4",
-            aspect: "original",
-            photos: [
-              { image: photo(), caption: "" },
-              { image: photo(), caption: "" },
-            ],
-          }),
-        },
-      }),
-  ],
-  [
     "ProfileIntro",
-    "85",
+    1,
     () =>
       render(ProfileIntro, {
         props: {
@@ -108,7 +50,7 @@ const callSites: [string, string, () => { container: HTMLElement }][] = [
   ],
   [
     "TitleBlock",
-    "92",
+    1,
     () =>
       render(TitleBlock, {
         props: { ...ctx, slice: slice("title_block", { logo: photo(), heading: "", text: [] }) },
@@ -116,18 +58,13 @@ const callSites: [string, string, () => { container: HTMLElement }][] = [
   ],
 ];
 
-const EXPECTED_IMAGES: Record<string, number> = {
-  "CaseStudyGrid, the lead card and a plain one": 2,
-  "PhotoGrid, two tiles": 2,
-  "MediaCarousel, a linked slide and a plain one": 2,
-};
-
-// Not the photo viewer: its URLs come from `imgix()`, with no `q` (#182).
-describe("each PrismicImage her pages use asks Prismic for AVIF, with a fallback, at the chosen quality", () => {
-  it.each(callSites)("%s, at q=%s", (name, quality, draw) => {
+// The case-study hero, CaseStudyGrid and PhotoGrid send JPEG on purpose: see
+// PHOTO_PARAMS.
+describe("a PrismicImage with PHOTO_PARAMS asks for AVIF, with a fallback, at the chosen quality", () => {
+  it.each(callSites)("%s", (_name, count, draw) => {
     const { container } = draw();
     const images = [...container.querySelectorAll<HTMLImageElement>("img[srcset]")];
-    expect(images.length).toBeGreaterThanOrEqual(EXPECTED_IMAGES[name] ?? 1);
+    expect(images.length).toBeGreaterThanOrEqual(count);
 
     for (const image of images) {
       const candidates = image.srcset.split(/,\s+/).map((c) => c.split(" ")[0]);
@@ -143,7 +80,7 @@ describe("each PrismicImage her pages use asks Prismic for AVIF, with a fallback
         expect(params.has("fm")).toBe(false);
         // `compress` without `q` picks a much lower quality, which wipes the
         // grain and the shadow detail out of her photos. See PHOTO_PARAMS.
-        expect(params.get("q")).toBe(quality);
+        expect(params.get("q")).toBe("92");
       }
     }
   });

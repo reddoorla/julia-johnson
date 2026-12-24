@@ -11,17 +11,16 @@
 const PRISMIC_IMAGE_HOST = "images.prismic.io";
 
 /**
- * The `imgixParams` for a `PrismicImage` that draws one of her photos. Her
- * Prismic URLs carry no query string, so a call site that leaves this out gets
- * the photo as JPEG. MediaText, SectionGrid and ScreenWidthMedia still do: no
- * page of hers uses them (2026-12-24).
+ * `imgixParams` for a `PrismicImage`. Her Prismic URLs carry no query string,
+ * so a call site that leaves this out gets the photo as JPEG. `format` picks
+ * AVIF, WebP or the original from the browser's Accept header, and `q` is there
+ * because `compress` alone picks a much lower quality.
  *
- * `format` picks AVIF, WebP or the original from the browser's Accept header.
- * `q` is there because `compress` alone picks a much lower quality. AVIF
- * smooths film grain off flat, dark walls first, where a busy crop hides it:
- * against the JPEGs, 22 of the grid's 120 renditions had lost some at 75, 16
- * at 85 and 5 at 92, none of those 5 visibly at full size. About and the
- * carousel had none at 85, so they pass that (all measured 2026-12-24).
+ * The case-study hero, CaseStudyGrid and PhotoGrid leave it out on purpose.
+ * AVIF smooths the film grain off plain walls: at 92 it still shows in
+ * `adidab-05` and the WWE 2K picture, and at the quality that keeps it the file
+ * is about as heavy as the JPEG (2026-12-24, #180). Look at those two photos
+ * before you add it there.
  */
 export const PHOTO_PARAMS = {
   auto: ["format", "compress"] as ("format" | "compress")[],

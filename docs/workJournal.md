@@ -1826,22 +1826,22 @@ Nothing visible changed: there are 0 posts, nothing links to `/blog`, and no zon
 
 Review round 1 (three lenses) was clean, with minors only. Three comment fixes were folded in. The rest is filed: #174 covers previewing a draft-only first post (untested: whether Prismic accepts the uid field under a preview ref before anything is published), counting only after a `ParsingError` (one request on the normal path), a count-outage test, and a smoke route. #175 is the page's h1 depending on `meta_title`. #176 is the third copy of the loaders' 404 contract. `prismic-models / dry` is red on the known `PRISMIC_WRITE_TOKEN` 403, which is out of scope here.
 
-## 2026-12-24 — Her photos go out as AVIF, at the quality that keeps the grain (#180, R11)
+## 2026-12-24 — AVIF for About and the carousel; the hero and the grids stay JPEG, for the grain (#180, R11)
 
-Every photo drawn by a `PrismicImage` was a JPEG. Her Prismic URLs carry no query string, and the six live call sites passed no `imgixParams`, so nothing asked for a better format; `VideoGrid`'s posters were already AVIF because they go through `imgix()`. The fleet review found it (F07-03) and proposed `auto=format,compress`. All six call sites now pass that, plus a `q`.
+Every photo drawn by a `PrismicImage` was a JPEG. Her Prismic URLs carry no query string, and the six live call sites passed no `imgixParams`, so nothing asked for a better format; `VideoGrid`'s posters were already AVIF because they go through `imgix()`. The fleet review found it (F07-03) and proposed `auto=format,compress` at all six, for files 2.3 to 3.3 times smaller. **It works at two.** `ProfileIntro` and `MediaCarousel` pass it with `q=92`, and so does `TitleBlock`, which has no live logo to look at. The case-study hero, `CaseStudyGrid` and `PhotoGrid` are as they were.
 
-**The proposed fix was too strong, and the first correction was too.** `compress` with no `q` wipes the film grain and the shadow detail: the Borderlands hero at 1920 fell from 462,402 bytes to 175,045 because the picture lost something. q75 looked identical in every crop I took, and the PR said so. Review took different crops, of flat dark walls instead of faces and shelves, and the grain was gone from the wall behind the player in `adidab-05` while the JPEG kept it. My crops were picked by largest pixel difference, which finds busy detail, exactly where AVIF does well. **The instrument that settled it** compares fine detail per 60px tile against a lossless rendition, over all 156 renditions the call sites load. Renditions where more than 5% of tiles lose 30 points or more against today's JPEG:
+**Why not the other three.** AVIF smooths film grain off plain walls, and her photographs are full of both. `compress` with no `q` wiped it out: the Borderlands hero at 1920 fell from 462,402 bytes to 175,045 because the picture lost something. Even at q92 the wall behind the lamp in `adidab-05` is smooth, with faint vertical bands, where the JPEG has even grain; the orange wall in WWE 2K, which is a hero and a card, goes the same way, more faintly. In each cell: renditions where more than 5% of 60px tiles lose 30 points or more of fine detail against today's JPEG (both measured against a lossless one), then the bytes as a share of that JPEG.
 
-|                      | q75 | q85 | q92 | q95 |
-| -------------------- | --- | --- | --- | --- |
-| Case-study hero (21) | 8   | 7   | 3   | 1   |
-| `CaseStudyGrid` (9)  | 4   | 3   | 1   | 1   |
-| `PhotoGrid` (120)    | 22  | 16  | 5   | 0   |
-| `ProfileIntro` (2)   | 2   | 0   | 0   | 0   |
-| `MediaCarousel` (4)  | 0   | 0   | 0   | 0   |
+|                      | q75     | q85     | q92    | q95     |
+| -------------------- | ------- | ------- | ------ | ------- |
+| Case-study hero (21) | 8, 51%  | 7, 57%  | 3, 74% | 1, 94%  |
+| `CaseStudyGrid` (9)  | 4, 52%  | 3, 58%  | 1, 74% | 1, 94%  |
+| `PhotoGrid` (120)    | 22, 61% | 16, 68% | 5, 85% | 0, 106% |
+| `ProfileIntro` (2)   | 2, 57%  | 0, 63%  | 0, 79% | 0, 97%  |
+| `MediaCarousel` (4)  | 0, 37%  | 0, 41%  | 0, 51% | 0, 64%  |
 
-So the hero, the grid of case studies and the photo grid pass 92, and About and the carousel pass 85. At q95 the saving is gone (`PhotoGrid` would be 6% heavier than JPEG). q90 returned the same bytes as q85 on every call site, so the quality scale moves in steps.
+Where the grain survives, the saving mostly does not. To revive it: a setting per photo rather than per call site, since most of her photos hold up at q92; or the operator may decide the loss is too small to matter on a 2x or 3x screen.
 
-The cost is a smaller win than the finding promised; the table of bytes is in #180. A browser with no AVIF gets a JPEG about 7% to 15% heavier than before, because `q` applies to every format.
+**Belief corrected twice.** The PR first gave all six q75, then q92 (85 for two of them), each time saying no loss could be seen, and each time review found one. The crops were picked by largest pixel difference, which finds busy detail, exactly where AVIF does well. The loss is in the dull parts of a picture. Look there first: the flattest area with the most grain.
 
-`TitleBlock` has the parameters and a test, but no live page has a logo, so nobody has looked at one. Filed, not fixed: #181 (`MediaCarousel` passes no `sizes`) and #182 (the photo viewer compresses an enlarged photo harder than its tile).
+A browser with no AVIF gets a JPEG about 15% heavier than before at these call sites, because `q` applies to every format. Filed, not fixed: #181 (`MediaCarousel` passes no `sizes`) and #182 (the photo viewer uses `compress` with no `q`, so an enlarged photo is compressed harder than its tile).
