@@ -4,6 +4,7 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import RichTextBody from "$lib/components/RichTextBody.svelte";
   import CaseTitle from "$lib/components/CaseTitle.svelte";
+  import { photoParams } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.CaseStudyGridSlice> = $props();
 
@@ -76,6 +77,7 @@
                 {#if card.thumbnail && isFilled.image(card.thumbnail)}
                   <PrismicImage
                     field={card.thumbnail}
+                    imgixParams={photoParams(card.thumbnail.url)}
                     alt=""
                     widths={lead ? [640, 960, 1280, 1920, 2560] : [480, 800, 1200]}
                     sizes={lead

@@ -8,6 +8,8 @@
  * ~800px boxes). See `srcset()` / `imgix()` below.
  */
 
+import { KEEP_JPEG, photoId } from "../keep-jpeg.ts";
+
 const PRISMIC_IMAGE_HOST = "images.prismic.io";
 
 /**
@@ -16,16 +18,17 @@ const PRISMIC_IMAGE_HOST = "images.prismic.io";
  * AVIF, WebP or the original from the browser's Accept header, and `q` is there
  * because `compress` alone picks a much lower quality.
  *
- * The case-study hero, CaseStudyGrid and PhotoGrid leave it out on purpose.
- * AVIF smooths the film grain off plain walls: at 92 it still shows in
- * `adidab-05` and the WWE 2K picture, and at 95, where most of it survives, the
- * files are on the whole about as heavy as the JPEGs (2026-12-24, #180). Look at
- * those two photos before you add it there.
+ * The case-study hero, CaseStudyGrid and PhotoGrid go through `photoParams`
+ * instead: AVIF smooths the film grain off plain walls, and at 92 it still
+ * shows in some of their photos (2026-12-24, #180).
  */
 export const PHOTO_PARAMS = {
   auto: ["format", "compress"] as ("format" | "compress")[],
   q: 92,
 };
+
+/** `PHOTO_PARAMS`, or nothing (so JPEG) for a photo on the KEEP_JPEG list. */
+export const photoParams = (url: string) => (KEEP_JPEG.has(photoId(url)) ? {} : PHOTO_PARAMS);
 
 /** Width breakpoints used to build srcset candidates (device-pixel aware). */
 export const DEFAULT_IMAGE_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
