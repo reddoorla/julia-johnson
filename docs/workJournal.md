@@ -1844,4 +1844,6 @@ Where the grain survives, the saving mostly does not. To revive it: a setting pe
 
 **Belief corrected twice.** The PR first gave all six q75, then q92 (85 for two of them), each time saying no loss could be seen, and each time review found one. The crops were picked by largest pixel difference, which finds busy detail, exactly where AVIF does well. The loss is in the dull parts of a picture. Look there first: the flattest area with the most grain.
 
-A browser with no AVIF gets a JPEG about 15% heavier than before at these call sites, because `q` applies to every format. Filed, not fixed: #181 (`MediaCarousel` passes no `sizes`) and #182 (the photo viewer uses `compress` with no `q`, so an enlarged photo is compressed harder than its tile).
+A browser with neither AVIF nor WebP gets a JPEG 13% to 15% heavier than before at these call sites, because `q` applies to every format. Filed, not fixed: #181 (`MediaCarousel` passes no `sizes`) and #182 (the photo viewer uses `compress` with no `q`, so an enlarged photo is compressed harder than its tile).
+
+Usage: $14.54, 9,251/142,624 tokens, 21,846,638/1,214,738 cache, rate limit allowed (before landing).

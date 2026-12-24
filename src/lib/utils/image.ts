@@ -18,9 +18,9 @@ const PRISMIC_IMAGE_HOST = "images.prismic.io";
  *
  * The case-study hero, CaseStudyGrid and PhotoGrid leave it out on purpose.
  * AVIF smooths the film grain off plain walls: at 92 it still shows in
- * `adidab-05` and the WWE 2K picture, and at the quality that keeps it the file
- * is about as heavy as the JPEG (2026-12-24, #180). Look at those two photos
- * before you add it there.
+ * `adidab-05` and the WWE 2K picture, and at 95, where most of it survives, the
+ * files are on the whole about as heavy as the JPEGs (2026-12-24, #180). Look at
+ * those two photos before you add it there.
  */
 export const PHOTO_PARAMS = {
   auto: ["format", "compress"] as ("format" | "compress")[],
