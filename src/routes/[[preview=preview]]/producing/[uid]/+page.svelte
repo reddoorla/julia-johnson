@@ -5,6 +5,7 @@
   import ArrowRight from "@lucide/svelte/icons/arrow-right";
   import CaseTitle from "$lib/components/CaseTitle.svelte";
   import { components } from "$lib/slices";
+  import { photoParams } from "$lib/utils/image";
 
   let { data } = $props();
   const thumbnail = $derived(data.page.data.thumbnail);
@@ -39,6 +40,7 @@
   {#if isFilled.image(thumbnail)}
     <PrismicImage
       field={thumbnail}
+      imgixParams={photoParams(thumbnail.url)}
       widths={[640, 960, 1280, 1920, 2560]}
       {sizes}
       loading="eager"

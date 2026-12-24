@@ -6,12 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       script:
-        description: "Which Playwright tier to run"
+        description: "Which Playwright tier to run, or the photo check"
         type: choice
         options:
           - test:nightly
           - test:e2e
           - test:scaffold
+          - check:photos
         default: test:nightly
 
 concurrency:
@@ -23,6 +24,7 @@ permissions:
 
 jobs:
   playwright:
+    if: inputs.script != 'check:photos'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -55,3 +57,51 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  # A photo AVIF harms has to be on the keep-JPEG list (src/lib/keep-jpeg.ts).
+  # She uploads without a PR, so this is what checks a new one.
+  photos:
+    if: github.event_name == 'schedule' || inputs.script == 'check:photos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Check every case-study photo
+        shell: bash
+        run: pnpm check:photos 2>&1 | tee photos.txt
+
+      - name: Open or update the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Photo check failed: a photo may need the keep-JPEG list"
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The nightly photo check failed. For each photo marked MISSING, add its name to \`KEEP_JPEG\` in \`src/lib/keep-jpeg.ts\`, by PR into \`staging\`. With no MISSING line, the check itself broke. Until then the site shows the photo as AVIF."
+            echo
+            echo '```'
+            tail -n 40 photos.txt || echo "The check did not run."
+            echo '```'
+            echo "$RUN"
+          } > issue.md
+          number=$(gh issue list --state open --limit 200 --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file issue.md
+          else
+            gh issue create --title "$TITLE" --body-file issue.md
+          fi

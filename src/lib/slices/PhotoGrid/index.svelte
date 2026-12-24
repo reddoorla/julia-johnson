@@ -7,7 +7,7 @@
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
   import { packRows, ratioOf, rowSizes } from "$lib/media/rows";
   import { photoRowOptions } from "$lib/media/photo-rows";
-  import { imgix, srcset } from "$lib/utils/image";
+  import { imgix, photoParams, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
 
@@ -96,6 +96,7 @@
   >
     <PrismicImage
       field={photos[i].image}
+      imgixParams={photoParams(photos[i].image.url ?? "")}
       alt=""
       widths={[320, 480, 800, 1200, 1600, 2400]}
       {sizes}
