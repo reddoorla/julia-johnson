@@ -6,6 +6,7 @@
   import ContentBand from "$lib/components/ContentBand.svelte";
   import RichTextBody from "$lib/components/RichTextBody.svelte";
   import { slide } from "$lib/transitions";
+  import { PHOTO_PARAMS } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.ProfileIntroSlice> = $props();
 
@@ -40,6 +41,7 @@
     <div class="max-w-xl lg:sticky lg:top-28 lg:max-w-none lg:self-start">
       <PrismicImage
         field={slice.primary.photo}
+        imgixParams={PHOTO_PARAMS}
         widths={[480, 800, 1200, 1600]}
         sizes="(min-width: 1024px) 50vw, min(36rem, calc(100vw - 2.5rem))"
         class="h-auto w-full"
