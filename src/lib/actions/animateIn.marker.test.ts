@@ -77,6 +77,11 @@ function endOpacityTransition(node: HTMLElement) {
   node.dispatchEvent(e);
 }
 
+/** The properties the element transitions, "all" when nothing sets a list. Read
+ *  computed: once a transition-delay follows it, a browser reads the var()
+ *  shorthand back from `el.style` as "", whatever was written. */
+const transitionOf = (el: HTMLElement) => getComputedStyle(el).transitionProperty;
+
 beforeEach(() => {
   FakeIntersectionObserver.instances = [];
   // @ts-expect-error — replacing global for test
@@ -174,11 +179,11 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
     const el = element();
     animateIn(el);
     FakeIntersectionObserver.instances[0]!.enter();
-    expect(el.style.transition).not.toBe("");
+    expect(transitionOf(el)).toBe("opacity, transform");
 
     endOpacityTransition(el);
 
-    expect(el.style.transition).toBe("");
+    expect(transitionOf(el)).toBe("all");
     expect(el.style.opacity).toBe("");
     expect(el.style.transform).toBe("");
   });
@@ -192,7 +197,7 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
 
     endOpacityTransition(child);
 
-    expect(el.style.transition).not.toBe("");
+    expect(transitionOf(el)).toBe("opacity, transform");
   });
 
   it("releases on a timer when no transitionend ever arrives (background tab)", () => {
@@ -201,9 +206,9 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
       const el = element();
       animateIn(el, { duration: 400, delayMax: 0 });
       FakeIntersectionObserver.instances[0]!.enter();
-      expect(el.style.transition).not.toBe("");
+      expect(transitionOf(el)).toBe("opacity, transform");
       vi.advanceTimersByTime(400 + 300);
-      expect(el.style.transition).toBe("");
+      expect(transitionOf(el)).toBe("all");
     } finally {
       vi.useRealTimers();
     }
@@ -221,7 +226,7 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
       // strip the transition it just wrote.
       vi.advanceTimersByTime(400 + 300);
       expect(el.style.opacity).toBe("0");
-      expect(el.style.transition).not.toBe("");
+      expect(transitionOf(el)).toBe("opacity, transform");
     } finally {
       vi.useRealTimers();
     }
