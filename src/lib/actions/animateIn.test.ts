@@ -268,11 +268,15 @@ describe("animateIn — triggered mode", () => {
     FakeIntersectionObserver.instances[0].trigger(true);
     // The computed value: once a transition-delay follows it, a browser reads
     // the var() shorthand back from `el.style` as "", whatever was written.
-    const before = getComputedStyle(el).transitionDuration;
-    expect(before).toBe("2.4s, 2.4s");
+    const computed = () => {
+      const { transitionDuration, transitionTimingFunction } = getComputedStyle(el);
+      return [transitionDuration, transitionTimingFunction];
+    };
+    const before = computed();
+    expect(before[0]).toBe("2.4s, 2.4s");
     ret.update({ duration: 500 });
 
-    expect(getComputedStyle(el).transitionDuration).toBe(before);
+    expect(computed()).toEqual(before);
     expect(el.style.opacity, "an update re-hid an element the scroll had revealed").toBe("1");
   });
 });

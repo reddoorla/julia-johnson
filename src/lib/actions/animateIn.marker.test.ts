@@ -77,10 +77,13 @@ function endOpacityTransition(node: HTMLElement) {
   node.dispatchEvent(e);
 }
 
-/** The properties the element transitions, "all" when nothing sets a list. Read
+/** What the element transitions and for how long, "all 0s" when nothing sets it. Read
  *  computed: once a transition-delay follows it, a browser reads the var()
  *  shorthand back from `el.style` as "", whatever was written. */
-const transitionOf = (el: HTMLElement) => getComputedStyle(el).transitionProperty;
+const transitionOf = (el: HTMLElement) => {
+  const { transitionProperty, transitionDuration } = getComputedStyle(el);
+  return `${transitionProperty} ${transitionDuration}`;
+};
 
 beforeEach(() => {
   FakeIntersectionObserver.instances = [];
@@ -179,11 +182,11 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
     const el = element();
     animateIn(el);
     FakeIntersectionObserver.instances[0]!.enter();
-    expect(transitionOf(el)).toBe("opacity, transform");
+    expect(transitionOf(el)).toContain("opacity, transform");
 
     endOpacityTransition(el);
 
-    expect(transitionOf(el)).toBe("all");
+    expect(transitionOf(el)).toBe("all 0s");
     expect(el.style.opacity).toBe("");
     expect(el.style.transform).toBe("");
   });
@@ -197,7 +200,7 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
 
     endOpacityTransition(child);
 
-    expect(transitionOf(el)).toBe("opacity, transform");
+    expect(transitionOf(el)).toContain("opacity, transform");
   });
 
   it("releases on a timer when no transitionend ever arrives (background tab)", () => {
@@ -206,9 +209,9 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
       const el = element();
       animateIn(el, { duration: 400, delayMax: 0 });
       FakeIntersectionObserver.instances[0]!.enter();
-      expect(transitionOf(el)).toBe("opacity, transform");
+      expect(transitionOf(el)).toContain("opacity, transform");
       vi.advanceTimersByTime(400 + 300);
-      expect(transitionOf(el)).toBe("all");
+      expect(transitionOf(el)).toBe("all 0s");
     } finally {
       vi.useRealTimers();
     }
@@ -226,7 +229,7 @@ describe("animateIn — the inline transition is handed back to the stylesheet",
       // strip the transition it just wrote.
       vi.advanceTimersByTime(400 + 300);
       expect(el.style.opacity).toBe("0");
-      expect(transitionOf(el)).toBe("opacity, transform");
+      expect(transitionOf(el)).toContain("opacity, transform");
     } finally {
       vi.useRealTimers();
     }
