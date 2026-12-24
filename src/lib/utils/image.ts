@@ -10,6 +10,22 @@
 
 const PRISMIC_IMAGE_HOST = "images.prismic.io";
 
+/**
+ * What every `PrismicImage` that draws one of her photos passes as
+ * `imgixParams`. Her Prismic URLs carry no query string, so a call site that
+ * leaves this out gets the photo as JPEG.
+ *
+ * `format` picks AVIF, WebP or the original from the browser's Accept header.
+ * `q` is there because `compress` alone picks a much lower quality, which
+ * wipes out the film grain and the shadow detail. Of 60, 75 and 85, 60 was
+ * still softer than the JPEGs side by side at full size and 75 was not, and
+ * 75's JPEG fallback weighs what those JPEGs did (2026-12-24).
+ */
+export const PHOTO_PARAMS = {
+  auto: ["format", "compress"] as ("format" | "compress")[],
+  q: 75,
+};
+
 /** Width breakpoints used to build srcset candidates (device-pixel aware). */
 export const DEFAULT_IMAGE_WIDTHS = [480, 768, 1024, 1440, 1920, 2560];
 
