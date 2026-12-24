@@ -1858,11 +1858,11 @@ The entry above left the hero, `CaseStudyGrid` and `PhotoGrid` as JPEG and offer
 
 ## 2026-12-24 — jsdom 31, with the tests reading the transition a browser reports (P1-164b)
 
-Renovate's #169 (jsdom 30 to 31) had been red since 12-21 on 8 unit tests in three files. The site was never wrong. jsdom 31 reads two inline styles back the way a browser does and jsdom 30 did not: `translateY(0)` comes back as `translateY(0px)`, and a `transition` shorthand holding a `var()` comes back as `""` once `transition-delay` is written after it.
+Renovate's #169 (jsdom 30 to 31) was red on 8 unit tests in three files. The site was never wrong. jsdom 31 reads two inline styles back the way a browser does and jsdom 30 did not: `translateY(0)` comes back as `translateY(0px)`, and a `transition` shorthand holding a `var()` comes back as `""` once `transition-delay` is written after it.
 
 **Belief corrected on contact.** The 12-22 entry above blamed the nested `var()` easing. The nesting is not it: jsdom 31 returns that exact string intact until the `transition-delay` write that `animateIn` makes in viewport mode. Triggered mode writes no delay, so its reads never broke.
 
-The operator settled this class on 11-06 for six other sites (reddoor-workspace `decisions/2026-11-06-1745-p1-102-jsdom-31-style-serialisation.md`): change how the tests read, never the source. So the reads are now `getComputedStyle`, which gives `opacity, transform` and `1.2s, 1.2s`. Three reads that stayed green on jsdom 31 had gone empty, comparing `""` with `""`: the viewport no-op update and the two after a release. They read computed values too, as does the reduced-motion one. Seven source mutations and one on the test environment each turned a test red.
+The operator settled this class on 11-06 for six other sites (reddoor-workspace `decisions/2026-11-06-1745-p1-102-jsdom-31-style-serialisation.md`): change how the tests read, never the source. So the reads are now `getComputedStyle`, which gives `opacity, transform` and `1.2s, 1.2s`. Two tests that stayed green on jsdom 31 had gone empty, because the read is `""` there whatever the action wrote: the viewport no-op update and the viewport reduced-motion one. They read computed values too. Seven source mutations and one on the test environment each turned a test red.
 
 The bump is made here by hand, on `staging`, so that CI proves the tests on jsdom 31. Renovate closes #169 itself once this reaches `main`.
 
