@@ -21,6 +21,7 @@
     "test:scaffold": "playwright test --grep-invert @smoke",
     "test:e2e": "playwright test",
     "test:a11y": "reddoor-maint audit --only a11y --fail-on-violations",
+    "check:photos": "node scripts/check-photo-grain.mjs",
     "prismic:gen": "prismic gen types && prismic gen slice-index"
   },
   "reddoor": {
