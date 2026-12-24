@@ -35,7 +35,7 @@
             >
               <PrismicImage
                 field={s.image}
-                imgixParams={PHOTO_PARAMS}
+                imgixParams={{ ...PHOTO_PARAMS, q: 85 }}
                 widths={[480, 800, 1200]}
                 alt={s.caption ? "" : undefined}
                 class="aspect-video h-auto w-full object-cover"
@@ -44,7 +44,7 @@
           {:else}
             <PrismicImage
               field={s.image}
-              imgixParams={PHOTO_PARAMS}
+              imgixParams={{ ...PHOTO_PARAMS, q: 85 }}
               widths={[480, 800, 1200]}
               class="aspect-video h-auto w-full object-cover"
             />

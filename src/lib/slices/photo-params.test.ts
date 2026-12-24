@@ -11,28 +11,28 @@ import { ctx, img, rt, slice, stubAnimate } from "./_test-fixtures";
 beforeAll(stubAnimate);
 afterEach(() => cleanup());
 
-// Her Prismic URLs carry no query string, so what a call site leaves out is
-// left out of the request: every photo went out as JPEG until R11 (2026-12-24).
-// The shared fixture's URL has `?auto=format`, which would hide that.
+// Bare, as her live Prismic URLs are, so a parameter in the output came from
+// the call site. The shared fixture's URL has `?auto=format` of its own.
 const photo = () => ({
   ...img("A photo", 3000, 2000),
   url: "https://images.prismic.io/julia-johnson/photo.jpg",
 });
 
-const thumbnailCard = {
+const card = (uid: string) => ({
   case_study: {
     link_type: "Document",
-    id: "ho2k",
-    uid: "ho2k",
+    id: uid,
+    uid,
     type: "case_study",
-    url: "/producing/ho2k",
-    data: { title: "House of 2K", thumbnail: photo() },
+    url: `/producing/${uid}`,
+    data: { title: uid, thumbnail: photo() },
   },
-};
+});
 
-const callSites: [string, () => { container: HTMLElement }][] = [
+const callSites: [string, string, () => { container: HTMLElement }][] = [
   [
     "the case-study hero",
+    "92",
     () =>
       render(CaseStudyPage, {
         props: {
@@ -41,7 +41,8 @@ const callSites: [string, () => { container: HTMLElement }][] = [
       }),
   ],
   [
-    "CaseStudyGrid",
+    "CaseStudyGrid, the lead card and a plain one",
+    "92",
     () =>
       render(CaseStudyGrid, {
         props: {
@@ -49,13 +50,14 @@ const callSites: [string, () => { container: HTMLElement }][] = [
           slice: slice("case_study_grid", {
             eyebrow: "Work",
             intro: [],
-            case_studies: [thumbnailCard],
+            case_studies: [card("ho2k"), card("wwe-2k")],
           }),
         },
       }),
   ],
   [
     "MediaCarousel, a linked slide and a plain one",
+    "85",
     () =>
       render(MediaCarousel, {
         props: {
@@ -75,7 +77,8 @@ const callSites: [string, () => { container: HTMLElement }][] = [
       }),
   ],
   [
-    "PhotoGrid",
+    "PhotoGrid, two tiles",
+    "92",
     () =>
       render(PhotoGrid, {
         props: {
@@ -84,13 +87,17 @@ const callSites: [string, () => { container: HTMLElement }][] = [
             heading: "",
             columns: "4",
             aspect: "original",
-            photos: [{ image: photo(), caption: "" }],
+            photos: [
+              { image: photo(), caption: "" },
+              { image: photo(), caption: "" },
+            ],
           }),
         },
       }),
   ],
   [
     "ProfileIntro",
+    "85",
     () =>
       render(ProfileIntro, {
         props: {
@@ -101,6 +108,7 @@ const callSites: [string, () => { container: HTMLElement }][] = [
   ],
   [
     "TitleBlock",
+    "92",
     () =>
       render(TitleBlock, {
         props: { ...ctx, slice: slice("title_block", { logo: photo(), heading: "", text: [] }) },
@@ -109,11 +117,14 @@ const callSites: [string, () => { container: HTMLElement }][] = [
 ];
 
 const EXPECTED_IMAGES: Record<string, number> = {
+  "CaseStudyGrid, the lead card and a plain one": 2,
+  "PhotoGrid, two tiles": 2,
   "MediaCarousel, a linked slide and a plain one": 2,
 };
 
-describe("every photo asks Prismic for AVIF, with a fallback, at the chosen quality", () => {
-  it.each(callSites)("%s", (name, draw) => {
+// Not the photo viewer: its URLs come from `imgix()`, with no `q` (#182).
+describe("each PrismicImage her pages use asks Prismic for AVIF, with a fallback, at the chosen quality", () => {
+  it.each(callSites)("%s, at q=%s", (name, quality, draw) => {
     const { container } = draw();
     const images = [...container.querySelectorAll<HTMLImageElement>("img[srcset]")];
     expect(images.length).toBeGreaterThanOrEqual(EXPECTED_IMAGES[name] ?? 1);
@@ -132,7 +143,7 @@ describe("every photo asks Prismic for AVIF, with a fallback, at the chosen qual
         expect(params.has("fm")).toBe(false);
         // `compress` without `q` picks a much lower quality, which wipes the
         // grain and the shadow detail out of her photos. See PHOTO_PARAMS.
-        expect(params.get("q")).toBe("75");
+        expect(params.get("q")).toBe(quality);
       }
     }
   });

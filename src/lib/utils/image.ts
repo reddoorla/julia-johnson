@@ -11,19 +11,21 @@
 const PRISMIC_IMAGE_HOST = "images.prismic.io";
 
 /**
- * What every `PrismicImage` that draws one of her photos passes as
- * `imgixParams`. Her Prismic URLs carry no query string, so a call site that
- * leaves this out gets the photo as JPEG.
+ * The `imgixParams` for a `PrismicImage` that draws one of her photos. Her
+ * Prismic URLs carry no query string, so a call site that leaves this out gets
+ * the photo as JPEG. MediaText, SectionGrid and ScreenWidthMedia still do: no
+ * page of hers uses them (2026-12-24).
  *
  * `format` picks AVIF, WebP or the original from the browser's Accept header.
- * `q` is there because `compress` alone picks a much lower quality, which
- * wipes out the film grain and the shadow detail. Of 60, 75 and 85, 60 was
- * still softer than the JPEGs side by side at full size and 75 was not, and
- * 75's JPEG fallback weighs what those JPEGs did (2026-12-24).
+ * `q` is there because `compress` alone picks a much lower quality. AVIF
+ * smooths film grain off flat, dark walls first, where a busy crop hides it:
+ * against the JPEGs, 22 of the grid's 120 renditions had lost some at 75, 16
+ * at 85 and 5 at 92, none of those 5 visibly at full size. About and the
+ * carousel had none at 85, so they pass that (all measured 2026-12-24).
  */
 export const PHOTO_PARAMS = {
   auto: ["format", "compress"] as ("format" | "compress")[],
-  q: 75,
+  q: 92,
 };
 
 /** Width breakpoints used to build srcset candidates (device-pixel aware). */
