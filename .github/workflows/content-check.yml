@@ -28,4 +28,4 @@ jobs:
           node-version: "24"
 
       - name: Check for new hard-coded content
-        run: npx --yes --package=@reddoorla/maintenance@0.118.0 -- reddoor-maint content-check
+        run: npx --yes --package=@reddoorla/maintenance@0.124.0 -- reddoor-maint content-check
