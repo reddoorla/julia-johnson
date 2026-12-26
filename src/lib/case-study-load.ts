@@ -54,11 +54,9 @@ export function neighbours(order: Ref[], uid: string): { prev: Neighbour; next: 
   return { prev: at(i - 1), next: at(i + 1) };
 }
 
-/** One case study, its head payload, and its neighbours. Same error contract
- *  as loadPage: only a genuine miss is a 404; everything else stays loud. A
- *  missing Producing page is a miss too, and only costs the neighbours. A uid
- *  holding a backslash or a control character is a 404 before any query, as
- *  in loadPage (`/producing/foo%5C` answered 500 before, P1-145). */
+/** One case study, its head payload, and its neighbours, with loadPage's
+ *  outcomes. A missing Producing page is a miss too, and only costs the
+ *  neighbours. */
 export async function loadCaseStudy(client: CaseStudyClient, uid: string) {
   refuseBadUid(uid);
   let doc: CaseStudyDocument;

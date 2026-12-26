@@ -26,7 +26,8 @@ export type BlogPostClient = {
  *  names no field. With none it is a 404. With this one among them, it is the
  *  post: a first post that is still a draft is listed under a preview's ref,
  *  and whether Prismic accepts the uid query there is not known (#174).
- *  Otherwise the error was about something else, and stays loud. */
+ *  Otherwise the error stays loud: it may be about something else (or, in a
+ *  preview with only drafts, the address may just be wrong). */
 async function findPost(client: BlogPostClient, uid: string): Promise<BlogPostDocument> {
   try {
     return await client.getByUID("blog_post", uid);
@@ -48,8 +49,9 @@ async function findPost(client: BlogPostClient, uid: string): Promise<BlogPostDo
 function postTitle({ data, uid }: BlogPostDocument): string {
   const heading = data.slices
     .flatMap((slice) => slice.primary.text)
-    .find((node) => node.type.startsWith("heading") && "text" in node && node.text.trim());
-  return data.meta_title?.trim() || (heading && "text" in heading && heading.text.trim()) || uid;
+    .map((node) => (node.type.startsWith("heading") && "text" in node ? node.text.trim() : ""))
+    .find(Boolean);
+  return data.meta_title?.trim() || heading || uid;
 }
 
 /** Load one `blog_post` document and the layout's head payload for it, with
