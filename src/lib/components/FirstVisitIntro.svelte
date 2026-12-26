@@ -344,6 +344,14 @@
     :global(html) {
       transition-property: none;
     }
+    /* The page under the cover comes back in the frame it is told to, too.
+       With that 0.01ms on every element, an inherited value changes one level
+       of the tree per frame: the skip link stayed `visibility: hidden` for
+       several frames after the lightbox opened, and a Tab sent then, straight
+       after an Escape, found nothing to focus and was lost (#67). */
+    :global(html[data-intro] *) {
+      transition-property: none;
+    }
   }
 
   /* While the cover is up, from the first paint, the page under it is hidden

@@ -90,10 +90,14 @@ async function escapeThenTab(
       ),
     );
     await page.goto("/");
+    // On the frame the lightbox opens: the Tab was lost only within a few
+    // frames of it (0 of 20 at 300ms), so a slower wait passed by luck.
     if (reducedMotion === "reduce")
-      await expect(page.locator("html")).toHaveAttribute("data-intro", "reel", {
-        timeout: HYDRATION_TIMEOUT,
-      });
+      await page.waitForFunction(
+        () => document.documentElement.getAttribute("data-intro") === "reel",
+        null,
+        { polling: "raf", timeout: HYDRATION_TIMEOUT },
+      );
     else await page.locator("dialog[open]").waitFor({ timeout: HYDRATION_TIMEOUT });
     if (after) await page.waitForTimeout(after);
     await key("keyDown", "Escape", 27);
@@ -117,9 +121,41 @@ test.describe("Escape then Tab at once still reaches the skip link", () => {
   test.skip(isPlaceholderRepo, "needs her home page");
   test.setTimeout(300_000);
 
-  // Open half of #67: under reduced motion a Tab sent within ~20ms of Escape
-  // is still lost (reviewers measured 2 to 16 of 20). Un-fixme when #67 is fixed.
-  test.fixme("under reduced motion, 20 of 20", async ({ browser }) => {
+  // The other half of #67. Under reduced motion every element has a 0.01ms
+  // transition (app.css), so the page's inherited `visibility` came back one
+  // level of the tree per frame, and a Tab in those frames found no skip link.
+  test("under reduced motion, the page is back in the frame the lightbox opens", async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    try {
+      const page = await context.newPage();
+      // Read in the task that sets the state, before any frame is drawn.
+      await page.addInitScript(() => {
+        const seen: Record<string, string[]> = {};
+        (window as unknown as { seen: typeof seen }).seen = seen;
+        new MutationObserver(() => {
+          const state = document.documentElement.getAttribute("data-intro") ?? "none";
+          seen[state] ??= [...document.querySelectorAll("a")]
+            .filter((a) => a.textContent === "Skip to main content" || a.closest("nav"))
+            .map((a) => getComputedStyle(a).visibility);
+        }).observe(document, { attributeFilter: ["data-intro"], subtree: true });
+      });
+      await page.goto("/");
+      await expect(page.locator("dialog[open]")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
+      const seen = await page.evaluate(
+        () => (window as unknown as { seen: Record<string, string[]> }).seen,
+      );
+      // Control: the cover does hide them.
+      expect(seen.mark.length).toBeGreaterThan(1);
+      expect(new Set(seen.mark)).toEqual(new Set(["hidden"]));
+      expect(new Set(seen.reel)).toEqual(new Set(["visible"]));
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("under reduced motion, 20 of 20", async ({ browser }) => {
     const lost: string[] = [];
     for (let run = 0; run < 20; run++) {
       const { state, landed, at } = await escapeThenTab(browser, "reduce", 0);
@@ -146,11 +182,8 @@ test.describe("Escape then Tab at once still reaches the skip link", () => {
 });
 
 // Escape, then Tab at once: the Tab must start at the top of the page. A race
-// against a clock: under reduced motion a Tab within about 20ms of the Escape
-// is lost (reddoorla/julia-johnson#67, open), and in the gate the Tab landed
-// in that window once under load (#136), so it left the gate unchanged. The
-// gate keeps the same contract through the ✕ (first-visit-intro.spec.ts).
-// When this goes red, it is #67.
+// against a clock, so it left the gate (#136), which keeps the same contract
+// through the ✕ (first-visit-intro.spec.ts).
 test("after Escape closes it, the next Tab starts at the top of the page", async ({ page }) => {
   test.skip(isPlaceholderRepo, "needs her home page");
   await page.goto("/");
