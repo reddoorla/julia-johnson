@@ -256,13 +256,15 @@ test("/about passes axe with every section open", { tag: "@smoke" }, async ({ pa
   expect(unmeasured.flatMap((r) => r.nodes.map((n) => n.html))).toEqual([]);
 });
 
+const WHITE: Rgba = [255, 255, 255, 1];
+
 // R12 / WCAG 2.4.7: the keyboard ring must show on every ground the site
-// paints (the page and the nav on ground, the black footer, the surface band). The ring is drawn outside
-// the element, so it is measured against the first painted ancestor's ground.
+// paints (the page and the nav on ground, the black footer, the surface band).
+// The ring is drawn outside the element, so it is measured against the ground
+// there: what is painted under it, translucent layers composited.
 // Run WITHOUT reduced motion: the shared harness forces "reduce", and under it
 // the ring computed bone where most visitors got charcoal-on-charcoal (the
 // palette's names before the brand sheet).
-const WHITE: Rgba = [255, 255, 255, 1];
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   for (const [path, firstVisit] of [
@@ -285,6 +287,7 @@ test.describe("focus rings, as most visitors see them", () => {
       if (firstVisit)
         await expect(page.getByRole("dialog")).toBeVisible({ timeout: HYDRATION_TIMEOUT });
       const faint: string[] = [];
+      let measured = 0;
       for (let i = 0; i < 60; i++) {
         await page.keyboard.press("Tab");
         const r = await page.evaluate(() => {
@@ -318,8 +321,13 @@ test.describe("focus rings, as most visitors see them", () => {
             grounds.push(getComputedStyle(p).backgroundColor);
           return { name: el.outerHTML.slice(0, 80), ring: cs.outlineColor, grounds };
         });
+        // The intro opens with focus on Play, its last control, so the first Tab
+        // leaves the page and the next one starts at the ✕. Stopping at that
+        // first exit would measure nothing.
+        if (!r && firstVisit && !measured) continue;
         if (!r) break;
         if (r.skip) continue;
+        measured++;
         // No ring of ours to see (none drawn, or drawn inside the element).
         if (!r.ring) {
           faint.push(r.name);
@@ -331,6 +339,7 @@ test.describe("focus rings, as most visitors see them", () => {
         if (seen < 3) faint.push(`${seen.toFixed(2)} ${r.name}`);
       }
       expect(faint).toEqual([]);
+      expect(measured, "focus rings measured").toBeGreaterThan(1);
     });
   }
 });
