@@ -290,9 +290,13 @@ test.describe("focus rings, as most visitors see them", () => {
       let measured = 0;
       for (let i = 0; i < 60; i++) {
         await page.keyboard.press("Tab");
-        const r = await page.evaluate(() => {
+        const r = await page.evaluate(async () => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
+          // `transition-colors` covers outline-color, so a ring read at once is
+          // still the colour it starts from, not the one it settles on.
+          const moving = el.getAnimations().filter((a) => a instanceof CSSTransition);
+          await Promise.allSettled(moving.map((a) => a.finished));
           // Tabbing on from a <video> moves focus into the browser's own
           // shadow-DOM controls, which draw their own ring; the host then no
           // longer matches :focus, and there is nothing of ours to measure.
