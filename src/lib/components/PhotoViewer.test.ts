@@ -98,6 +98,16 @@ describe("PhotoViewer", () => {
     expect(shown()).toBe("Nairobi in the snow");
   });
 
+  // One photo has nowhere to page to, so a reader part-way down its caption
+  // stays there (reddoorla/julia-johnson#131).
+  it("leaves the scroll alone when a single photo is swiped", async () => {
+    render(PhotoViewer, { props: { photos: photos.slice(0, 1), open: true } });
+    await tick();
+    dialog().scrollTop = 50;
+    drag(dialog().querySelector("figure")!, 300, 100);
+    expect(dialog().scrollTop).toBe(50);
+  });
+
   it("closes from the ✕ and from the dark around the photo, but not from the photo", async () => {
     render(PhotoViewer, { props: { photos, open: true } });
     await tick();

@@ -444,8 +444,8 @@
        viewer as on a tall screen. With one the dialog scrolls, and they are
        fixed to the screen, kept inside the viewer's content by the
        published gutter: its padding at the left, and at the right the
-       dialog's own scrollbar, as wide as the root's where scrollbars are
-       classic. Round 6 of #10 found Next 3px inside it there, the right of
+       dialog's own scrollbar, no wider than the root's where scrollbars are
+       classic (it is the thin one: 10px to 15px in Chromium). Round 6 of #10 found Next 3px inside it there, the right of
        its focus ring cut off. */
     .has-caption .viewer-bar,
     .has-caption .viewer-arrow {

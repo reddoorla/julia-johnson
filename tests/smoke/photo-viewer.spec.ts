@@ -124,7 +124,14 @@ test.describe("the photo viewer, by keyboard", () => {
         await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBeGreaterThan(0);
         await page.keyboard.press("ArrowRight");
         await expect(viewer.getByText(/^2 \/ \d+$/)).toBeVisible();
-        await expect(viewer.locator("figure img")).toBeInViewport({ ratio: 0.9 });
+        // Read on the scroll, and on the photo only once it has its size: until
+        // it loads it is 0px tall and counts as on screen wherever it is.
+        await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBe(0);
+        const photo = viewer.locator("figure img");
+        await expect
+          .poll(() => photo.evaluate((img) => img.getBoundingClientRect().height))
+          .toBeGreaterThan(0);
+        await expect(photo).toBeInViewport({ ratio: 0.9 });
       },
     );
   });
