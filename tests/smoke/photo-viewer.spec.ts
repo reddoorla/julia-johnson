@@ -63,19 +63,22 @@ test.describe("the photo viewer, by keyboard", () => {
   test.describe("on a short screen with a caption", () => {
     test.use({ viewport: { width: 320, height: 200 }, bypassCSP: true });
     const caption = "The crowd at the reveal, an hour before the doors opened, every phone up.";
+    /** No photo has a caption yet, so one is written into the page's data. */
+    const withCaption = (page: Page) =>
+      page.route(`**${PATH}`, async (route) => {
+        const res = await route.fetch();
+        const body = (await res.text()).replaceAll(
+          "caption:null",
+          `caption:${JSON.stringify(caption)}`,
+        );
+        await route.fulfill({ response: res, body });
+      });
 
     test(
       "reading the caption keeps Previous and Next on screen, and Shift+Tab lands on a control in full view",
       { tag: "@smoke" },
       async ({ page }) => {
-        await page.route(`**${PATH}`, async (route) => {
-          const res = await route.fetch();
-          const body = (await res.text()).replaceAll(
-            "caption:null",
-            `caption:${JSON.stringify(caption)}`,
-          );
-          await route.fulfill({ response: res, body });
-        });
+        await withCaption(page);
         const viewer = await openViewer(page, 0);
         // By keyboard from Next, where the viewer opens: the controls are
         // fixed to the screen, and a scroll key on one must still scroll
@@ -107,6 +110,28 @@ test.describe("the photo viewer, by keyboard", () => {
         await expect(close).toBeFocused();
         await expect(close).toBeInViewport({ ratio: 1 });
         await expect.poll(() => onTop(close)).toBe(true);
+      },
+    );
+
+    // reddoorla/julia-johnson#131: the next photo was above the screen.
+    test(
+      "paging on from the caption's end shows the next photo",
+      { tag: "@smoke" },
+      async ({ page }) => {
+        await withCaption(page);
+        const viewer = await openViewer(page, 0);
+        await page.keyboard.press("End");
+        await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBeGreaterThan(0);
+        await page.keyboard.press("ArrowRight");
+        await expect(viewer.getByText(/^2 \/ \d+$/)).toBeVisible();
+        // Read on the scroll, and on the photo only once it has its size: until
+        // it loads it is 0px tall and counts as on screen wherever it is.
+        await expect.poll(() => viewer.evaluate((d) => d.scrollTop)).toBe(0);
+        const photo = viewer.locator("figure img");
+        await expect
+          .poll(() => photo.evaluate((img) => img.getBoundingClientRect().height))
+          .toBeGreaterThan(0);
+        await expect(photo).toBeInViewport({ ratio: 0.9 });
       },
     );
   });

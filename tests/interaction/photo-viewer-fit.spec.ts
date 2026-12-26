@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import { withDefaultFontSize } from "./font-size";
 
 // The photo viewer's Previous/Next must be in view without the visitor
 // scrolling. Review round 2 of #3 measured them at y=800 on a 1440×900 screen,
@@ -341,6 +342,49 @@ test.describe("on a short screen, 320×200, with a caption", () => {
       return [...range.getClientRects()].filter((r) => r.width > 0)[0].bottom;
     });
     expect(top).toBeLessThanOrEqual(200);
+  });
+});
+
+// #129: that scroll showed the browser's own scrollbar.
+test.describe("on a short screen, 1280×460, with a caption", () => {
+  test.use({ viewport: { width: 1280, height: 460 }, bypassCSP: true });
+  test("/producing/amazon-mgm-studios: the scrollbar is the thin one, in a set colour", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/amazon-mgm-studios", CAPTION_240);
+    const bar = await viewer.evaluate((d) => ({
+      scrolls: d.scrollHeight > d.clientHeight,
+      width: getComputedStyle(d).scrollbarWidth,
+      color: getComputedStyle(d).scrollbarColor,
+    }));
+    expect(bar.scrolls).toBe(true);
+    expect(bar.width).toBe("thin");
+    expect(bar.color).not.toBe("auto");
+  });
+});
+
+// #132: the short-screen breakpoint was in rem, which a media query reads
+// from the reader's default size, so at 24px an ordinary phone took that
+// layout, a caption 89px wide beside the arrows' padding.
+test.describe("a phone with a 24px default font, 320×568", () => {
+  test.use({ viewport: { width: 320, height: 568 }, bypassCSP: true });
+  test("/producing/nba-2k-mart: the caption keeps the phone's layout, not the short screen's", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await withDefaultFontSize(page, browserName, 24);
+    const viewer = await openOn(page, "/producing/nba-2k-mart", CAPTION_240);
+    const m = await viewer.locator("figcaption").evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        text: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        photo: el.closest("figure")!.querySelector("img")!.getBoundingClientRect().height,
+      };
+    });
+    expect(m.text, JSON.stringify(m)).toBeGreaterThan(200);
+    expect(m.photo, JSON.stringify(m)).toBeGreaterThan(200);
   });
 });
 
