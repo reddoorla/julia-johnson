@@ -127,6 +127,20 @@
       : `Opening ${navLinks.find((l) => l.href === pendingHref)?.text ?? items.flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.href === pendingHref)?.label ?? "the page"}…`,
   );
 
+  // The bar's height, published on <html> as `--nav-height`: <main>'s top
+  // padding and the root's scroll padding (app.css) are never less than it.
+  // They were fixed lengths, and with WCAG 1.4.12's text spacing the name took
+  // two lines and the bar covered 22px of About's first title (#140). The bar
+  // stays `fixed`: `sticky` needs no measuring, but it puts the bar inside the
+  // root's scroll padding, and Chromium then scrolled the page up a screenful
+  // whenever a control in it took focus, as the menu's trigger does on close.
+  let navHeight = $state(0);
+  $effect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--nav-height", `${navHeight}px`);
+    return () => root.style.removeProperty("--nav-height");
+  });
+
   // The menu's status, filled a moment after it is on the page: a live region
   // that arrives already holding its text is usually not announced, as when a
   // menu closed mid-load is reopened before the page arrives (#153).
@@ -206,7 +220,8 @@
        focus-trapped full-screen menu on mobile. -->
   <nav
     data-swap-keep="nav"
-    class="sticky top-0 z-50 flex w-full items-center justify-between px-8 py-4"
+    bind:offsetHeight={navHeight}
+    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4"
   >
     <a href="/" class="text-lg font-bold">Logo</a>
 
@@ -244,13 +259,11 @@
        gutters), so the wordmark shares the content's left edge and the last
        item its right edge at every width (julia-johnson#35: at 1440 the
        wordmark was at 32px and the content at 104.5px).
-       Sticky, not fixed, so the page starts under the bar at whatever height
-       the reader's text gives it: fixed, the bar was cleared by a padding on
-       <main>, and with WCAG 1.4.12's text spacing the name took two lines and
-       the bar covered 22px of About's first title (#140). -->
+       Its height is published for the page to clear (`navHeight`, above). -->
   <nav
     data-swap-keep="nav"
-    class="sticky top-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
+    bind:offsetHeight={navHeight}
+    class="fixed top-0 left-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
   >
     <div
       class="@container mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 md:px-8"

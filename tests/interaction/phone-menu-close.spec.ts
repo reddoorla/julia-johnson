@@ -54,7 +54,7 @@ for (const [fontSize, width, height, overflows] of [
         const cs = getComputedStyle(el);
         return { width: cs.scrollbarWidth, colour: cs.scrollbarColor };
       });
-      expect(bar.width).not.toBe("auto");
+      expect(["auto", "none"]).not.toContain(bar.width);
       expect(bar.colour).not.toBe("auto");
     }
     for (const scrolled of overflows ? [false, true] : [false]) {

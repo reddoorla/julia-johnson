@@ -201,6 +201,38 @@ for (const [width, size, spaced] of [
     expect(m.navBottom, seen).toBeLessThanOrEqual(m.contentTop);
   });
 
+// A focus in the bar must not move the page: a bar inside the root's scroll
+// padding (a sticky one was tried for #140) scrolled it up a screenful when
+// the menu closed and its trigger took focus back.
+for (const [width, height] of [
+  [390, 700],
+  [1280, 800],
+] as const)
+  test(`/producing at ${width}, scrolled: focus moving through the bar leaves the page where it is`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width, height });
+    await page.goto("/producing");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    const at = () => page.evaluate(() => Math.round(window.scrollY));
+    expect(await at()).toBe(1200);
+    const bar = page.locator("nav").first();
+    if (width < 1024) {
+      await bar.getByRole("button", { name: "Open menu" }).click();
+      await page.keyboard.press("Escape");
+      await expect(bar.getByRole("button", { name: "Open menu" })).toBeFocused();
+    } else await bar.getByRole("link", { name: "Contact" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(bar.locator(":focus")).toHaveCount(1);
+    // Two frames: a focus scroll lands with the next one.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    });
+    expect(await at()).toBe(1200);
+  });
+
 // reddoorla/julia-johnson#34: below lg the page is one column, and her photo
 // is capped (36rem) so that a 1023×700 tablet shows her first title on the
 // first screen. Since the 12-10 stagger every title is two lines, and the

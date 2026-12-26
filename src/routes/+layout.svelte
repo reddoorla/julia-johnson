@@ -73,10 +73,15 @@
     currentPath={page.url.pathname}
   />
 
-  <!-- The nav is in the flow (sticky), so this starts under it. The padding is
-       what keeps the page where it was at a 16px default: 72px down below lg
-       and 96px from lg, against a bar of 71.17px and 92.71px. -->
-  <main id="main-content" tabindex="-1" class="flex-1 pt-[0.83px] lg:pt-[3.29px]">
+  <!-- Clears the fixed nav: its home link is held at 46px tall below lg and
+       68px from lg (the old logotype's height), plus 12px of padding each side;
+       a bar the reader's text makes taller is cleared too (`--nav-clear`,
+       app.css). -->
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="flex-1 pt-[max(4.5rem,var(--nav-clear))] lg:pt-[max(6rem,var(--nav-clear))]"
+  >
     {@render children?.()}
   </main>
 

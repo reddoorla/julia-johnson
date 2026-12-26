@@ -207,6 +207,9 @@
 /* The logo, "JULIA JOHNSON": 24px at 390, 28px at 1280, leading 1.0. The
    step is a variable so the nav can cap it by its row (Nav.svelte). */
 :root {
+  /* The nav's measured height (Nav.svelte), and 1px because it comes rounded.
+     Nothing before script runs: the lengths it is a floor under stand alone. */
+  --nav-clear: calc(var(--nav-height, 0px) + 1px);
   --logo-step: clamp(1.5rem, 1.3906rem + 0.4494vw, 1.75rem);
 }
 @utility type-logo {
@@ -527,14 +530,14 @@ main > section.hero-band:first-child {
   html {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
-    /* A focused element scrolled into view must clear the sticky nav (WCAG 2.4.11):
+    /* A focused element scrolled into view must clear the fixed nav (WCAG 2.4.11):
        ~70px tall below lg, ~92px from lg, and <main> starts under it. */
-    scroll-padding-top: 5rem;
+    scroll-padding-top: max(5rem, var(--nav-clear));
   }
 
   @media (min-width: 64rem) {
     html {
-      scroll-padding-top: 6.5rem;
+      scroll-padding-top: max(6.5rem, var(--nav-clear));
     }
   }
 

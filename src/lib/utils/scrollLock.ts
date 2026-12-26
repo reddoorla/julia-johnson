@@ -16,7 +16,7 @@
  * sideways as the overlay opens. Where the root has `scrollbar-gutter:
  * stable` (app.css), the gutter stays reserved anyway, so nothing is paid:
  * padding there paid it twice and reflowed the page (round 4 of #10), and
- * releasing the gutter instead widened the viewport, so the nav
+ * releasing the gutter instead widened the viewport, so the fixed nav
  * stepped 15px right as the viewer faded in (round 5). A top-layer overlay
  * sized to the viewport then stops at the gutter on classic-scrollbar
  * desktops, and the top layer is clipped there, so it cannot be sized past
