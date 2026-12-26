@@ -291,20 +291,30 @@ export function packRows<T extends RowItem>(items: T[], o: PackOptions<T>): Row<
  * is clamped to the width a capped item stands at, `capVh × ratio`: a lone
  * portrait at the cap is a third of the column wide, and claiming the column
  * fetched about eleven times the pixels it shows.
+ *
+ * `imageRatio` is the picture's own shape, where it can differ from the item's
+ * frame. A picture that fills its frame (`object-cover`) is drawn at the
+ * frame's height, so one wider than the frame is drawn wider than it, and each
+ * entry is scaled to that (a 16:9 poster on a 9:16 Short is 3.16 times the
+ * frame's width; #156).
  */
 export function rowSizes<T extends RowItem>(
   placed: Placed<T>,
   row: Row<T>,
-  { capVh }: { capVh?: number } = {},
+  { capVh, imageRatio }: { capVh?: number; imageRatio?: number } = {},
 ): string {
   const { ratio } = placed.item;
   const line = row.lines.find((l) => l.includes(placed)) ?? [placed];
-  const capped = (width: string) =>
-    capVh ? `min(${width}, ${Math.ceil(capVh * ratio)}vh)` : width;
+  const drawn = Math.max(1, (imageRatio ?? ratio) / ratio);
+  const claim = (width: number, unit: "px" | "vw") => {
+    const size = `${Math.ceil(width * drawn)}${unit}`;
+    return capVh ? `min(${size}, ${Math.ceil(capVh * ratio * drawn)}vh)` : size;
+  };
+  const share = (sum: number) => claim(Math.min(100, (100 * ratio) / sum), "vw");
   return (
-    `(min-width: 1280px) ${capped(`${Math.ceil((1216 * ratio) / row.sum)}px`)}, ` +
-    `(min-width: 1024px) ${capped(`${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[1]?.sum ?? row.sum)))}vw`)}, ` +
-    `(min-width: 768px) ${capped(`${Math.min(100, Math.ceil((100 * ratio) / (placed.tiers[0]?.sum ?? row.sum)))}vw`)}, ` +
-    capped(`${Math.min(100, Math.ceil((100 * ratio) / total(line)))}vw`)
+    `(min-width: 1280px) ${claim((1216 * ratio) / row.sum, "px")}, ` +
+    `(min-width: 1024px) ${share(placed.tiers[1]?.sum ?? row.sum)}, ` +
+    `(min-width: 768px) ${share(placed.tiers[0]?.sum ?? row.sum)}, ` +
+    share(total(line))
   );
 }

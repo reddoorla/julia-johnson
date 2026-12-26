@@ -484,23 +484,20 @@ main > section.hero-band:first-child {
   min-height: 100vh;
 }
 
-/* The home reel centres in the space a phone leaves under it: main becomes a
-   column and the reel's band grows to fill it. From md the reel's width is
-   sized to the screen's height, which fills a landscape screen, but a portrait
-   tablet is width-bound and left the reel at the top with about 450px of
-   black under it at 768×1024 (#37), so portrait screens centre it too. A
-   landscape screen keeps the reel where it was. */
-@media (width < 48rem), (orientation: portrait) {
-  main:has(section[data-slice-type="reel_video"]) {
-    display: flex;
-    flex-direction: column;
-  }
-  main > section[data-slice-type="reel_video"] {
-    display: flex;
-    flex: 1 1 0%;
-    flex-direction: column;
-    justify-content: center;
-  }
+/* The home reel centres in the space between the nav and the footer, at every
+   size: main becomes a column and the reel's band grows to fill it. It was
+   phones and portrait screens only (#37), so one pixel of window height moved
+   the reel about 77px where a window turned from square to landscape (the
+   operator, 2026-12-26, #142). */
+main:has(section[data-slice-type="reel_video"]) {
+  display: flex;
+  flex-direction: column;
+}
+main > section[data-slice-type="reel_video"] {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* Multi-paragraph rich_text wants vertical rhythm between paragraphs, and

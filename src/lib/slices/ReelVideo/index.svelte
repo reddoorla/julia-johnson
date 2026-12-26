@@ -17,10 +17,8 @@
     "md:max-w-[max(20rem,calc((100svh-17.5rem)*16/9+3rem))] lg:max-w-[max(20rem,calc((100svh-19rem)*16/9+3rem))]";
 </script>
 
-<!-- On a phone or a portrait screen the reel is centred in the space between
-     the nav and the footer: a 16:9 frame on a phone left about 390px of black
-     under it at 390×844, and 450px on a 768×1024 tablet (#37). app.css makes
-     main a column and grows this band in it.
+<!-- The reel is centred in the space between the nav and the footer (#37,
+     #142): app.css makes main a column and grows this band in it.
      The home reel: one video in a white frame on black. The frame is the
      Squarespace site's own look; the 12px of white at 390 (24px from md) is
      what reads as a frame rather than a border. -->

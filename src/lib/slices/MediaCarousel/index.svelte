@@ -6,6 +6,10 @@
   import { PHOTO_PARAMS } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.MediaCarouselSlice> = $props();
+  // The width a slide is drawn at: two share the row from 768px (Slider), less
+  // the 14px between them and the band's gutters. Without it the browser took
+  // the screen's width, and a 1x desktop fetched twice the pixels (#181).
+  const SIZES = "(min-width: 768px) calc(min(50vw, 40rem) - 2rem - 7px), calc(100vw - 2.5rem)";
   const slides = $derived((slice.primary.slides ?? []).filter((s) => isFilled.image(s.image)));
 </script>
 
@@ -19,7 +23,7 @@
       itemCount={slides.length}
       label={slice.primary.label || "Gallery"}
       cardsPerView={2}
-      arrowClass="min-h-11 min-w-11 text-ink! hover:bg-ink/10 [&_svg]:stroke-ink-muted"
+      arrowClass="min-h-[44px] min-w-[44px] text-ink! hover:bg-ink/10 [&_svg]:stroke-ink-muted"
       pauseClass="min-h-11 min-w-11 text-ink! hover:bg-ink/10"
       dotClass="bg-ink/60"
       activeDotClass="bg-ink"
@@ -37,6 +41,7 @@
                 field={s.image}
                 imgixParams={PHOTO_PARAMS}
                 widths={[480, 800, 1200]}
+                sizes={SIZES}
                 alt={s.caption ? "" : undefined}
                 class="aspect-video h-auto w-full object-cover"
               />
@@ -46,6 +51,7 @@
               field={s.image}
               imgixParams={PHOTO_PARAMS}
               widths={[480, 800, 1200]}
+              sizes={SIZES}
               class="aspect-video h-auto w-full object-cover"
             />
           {/if}

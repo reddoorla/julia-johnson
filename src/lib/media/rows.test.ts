@@ -403,4 +403,31 @@ describe("rowSizes", () => {
     }
     expect(rowSizes(portrait, r)).not.toContain("min(");
   });
+
+  // #156: a 16:9 poster on a 9:16 Short, `object-cover`, is drawn at the
+  // frame's height, so 3.16 times the frame's width.
+  it("scales every entry, cap included, to a picture wider than its frame", () => {
+    const short = place(9 / 16);
+    const r = rowOf([short]);
+    const wider = 16 / 9 / (9 / 16);
+    // Each entry is min(<width>, <cap>vh): both numbers, without the media condition.
+    const numbers = (sizes: string) =>
+      entries(sizes).flatMap((e) => [...e.matchAll(/\d+/g)].map(Number));
+    const frame = numbers(rowSizes(short, r, { capVh: 80 }));
+    const drawn = numbers(rowSizes(short, r, { capVh: 80, imageRatio: 16 / 9 }));
+    expect(frame).toHaveLength(8);
+    expect(drawn).toHaveLength(frame.length);
+    drawn.forEach((d, i) => {
+      expect(d).toBeGreaterThan((frame[i] - 1) * wider);
+      expect(d).toBeLessThanOrEqual(Math.ceil(frame[i] * wider));
+    });
+  });
+
+  it("claims the frame for a picture no wider than it", () => {
+    const wide = place(16 / 9);
+    const r = rowOf([wide]);
+    const frame = rowSizes(wide, r, { capVh: 80 });
+    expect(rowSizes(wide, r, { capVh: 80, imageRatio: 9 / 16 })).toBe(frame);
+    expect(rowSizes(wide, r, { capVh: 80, imageRatio: 16 / 9 })).toBe(frame);
+  });
 });

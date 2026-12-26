@@ -318,6 +318,36 @@ describe("VideoGrid posters", () => {
     }
   });
 
+  // #156: the frame is the Short's, the picture is not.
+  it("claims the width a landscape poster is drawn at in a portrait frame", () => {
+    const claimed = (w: number, h: number) => {
+      const { getByRole } = render(VideoGrid, {
+        props: {
+          ...ctx,
+          slice: slice("video_grid", {
+            heading: "",
+            columns: "1",
+            videos: [
+              {
+                title: "Short",
+                video: { link_type: "Any" },
+                embed: yt("https://www.youtube.com/shorts/Bdaa-NKsMpU"),
+                poster: img("", w, h, "short.jpg"),
+                shape: "auto",
+              },
+            ],
+          }),
+        },
+      });
+      const sizes = getByRole("button", { name: "Play video: Short" })
+        .querySelector("img")!
+        .getAttribute("sizes")!;
+      cleanup();
+      return Number(/(\d+)vh/.exec(sizes)![1]);
+    };
+    expect(claimed(1920, 1080) / claimed(1080, 1920)).toBeCloseTo((16 / 9) ** 2, 1);
+  });
+
   it("offers a lone YouTube poster at twice the width its sizes claim on a wide screen", () => {
     const lone = slice("video_grid", {
       heading: "",
