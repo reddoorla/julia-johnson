@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { over, ratio, type Rgba } from "./contrast";
+import { hex, over, ratio, type Rgba } from "./contrast";
 
 // The shared contrast helper's known answers (reddoorla/julia-johnson#64).
 const white: Rgba = [255, 255, 255, 1];
@@ -31,5 +31,11 @@ describe("contrast helper", () => {
     // #63's first draft read a translucent colour as opaque and passed.
     expect(() => ratio([0, 0, 0, 0.4], white)).toThrow(/translucent/);
     expect(() => ratio(white, [0, 0, 0, 0])).toThrow(/translucent/);
+  });
+
+  it("reads a hex token, short or long, and refuses anything else", () => {
+    expect(hex("#0f8")).toEqual([0, 255, 136, 1]);
+    expect(hex("#767676")).toEqual([0x76, 0x76, 0x76, 1]);
+    for (const bad of ["white", "#0f88", "rgb(0 0 0)"]) expect(() => hex(bad)).toThrow(/hex/);
   });
 });

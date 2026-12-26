@@ -27,10 +27,12 @@ const scrollsSideways = (page: Page) =>
 // is the screen's.
 const CASES = [
   { path: "/producing/ho2k", title: "main h1 [data-case-name]", widths: [1280, 320] },
-  // The lead card (first li) uses the h1's step (type-display), so the card case targets a non-lead card.
+  // The lead card (first li) uses the h1's step (type-display), so the card
+  // case targets a non-lead card, or the lead one if it is the only card: an
+  // editor who cuts the grid to one project must not time the gate out (#152).
   {
     path: "/producing",
-    title: "main li:not(:first-child) a[href^='/producing/'] [data-case-name]",
+    title: "main li:is(:not(:first-child), :only-child) a[href^='/producing/'] [data-case-name]",
     widths: [320],
   },
 ];

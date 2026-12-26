@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import { over, ratio, rgbaIn } from "./contrast";
 import { withDefaultFontSize } from "./font-size";
 
 // The photo viewer's Previous/Next must be in view without the visitor
@@ -399,35 +400,20 @@ test.describe("on a short screen, 844×390", () => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
     const viewer = await openOn(page, "/producing/amazon-mgm-studios", undefined, 2);
     const m = await viewer.evaluate((d) => {
-      const rgba = (c: string) => {
-        const n = c.match(/[\d.]+/g)!.map(Number);
-        return { r: n[0], g: n[1], b: n[2], a: n[3] ?? 1 };
-      };
-      const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
-        const f = (v: number) => {
-          const s = v / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-      };
-      const close = d.querySelector('[aria-label="Close"]')!;
-      const bg = rgba(getComputedStyle(close).backgroundColor);
-      const over = (v: number) => v * bg.a + 255 * (1 - bg.a);
-      const ground = lum({ r: over(bg.r), g: over(bg.g), b: over(bg.b) });
-      const glyph = lum(rgba(getComputedStyle(close).color));
-      const [hi, lo] = [Math.max(ground, glyph), Math.min(ground, glyph)];
+      const close = getComputedStyle(d.querySelector('[aria-label="Close"]')!);
       const bar = d.querySelector(".viewer-bar")!;
       const photo = d.querySelector("figure img")!.getBoundingClientRect();
       return {
-        contrast: (hi + 0.05) / (lo + 0.05),
-        barGround: rgba(getComputedStyle(bar).backgroundColor).a,
+        colours: [close.color, close.backgroundColor, getComputedStyle(bar).backgroundColor],
         barFoot: bar.getBoundingClientRect().bottom,
         photoTop: photo.top,
       };
     });
     expect(m.photoTop, "the photo reaches under the bar").toBeLessThan(m.barFoot);
-    expect(m.barGround, JSON.stringify(m)).toBe(0);
-    expect(m.contrast, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
+    const [glyph, disc, barGround] = await rgbaIn(viewer, m.colours);
+    expect(barGround[3], JSON.stringify(m)).toBe(0);
+    const ground = over(disc, [255, 255, 255, 1]);
+    expect(ratio(over(glyph, ground), ground), JSON.stringify(m)).toBeGreaterThanOrEqual(3);
   });
 });
 

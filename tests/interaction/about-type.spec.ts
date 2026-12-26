@@ -272,7 +272,7 @@ for (const [width, height] of [
 // first screen. Since the 12-10 stagger every title is two lines, and the
 // second line of the first ends at 712.6px of 700 (measured 2026-12-14), so
 // what the cap still holds is the first line; without the cap the first line
-// starts at about 870px. Geometry, so scaffold tier.
+// spans 845 to 901px. Geometry, so scaffold tier.
 test("/about at 1023×700: the first title's first line is on the first screen", async ({
   page,
 }) => {
