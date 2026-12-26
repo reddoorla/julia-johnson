@@ -540,9 +540,8 @@
      above) less the 2.75rem button, over 8.1. The button is in rem too, so at
      320 wide a larger default made the name smaller, 16.9px at 32px (#139):
      it is never under the 24px a 16px default gives it there, and takes two
-     lines where that does not fit, inside the row the button already sets. At
-     a 16px default the cap is above her 24 to 28px at every width, so neither
-     limit changes anything there. */
+     lines where that does not fit. At a 16px default the cap is above her 24
+     to 28px from 320 up, so neither limit changes anything there. */
   [data-wordmark] {
     font-size: min(var(--logo-step), max(24px, calc((100cqi - 2.75rem) / 8.1)));
   }

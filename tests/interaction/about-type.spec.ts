@@ -201,6 +201,40 @@ for (const [width, size, spaced] of [
     expect(m.navBottom, seen).toBeLessThanOrEqual(m.contentTop);
   });
 
+// The other half: a control scrolled into view stops clear of the taller bar,
+// with the 4px its focus ring takes (a 2px ring, 2px off it).
+for (const [width, size] of [
+  [320, 16],
+  [390, 24],
+] as const)
+  test(`/producing at ${width} with a ${size}px default and 1.4.12's text spacing: a focused link and its ring clear the nav`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await withDefaultFontSize(page, browserName, size);
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/producing");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.addStyleTag({ content: SPACING + "html { scroll-behavior: auto !important; }" });
+    await page.evaluate(() => document.fonts.ready);
+    const links = page.locator("main a");
+    const count = await links.count();
+    await links.last().focus();
+    let atEdge = 0;
+    for (let i = 1; i < count; i++) {
+      await page.keyboard.press("Shift+Tab");
+      const { top, bar } = await page.evaluate(() => ({
+        top: document.activeElement!.getBoundingClientRect().top,
+        bar: document.querySelector("nav")!.getBoundingClientRect().bottom,
+      }));
+      expect(top - bar, `link ${count - i}`).toBeGreaterThanOrEqual(4);
+      if (top - bar < 30) atEdge++;
+    }
+    // Control: some link was scrolled to the bar's edge, where the padding decides.
+    expect(atEdge).toBeGreaterThan(0);
+  });
+
 // A focus in the bar must not move the page: a bar inside the root's scroll
 // padding (a sticky one was tried for #140) scrolled it up a screenful when
 // the menu closed and its trigger took focus back.
