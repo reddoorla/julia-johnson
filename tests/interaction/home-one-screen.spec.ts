@@ -80,7 +80,7 @@ for (const size of [
     });
     // Positive evidence: there is room to centre in, so equal gaps are not
     // two zeros.
-    expect(m.above + m.below, JSON.stringify(m)).toBeGreaterThan(150);
+    expect(m.above + m.below, JSON.stringify(m)).toBeGreaterThan(200);
     expect(Math.abs(m.above - m.below), JSON.stringify(m)).toBeLessThanOrEqual(4);
   });
 }

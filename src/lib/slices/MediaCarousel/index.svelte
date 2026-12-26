@@ -9,8 +9,7 @@
   // The width a slide is drawn at: two share the row from 768px (Slider), less
   // the 14px between them and the band's gutters. Without it the browser took
   // the screen's width, and a 1x desktop fetched twice the pixels (#181).
-  const SIZES =
-    "(min-width: 1280px) 601px, (min-width: 768px) calc(50vw - 2rem - 7px), calc(100vw - 2.5rem)";
+  const SIZES = "(min-width: 768px) calc(min(50vw, 40rem) - 2rem - 7px), calc(100vw - 2.5rem)";
   const slides = $derived((slice.primary.slides ?? []).filter((s) => isFilled.image(s.image)));
 </script>
 

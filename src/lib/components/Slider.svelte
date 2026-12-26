@@ -258,10 +258,12 @@
   {#if maxSlide > 0}
     <!-- On a narrow screen with larger text the dots take more than one line
          between the arrows, which stay either side of them (#141: the whole
-         row wrapped, and Next sat alone under Previous and the dots). 4rem is
-         the current dot, a gap and one more, so the row itself wraps only
-         where two dots do not fit (julia-johnson#126). -->
-    <div class="flex flex-wrap justify-center items-center gap-4 mt-8 {navigationClass}">
+         row wrapped, and Next sat alone under Previous and the dots). The
+         row itself wraps only where not even the current dot fits between
+         them (julia-johnson#126). -->
+    <div
+      class="flex flex-wrap justify-center items-center gap-x-[min(1rem,16px)] gap-y-4 mt-8 {navigationClass}"
+    >
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->
         <button
@@ -305,7 +307,7 @@
       {/if}
 
       {#if dotsShown}
-        <div class="flex max-w-max flex-[1_1_4rem] flex-wrap justify-center gap-2">
+        <div class="flex max-w-max flex-[1_1_0%] flex-wrap justify-center gap-2">
           {#each Array(maxSlide + 1) as _, i (i)}
             <!-- 24px hit target (WCAG 2.5.8); the visual dot is the span. -->
             <button

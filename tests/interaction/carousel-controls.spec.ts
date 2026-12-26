@@ -28,7 +28,11 @@ for (const [width, size] of [
   [360, 24],
   [390, 24],
   [412, 24],
+  // At a 32px default the smallest screens hold one dot between the arrows.
+  [320, 32],
+  [390, 32],
   [390, 16],
+  [1280, 16],
 ] as const)
   test(`at ${width} with a ${size}px default, the arrows stand either side of the dots`, async ({
     page,
@@ -39,7 +43,12 @@ for (const [width, size] of [
     const box = async (name: string) =>
       (await carousel.getByRole("button", { name, exact: true }).boundingBox())!;
     const [prev, next] = [await box("Previous slide"), await box("Next slide")];
-    const dots = await Promise.all([1, 2, 3, 4].map((n) => box(`Go to slide ${n}`)));
+    // Four on a phone; three from 768px, where two slides share the row.
+    const count = await carousel.getByRole("button", { name: /^Go to slide/ }).count();
+    expect(count).toBe(width < 768 ? 4 : 3);
+    const dots = await Promise.all(
+      Array.from({ length: count }, (_, i) => box(`Go to slide ${i + 1}`)),
+    );
     const row = (await carousel.boundingBox())!;
     const seen = JSON.stringify({ prev, next, dots, row });
     expect(Math.abs(prev.y - next.y), seen).toBeLessThanOrEqual(1);
@@ -47,6 +56,9 @@ for (const [width, size] of [
       expect(d.x, seen).toBeGreaterThanOrEqual(prev.x + prev.width);
       expect(d.x + d.width, seen).toBeLessThanOrEqual(next.x);
     }
+    // Beside them, not at the row's ends.
+    if (size === 16)
+      expect(next.x - Math.max(...dots.map((d) => d.x + d.width)), seen).toBeLessThanOrEqual(17);
     // Centred: as much room left of Previous as right of Next.
     expect(
       Math.abs(prev.x - row.x - (row.x + row.width - next.x - next.width)),
@@ -56,8 +68,19 @@ for (const [width, size] of [
 
 // #181: the claim in `sizes` is a guess at the layout, so it is held to the
 // width a slide is drawn at: never short of it, and at most 5% over.
-for (const width of [390, 900, 1280, 1920])
-  test(`at ${width}, a slide's sizes match the width it is drawn at`, async ({ page }) => {
+// At 1920 with a 24px default too: the band's cap is in rem.
+for (const [width, size] of [
+  [390, 16],
+  [900, 16],
+  [1280, 16],
+  [1920, 16],
+  [1920, 24],
+] as const)
+  test(`at ${width} with a ${size}px default, a slide's sizes match the width it is drawn at`, async ({
+    page,
+    browserName,
+  }) => {
+    await withDefaultFontSize(page, browserName, size);
     const carousel = await open(page, width, 800);
     const m = await carousel
       .locator("img")
