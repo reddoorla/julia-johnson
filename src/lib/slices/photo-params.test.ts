@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/svelte";
+import { flushSync } from "svelte";
 import CaseStudyPage from "../../routes/[[preview=preview]]/producing/[uid]/+page.svelte";
 import { KEEP_JPEG } from "$lib/keep-jpeg";
 import CaseStudyGrid from "./CaseStudyGrid/index.svelte";
@@ -10,6 +11,12 @@ import TitleBlock from "./TitleBlock/index.svelte";
 import { ctx, img, rt, slice, stubAnimate } from "./_test-fixtures";
 
 beforeAll(stubAnimate);
+beforeAll(() => {
+  // jsdom has no showModal (as in Modal.test.ts).
+  HTMLDialogElement.prototype.showModal ??= function () {
+    this.setAttribute("open", "");
+  };
+});
 afterEach(() => cleanup());
 
 // Bare, as her live Prismic URLs are, so a parameter in the output came from
@@ -32,8 +39,28 @@ const card = (uid: string, name?: string) => ({
 
 type CallSite = [string, number, (name?: string) => { container: HTMLElement }];
 
-/** The three that keep a photo on the KEEP_JPEG list as JPEG. */
+/** Those that keep a photo on the KEEP_JPEG list as JPEG. */
 const listedCallSites: CallSite[] = [
+  [
+    // Tiles aside, the enlarged photo (#182).
+    "PhotoGrid's viewer",
+    1,
+    (name) => {
+      const { getByRole, container } = render(PhotoGrid, {
+        props: {
+          ...ctx,
+          slice: slice("photo_grid", {
+            heading: "",
+            columns: "4",
+            aspect: "original",
+            photos: [{ image: photo(name), caption: "" }],
+          }),
+        },
+      });
+      flushSync(() => getByRole("button", { name: /^Open larger:/ }).click());
+      return { container: container.querySelector("dialog")! };
+    },
+  ],
   [
     "the case-study hero",
     1,

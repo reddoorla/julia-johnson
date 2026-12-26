@@ -7,7 +7,7 @@
   import PhotoViewer from "$lib/components/PhotoViewer.svelte";
   import { packRows, ratioOf, rowSizes } from "$lib/media/rows";
   import { photoRowOptions } from "$lib/media/photo-rows";
-  import { imgix, photoParams, srcset } from "$lib/utils/image";
+  import { photoParams, photoUrl, srcset } from "$lib/utils/image";
 
   let { slice }: SliceComponentProps<Content.PhotoGridSlice> = $props();
 
@@ -76,12 +76,15 @@
   const tiles: HTMLButtonElement[] = [];
   const altFor = (i: number) => photos[i]?.image.alt || `Photo ${i + 1} of ${photos.length}`;
   const viewerPhotos = $derived(
-    photos.map((p, i) => ({
-      src: imgix(p.image.url, { w: 2000 }),
-      srcset: srcset(p.image.url, [1200, 2000, 2880]),
-      alt: altFor(i),
-      caption: p.caption,
-    })),
+    photos.map((p, i) => {
+      const at = (w: number) => photoUrl(p.image.url ?? "", w);
+      return {
+        src: at(2000),
+        srcset: srcset(p.image.url, [1200, 2000, 2880], at),
+        alt: altFor(i),
+        caption: p.caption,
+      };
+    }),
   );
 </script>
 
