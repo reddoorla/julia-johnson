@@ -65,6 +65,34 @@ describe("lockScroll", () => {
     expect(document.documentElement.style.getPropertyValue(GUTTER_VAR)).toBe("");
   });
 
+  // reddoorla/julia-johnson#133: two overlays open at once. Whichever closes
+  // first, the page stays locked, and the gutter published, for the other.
+  it.each([
+    ["the inner", 1, 0],
+    ["the outer", 0, 1],
+  ])("holds for the other lock when %s one is released first", (_name, first, second) => {
+    const real = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) =>
+      el === document.documentElement
+        ? ({ scrollbarGutter: "stable" } as CSSStyleDeclaration)
+        : real(el, pseudo),
+    );
+    vi.spyOn(document.documentElement, "getBoundingClientRect").mockReturnValue({
+      width: window.innerWidth - 15,
+    } as DOMRect);
+    document.body.style.overflow = "scroll";
+    const gutter = () => document.documentElement.style.getPropertyValue(GUTTER_VAR);
+    const undo = [lockScroll(), lockScroll()];
+    undo[first]();
+    // A second call of the same undo lets go of nothing more.
+    undo[first]();
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(gutter()).toBe("15px");
+    undo[second]();
+    expect(document.body.style.overflow).toBe("scroll");
+    expect(gutter()).toBe("");
+  });
+
   it("publishes no gutter where none is reserved: the lock pays it back as padding instead", () => {
     vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
       window.innerWidth - 15,

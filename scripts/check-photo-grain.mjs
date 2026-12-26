@@ -20,7 +20,8 @@ import { PHOTO_PARAMS } from "../src/lib/utils/image.ts";
 
 /** The `widths` each call site gives PrismicImage: change them together. */
 const HERO_AND_CARD_WIDTHS = [480, 640, 800, 960, 1200, 1280, 1920, 2560];
-const PHOTO_GRID_WIDTHS = [320, 480, 800, 1200, 1600, 2400];
+/** PhotoGrid's tiles, then its viewer. */
+const PHOTO_GRID_WIDTHS = [320, 480, 800, 1200, 1600, 2400, 2000, 2880];
 const TILE = 60;
 /** Below this much detail (0 to 255) a tile is flat, with no grain to lose. */
 const FLAT = 0.6;
