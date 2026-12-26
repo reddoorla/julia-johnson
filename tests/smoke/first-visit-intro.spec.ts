@@ -157,11 +157,10 @@ test.describe("the first-visit intro", () => {
     });
   }
 
-  // Closed by its ✕, the next Tab starts at the top. The Escape case raced a
-  // clock: a Tab within about 20ms of an instant close is lost
-  // (reddoorla/julia-johnson#67), and under load the gate's Tab landed in
-  // that window once (#136). It runs nightly now
-  // (first-visit-intro-nightly.spec.ts); the ✕ loses no Tab (0 of 40, #67).
+  // Closed by its ✕, the next Tab starts at the top. The Escape case ran
+  // here too until #136: a Tab right after an instant close could be lost, and
+  // under load the gate's Tab was. The loss is fixed (#67), and the nightly
+  // spec holds it (first-visit-intro-nightly.spec.ts); the ✕ never lost one.
   test(
     "after it closes, the next Tab starts at the top of the page",
     { tag: "@smoke" },
