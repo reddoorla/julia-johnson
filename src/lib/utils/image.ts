@@ -73,13 +73,29 @@ export function imgix(
 }
 
 /**
+ * A photo's file at width `w`, with `photoParams`' settings, for the photo
+ * viewer: with `imgix` alone, an enlarged photo was compressed harder than the
+ * tile it opened from (#182).
+ */
+export function photoUrl(url: string, w: number): string {
+  if (!isPrismicImageUrl(url)) return url;
+  const { q } = PHOTO_PARAMS;
+  if (!KEEP_JPEG.has(photoId(url))) return imgix(url, { w, q });
+  const u = new URL(imgix(url, { w }));
+  u.searchParams.delete("auto");
+  return u.toString();
+}
+
+/**
  * Build a width-descriptor srcset for a Prismic image URL.
  * Returns `undefined` for non-Prismic URLs so the attribute can be omitted.
+ * `at` gives the file at each width: `imgix`'s, or `photoUrl`'s.
  */
 export function srcset(
   url: string | null | undefined,
   widths: number[] = DEFAULT_IMAGE_WIDTHS,
+  at: (w: number) => string = (w) => imgix(url, { w }),
 ): string | undefined {
   if (!isPrismicImageUrl(url)) return undefined;
-  return widths.map((w) => `${imgix(url, { w })} ${w}w`).join(", ");
+  return widths.map((w) => `${at(w)} ${w}w`).join(", ");
 }

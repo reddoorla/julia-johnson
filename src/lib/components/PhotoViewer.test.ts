@@ -134,6 +134,47 @@ describe("PhotoViewer", () => {
     expect(document.body.style.overflow).toBe("");
   });
 
+  /** A dialog that scrolls, as on a short screen with a caption: jsdom lays
+   *  nothing out. Returns the scrolls asked for. */
+  const scrolling = () => {
+    const asked: number[] = [];
+    const d = dialog();
+    Object.defineProperty(d, "scrollHeight", { value: 900, configurable: true });
+    Object.defineProperty(d, "clientHeight", { value: 200, configurable: true });
+    d.scrollBy = ((o: ScrollToOptions) => asked.push(o.top!)) as typeof d.scrollBy;
+    return asked;
+  };
+
+  // reddoorla/julia-johnson#134
+  it.each([
+    ["Ctrl+End", { key: "End", ctrlKey: true }, 1],
+    ["Ctrl+Home", { key: "Home", ctrlKey: true }, -1],
+    ["Cmd+Down", { key: "ArrowDown", metaKey: true }, 1],
+    ["Cmd+Up", { key: "ArrowUp", metaKey: true }, -1],
+  ])("%s on a control scrolls a captioned photo to that end", async (_name, key, way) => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    const asked = scrolling();
+    await fireEvent.keyDown(dialog().querySelector('[aria-label="Next photo"]')!, key);
+    expect(asked.map(Math.sign)).toEqual([way]);
+    expect(Math.abs(asked[0])).toBeGreaterThanOrEqual(700);
+  });
+
+  it.each([
+    ["Ctrl+Down", { key: "ArrowDown", ctrlKey: true }],
+    ["Ctrl+PageDown, the next browser tab", { key: "PageDown", ctrlKey: true }],
+    ["Alt+Home, the browser's home page", { key: "Home", altKey: true }],
+    ["Shift+End", { key: "End", shiftKey: true }],
+  ])("leaves %s to the browser", async (_name, key) => {
+    render(PhotoViewer, { props: { photos, open: true } });
+    await tick();
+    const asked = scrolling();
+    const next = dialog().querySelector('[aria-label="Next photo"]')!;
+    // fireEvent returns false when the press was prevented.
+    expect(await fireEvent.keyDown(next, key)).toBe(true);
+    expect(asked).toEqual([]);
+  });
+
   it("shows one photo without arrows, and the arrow keys leave it alone", async () => {
     render(PhotoViewer, { props: { photos: photos.slice(0, 1), open: true } });
     await tick();

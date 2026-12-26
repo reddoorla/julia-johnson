@@ -115,8 +115,11 @@
   });
 
   const step = (by: number) => {
-    if (!photos.length) return;
+    if (!many) return;
     index = (index + by + photos.length) % photos.length;
+    // Read to a caption's end on a short screen, the dialog stayed scrolled
+    // there and the next photo was above the screen (#131).
+    if (dialogEl) dialogEl.scrollTop = 0;
   };
 
   // On a short screen with a caption the dialog scrolls, and its controls are
@@ -133,10 +136,20 @@
     End: (d) => d.scrollHeight,
     Home: (d) => -d.scrollHeight,
   };
+  /** The scroll a key press asks for: Ctrl+Home and Ctrl+End, and a Mac's
+   *  Cmd+↑ and Cmd+↓, go to the ends, as they do in a page (#134). Any other
+   *  modified key is the browser's own. */
+  function scrollKey(e: KeyboardEvent): string {
+    if (e.shiftKey || e.altKey) return "";
+    if (e.ctrlKey && e.metaKey) return "";
+    if (e.ctrlKey) return e.key === "Home" || e.key === "End" ? e.key : "";
+    if (e.metaKey) return { ArrowUp: "Home", ArrowDown: "End" }[e.key] ?? "";
+    return e.key;
+  }
   function scrollFromControl(e: KeyboardEvent): boolean {
     const d = dialogEl;
-    const by = SCROLL_KEYS[e.key];
-    if (!d || !by || e.shiftKey) return false;
+    const by = SCROLL_KEYS[scrollKey(e)];
+    if (!d || !by) return false;
     if (!(e.target instanceof HTMLButtonElement) || !d.contains(e.target)) return false;
     if (d.scrollHeight <= d.clientHeight) return false;
     e.preventDefault();
@@ -146,8 +159,8 @@
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (!open || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (scrollFromControl(e) || !many || e.shiftKey) return;
+    if (!open || scrollFromControl(e) || !many) return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === "ArrowRight") {
       e.preventDefault();
       step(1);
@@ -238,8 +251,11 @@
           <X size={22} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
+      <!-- The photo keeps half the room at least, and a caption too long for
+           the rest scrolls: at 320×568 with a 24px default, 240 characters
+           left the photo 46px tall (#132). -->
       <figure
-        class="viewer-figure grid min-h-0 grid-rows-[minmax(0,1fr)_auto]"
+        class="viewer-figure grid min-h-0 grid-rows-[minmax(50%,1fr)_auto]"
         data-dismiss
         use:swipe={(dir) => step(dir === "left" ? 1 : -1)}
       >
@@ -310,6 +326,10 @@
      controls sit centred on the screen. */
   .photo-viewer {
     padding-inline-start: var(--scroll-lock-gutter, 0px);
+    /* Where a caption makes it scroll, a thin bar in the theme's grey, not
+       the browser's own (the operator's rule of 2026-12-08, #129). */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-muted) transparent;
   }
   :global(html[data-photo-viewer]) {
     background-color: var(--color-black);
@@ -378,8 +398,11 @@
      Previous under the band (rounds 6 to 8 of #10 tried, and removed,
      three ways of revealing it after the fact). With a caption, the photo
      leaves the caption's first line in view, so the screen says there is
-     more below (#11). */
-  @media (max-height: 30rem) {
+     more below (#11).
+     In px, not rem: a rem here is the reader's default size, so at 24px
+     `30rem` was 720px and an ordinary phone took this layout, its caption
+     89px wide (#132). Zoom shrinks the screen's own px, so it still counts. */
+  @media (max-height: 480px) {
     .viewer-body,
     .viewer-figure {
       display: block;

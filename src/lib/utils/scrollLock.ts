@@ -35,6 +35,23 @@
  */
 export function lockScroll(): () => void {
   if (typeof document === "undefined") return () => {};
+  if (holders++ === 0) release = hold();
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    if (--holders === 0) release();
+  };
+}
+
+// The page is locked once, by the first holder, and given back by the last,
+// in whatever order they let go: an inner overlay's release used to take the
+// gutter's width from the outer one still open (#133).
+let holders = 0;
+let release = () => {};
+
+/** Locks the page and returns what puts it back. */
+function hold(): () => void {
   const body = document.body;
   const root = document.documentElement;
   const previousOverflow = body.style.overflow;
