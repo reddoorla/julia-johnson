@@ -88,6 +88,14 @@ const SITE_ROUTES: SmokeRoute[] = [
     name: `case study ${uid}`,
     hydrationMarker: HYDRATED,
   })),
+  // A post that does not exist, against the built function: while no post is
+  // published this address answered 500 on a real build only (#174).
+  {
+    path: "/blog/no-such-post",
+    name: "blog post that does not exist, expecting 404",
+    hydrationMarker: HYDRATED,
+    expectStatus: 404,
+  },
 ];
 
 export { isPlaceholderRepo };
