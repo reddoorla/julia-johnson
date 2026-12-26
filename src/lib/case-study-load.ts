@@ -1,9 +1,9 @@
 import { error } from "@sveltejs/kit";
-import { NotFoundError, RepositoryNotFoundError } from "@prismicio/client";
 
 import type { CaseStudyDocument, PageDocument } from "../../prismicio-types";
 import { withDocumentLinks } from "$lib/cms-href";
-import { CASE_STUDY_LINK_FIELDS } from "$lib/page-load";
+import { CASE_STUDY_LINK_FIELDS, isMiss, refuseBadUid } from "$lib/page-load";
+import { pageMeta } from "$lib/page-meta";
 import { linkResolver } from "$lib/prismicio";
 
 /** The Producing page's uid. Its CaseStudyGrid is the one list of case
@@ -54,16 +54,11 @@ export function neighbours(order: Ref[], uid: string): { prev: Neighbour; next: 
   return { prev: at(i - 1), next: at(i + 1) };
 }
 
-const isMiss = (err: unknown) =>
-  err instanceof NotFoundError && !(err instanceof RepositoryNotFoundError);
-
-/** One case study, its head payload, and its neighbours. Same error contract
- *  as loadPage: only a genuine miss is a 404; everything else stays loud. A
- *  missing Producing page is a miss too, and only costs the neighbours. A uid
- *  holding a backslash or a control character is a 404 before any query, as
- *  in loadPage (`/producing/foo%5C` answered 500 before, P1-145). */
+/** One case study, its head payload, and its neighbours, with loadPage's
+ *  outcomes. A missing Producing page is a miss too, and only costs the
+ *  neighbours. */
 export async function loadCaseStudy(client: CaseStudyClient, uid: string) {
-  if (/[\\\p{Cc}]/u.test(uid)) error(404, "Page not found");
+  refuseBadUid(uid);
   let doc: CaseStudyDocument;
   try {
     doc = withDocumentLinks(await client.getByUID("case_study", uid), linkResolver);
@@ -82,10 +77,6 @@ export async function loadCaseStudy(client: CaseStudyClient, uid: string) {
   return {
     page: doc,
     ...neighbours(caseStudyOrder(producing), uid),
-    title: doc.data.title ?? "",
-    meta_title: doc.data.meta_title,
-    meta_description: doc.data.meta_description,
-    meta_image: doc.data.meta_image?.url,
-    meta_image_alt: doc.data.meta_image?.alt ?? undefined,
+    ...pageMeta(doc.data, doc.data.title ?? ""),
   };
 }
