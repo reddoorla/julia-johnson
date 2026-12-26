@@ -80,7 +80,7 @@ describe("animateIn — viewport mode", () => {
     observer.trigger(true);
 
     expect(el.style.opacity).toBe("1");
-    expect(el.style.transform).toBe("translateY(0)");
+    expect(el.style.transform).toBe("translateY(0px)");
     expect(observer.disconnected).toBe(true);
   });
 
@@ -224,7 +224,7 @@ describe("animateIn — triggered mode", () => {
     animateIn(el, true);
 
     expect(el.style.opacity).toBe("1");
-    expect(el.style.transform).toBe("translateY(0)");
+    expect(el.style.transform).toBe("translateY(0px)");
     expect(FakeIntersectionObserver.instances.length).toBe(0);
   });
 
@@ -247,7 +247,7 @@ describe("animateIn — triggered mode", () => {
 
     ret.update(true);
     expect(el.style.opacity).toBe("1");
-    expect(el.style.transform).toBe("translateY(0)");
+    expect(el.style.transform).toBe("translateY(0px)");
   });
 
   it("flips back to hidden when update passes trigger: false", () => {
@@ -266,10 +266,17 @@ describe("animateIn — triggered mode", () => {
 
     const ret = animateIn(el);
     FakeIntersectionObserver.instances[0].trigger(true);
-    const before = el.style.transition;
+    // The computed value: once a transition-delay follows it, a browser reads
+    // the var() shorthand back from `el.style` as "", whatever was written.
+    const computed = () => {
+      const { transitionDuration, transitionTimingFunction } = getComputedStyle(el);
+      return [transitionDuration, transitionTimingFunction];
+    };
+    const before = computed();
+    expect(before[0]).toBe("2.4s, 2.4s");
     ret.update({ duration: 500 });
 
-    expect(el.style.transition).toBe(before);
+    expect(computed()).toEqual(before);
     expect(el.style.opacity, "an update re-hid an element the scroll had revealed").toBe("1");
   });
 });
@@ -281,8 +288,9 @@ describe("animateIn — options overrides", () => {
 
     animateIn(el, { duration: 1200 });
 
-    expect(el.style.transition).toContain("opacity 1200ms");
-    expect(el.style.transition).toContain("transform 1200ms");
+    const computed = getComputedStyle(el);
+    expect(computed.transitionProperty).toBe("opacity, transform");
+    expect(computed.transitionDuration).toBe("1.2s, 1.2s");
   });
 
   it("applies a custom translateY on the hidden transform", () => {
@@ -314,7 +322,7 @@ describe("animateIn — prefers-reduced-motion", () => {
 
     expect(el.style.opacity).toBe("");
     expect(el.style.transform).toBe("");
-    expect(el.style.transition).toBe("");
+    expect(getComputedStyle(el).transitionDuration).toBe("0s");
     expect(FakeIntersectionObserver.instances.length).toBe(0);
   });
 
