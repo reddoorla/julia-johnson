@@ -96,4 +96,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-78 modules, 557 tests behind them.
+78 modules, 559 tests behind them.
