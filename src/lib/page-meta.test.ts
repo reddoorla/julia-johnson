@@ -1,30 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { pageMeta } from "./page-meta";
-import type { PageDocument } from "../../prismicio-types";
 
 // The five keys here are exactly what +layout.svelte's <Seo> reads from
 // page.data (title / meta_title / meta_description / meta_image /
 // meta_image_alt). Rename one and this test, not a silent blank <title>, fails.
 //
-// Left untyped (not `as PageDocument`) so it stays a plain object — that's
-// what lets the spread below build a variant of it; each call site below
-// casts to PageDocument only where pageMeta requires it.
-const page = {
-  uid: "team",
-  type: "page",
-  data: {
-    title: [{ type: "heading1", text: "Our Team", spans: [] }],
-    meta_title: "Our Team | Clinic",
-    meta_description: "Meet the team.",
-    meta_image: { url: "https://images.prismic.io/og.png", alt: "Team photo" },
-    slices: [],
-  },
+// Left untyped so it stays a plain object — that's what lets the spreads below
+// build variants of it; `meta` casts to what pageMeta takes.
+const data = {
+  meta_title: "Our Team | Clinic",
+  meta_description: "Meet the team.",
+  meta_image: { url: "https://images.prismic.io/og.png", alt: "Team photo" },
 };
+const meta = (fields: object) =>
+  pageMeta(fields as unknown as Parameters<typeof pageMeta>[0], "Our Team");
 
 describe("pageMeta", () => {
-  it("maps a page document onto the layout's <Seo> payload", () => {
-    expect(pageMeta(page as unknown as PageDocument)).toEqual({
+  it("maps a document's SEO fields and its title onto the layout's <Seo> payload", () => {
+    expect(meta(data)).toEqual({
       title: "Our Team",
       meta_title: "Our Team | Clinic",
       meta_description: "Meet the team.",
@@ -34,11 +28,16 @@ describe("pageMeta", () => {
   });
 
   it("is undefined-safe when the SEO tab is empty", () => {
-    const bare = { ...page, data: { ...page.data, meta_image: undefined } };
-    expect(pageMeta(bare as unknown as PageDocument)).toMatchObject({
+    expect(meta({ ...data, meta_image: undefined })).toMatchObject({
       title: "Our Team",
       meta_image: undefined,
       meta_image_alt: undefined,
     });
+  });
+
+  // Truthy, so it would win over the title in the layout and leave the page
+  // with the bare site name (#175).
+  it("counts a meta title of only spaces as none", () => {
+    expect(meta({ ...data, meta_title: "  " }).meta_title).toBeNull();
   });
 });
