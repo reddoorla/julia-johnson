@@ -35,3 +35,11 @@ if (typeof window !== "undefined" && typeof window.IntersectionObserver !== "fun
   }
   window.IntersectionObserver = NoopIntersectionObserver as unknown as typeof IntersectionObserver;
 }
+
+// jsdom performs no layout and has no ResizeObserver, which Svelte's
+// `bind:offsetHeight` (the nav's height, Nav.svelte) needs to mount.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
