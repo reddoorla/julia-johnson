@@ -185,7 +185,7 @@
 
 <!-- z-[100] changes nothing on screen: a modal <dialog> paints in the top
      layer whatever its z-index. It is there for axe, whose stacking model
-     has no top layer: at z auto it put the fixed nav (z-50) over the
+     has no top layer: at z auto it put the nav (z-50) over the
      dialog, could not find the counter's ground, and reported it
      "incomplete", so the smoke's contrast check passed unmeasured. -->
 <dialog

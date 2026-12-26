@@ -106,27 +106,41 @@
   };
 
   /** The tapped link underlined and the rest dimmed, while its page loads.
-   *  60%, not less: her ink at 60% on the menu's ground is 4.41:1 on Day's
-   *  white (passing the 3:1 large-text bar at 36px/500) and 6.76:1 on Night's
-   *  ground #1f1e1a, so a link that can still be tapped
-   *  stays readable (at 40% it was 2.46:1 on white, round 2). The page being
-   *  left loses its current-page underline meanwhile, so only the tapped link
-   *  is underlined. The large-text bar covers only the 36px top-level items:
-   *  a body-size navLinks or dropdown child link would be 4.41:1 on Day, under
-   *  4.5:1. Her menu renders none today (#130 if one is added). Forced
-   *  colours drop the dim. One opacity class per state,
-   *  so a child link's own 80% is replaced rather than fought over. */
-  const pendingClass = (href: string | undefined, rest = "") =>
+   *  A link that can still be tapped stays readable: at 60% her ink is 4.41:1
+   *  on Day's white, enough for the 36px top-level items (the 3:1 large-text
+   *  bar), so a body-size link (navLinks, a dropdown's child) dims to 65%,
+   *  5.19:1 (#130). Night's ground reads higher at both. The page being left
+   *  loses its current-page underline meanwhile, so only the tapped link is
+   *  underlined. Forced colours drop the dim. One opacity class per state, so
+   *  a child link's own 80% is replaced rather than fought over. */
+  const DIM_LARGE = "opacity-60";
+  const DIM_BODY = "opacity-65";
+  const pendingClass = (href: string | undefined, dim: string, rest = "") =>
     pendingHref === null
       ? rest
       : href === pendingHref
         ? `${rest} underline underline-offset-8`
-        : " opacity-60 forced-colors:opacity-100";
+        : ` ${dim} forced-colors:opacity-100`;
   const pendingLabel = $derived(
     pendingHref === null
       ? ""
       : `Opening ${navLinks.find((l) => l.href === pendingHref)?.text ?? items.flatMap((i) => [i, ...(i.children ?? [])]).find((i) => i.href === pendingHref)?.label ?? "the page"}…`,
   );
+
+  // The menu's status, filled a moment after it is on the page: a live region
+  // that arrives already holding its text is usually not announced, as when a
+  // menu closed mid-load is reopened before the page arrives (#153).
+  const STATUS_DELAY_MS = 100;
+  let statusText = $state("");
+  $effect(() => {
+    if (!isMenuOpen || !pendingLabel) return;
+    const label = pendingLabel;
+    const timer = setTimeout(() => (statusText = label), STATUS_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      statusText = "";
+    };
+  });
 
   afterNavigate(async () => {
     pendingHref = null;
@@ -192,7 +206,7 @@
        focus-trapped full-screen menu on mobile. -->
   <nav
     data-swap-keep="nav"
-    class="fixed top-0 left-0 z-50 flex w-full items-center justify-between px-8 py-4"
+    class="sticky top-0 z-50 flex w-full items-center justify-between px-8 py-4"
   >
     <a href="/" class="text-lg font-bold">Logo</a>
 
@@ -229,10 +243,14 @@
        full-bleed; its row sits in the content's column (max-w-7xl and the same
        gutters), so the wordmark shares the content's left edge and the last
        item its right edge at every width (julia-johnson#35: at 1440 the
-       wordmark was at 32px and the content at 104.5px). -->
+       wordmark was at 32px and the content at 104.5px).
+       Sticky, not fixed, so the page starts under the bar at whatever height
+       the reader's text gives it: fixed, the bar was cleared by a padding on
+       <main>, and with WCAG 1.4.12's text spacing the name took two lines and
+       the bar covered 22px of About's first title (#140). -->
   <nav
     data-swap-keep="nav"
-    class="fixed top-0 left-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
+    class="sticky top-0 z-50 w-full border-b border-line bg-ground/95 text-ink backdrop-blur-sm"
   >
     <div
       class="@container mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-3 md:px-8"
@@ -396,12 +414,12 @@
            review). Only one of the two dialogs is ever rendered. A menu
            closed mid-load takes this with it; the route announcer speaks the
            new page on arrival. -->
-      <p class="sr-only" role="status">{pendingLabel}</p>
+      <p class="sr-only" role="status">{statusText}</p>
 
       {#each navLinks as link (link.href)}
         <a
           href={link.href}
-          class="px-4 py-3 {pendingHref === null ? CURRENT : ''}{pendingClass(link.href)}"
+          class="px-4 py-3 {pendingHref === null ? CURRENT : ''}{pendingClass(link.href, DIM_BODY)}"
           aria-current={currentFor(link.href)}
           onclick={closeForLink}
         >
@@ -443,7 +461,7 @@
           <X size={24} />
         </span>
       </button>
-      <p class="sr-only" role="status">{pendingLabel}</p>
+      <p class="sr-only" role="status">{statusText}</p>
 
       {#each items as item, i (i)}
         {#if item.children && item.children.length > 0}
@@ -465,6 +483,7 @@
                     href={child.href}
                     class="px-4 py-2 {pendingHref === null ? CURRENT : ''}{pendingClass(
                       child.href,
+                      DIM_BODY,
                       ' opacity-80',
                     )}"
                     aria-current={currentFor(child.href)}
@@ -484,7 +503,7 @@
             class="menu-item px-4 py-2 font-medium tracking-[0.02em] uppercase transition-opacity {pendingHref ===
             null
               ? CURRENT
-              : ''}{pendingClass(item.href)}"
+              : ''}{pendingClass(item.href, DIM_LARGE)}"
             aria-label={item.label}
             aria-current={currentFor(item.href)}
             onclick={closeForLink}
@@ -501,17 +520,18 @@
 {/if}
 
 <style>
-  /* Her name stays on one line beside the menu button. Its step is in rem, so
-     at 320 wide with a reader's 24px default it was 36px, wrapped to two
-     lines, and the taller bar covered 2px of /about's title (found in
-     julia-johnson#127's review). "JULIA JOHNSON" is 7.76 to 8.02 times its
-     size wide in capitals (Chromium rounds each glyph's advance to a whole
-     pixel, measured from 14 to 40px), so the step is capped at the row (a
-     container, above) less the 2.75rem menu button, over 8.1. At a 16px
-     default the cap is above her 24 to 28px at every width, so it changes
-     nothing there. */
+  /* Her name grows with the reader's default size as far as its row has room
+     beside the menu button: "JULIA JOHNSON" is 7.76 to 8.02 times its size
+     wide in capitals (Chromium rounds each glyph's advance to a whole pixel,
+     measured from 14 to 40px), so its step is capped at the row (a container,
+     above) less the 2.75rem button, over 8.1. The button is in rem too, so at
+     320 wide a larger default made the name smaller, 16.9px at 32px (#139):
+     it is never under the 24px a 16px default gives it there, and takes two
+     lines where that does not fit, inside the row the button already sets. At
+     a 16px default the cap is above her 24 to 28px at every width, so neither
+     limit changes anything there. */
   [data-wordmark] {
-    font-size: min(var(--logo-step), calc((100cqi - 2.75rem) / 8.1));
+    font-size: min(var(--logo-step), max(24px, calc((100cqi - 2.75rem) / 8.1)));
   }
 
   /* Windows contrast themes repaint the nav's ground with the theme's Canvas
@@ -555,6 +575,11 @@
   .menu-panel {
     padding-block: calc(0.75rem + max(23.085px + 1.375rem, 2.75rem));
     justify-content: safe center;
+    /* On a screen too short for the items (a phone on its side) the menu
+       scrolls, in a thin bar of the theme's grey: a browser's own scrollbar
+       inside the page is a defect (the operator, 2026-12-08; #151). */
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-muted) transparent;
   }
   @supports not (justify-content: safe center) {
     .menu-panel {

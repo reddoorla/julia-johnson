@@ -137,14 +137,14 @@ for (const { width, height, standard } of [
       await page.keyboard.press("Enter");
       const alert = page.getByRole("alert");
       await expect(alert).toContainText("Something went wrong");
-      // The fixed nav covers the top of the screen; nothing may sit under it.
-      // /contact has no <header>: the bar is the layout's fixed <nav>, and it
+      // The sticky nav covers the top of the screen; nothing may sit under it.
+      // /contact has no <header>: the bar is the layout's sticky <nav>, and it
       // must be found, or the check is against 0. Read on every poll, not
       // once, so a nav that moves (hide on scroll) is measured where it is.
       const box = () =>
         page.evaluate(() => {
           const nav = [...document.querySelectorAll("nav")].find(
-            (n) => getComputedStyle(n).position === "fixed",
+            (n) => getComputedStyle(n).position === "sticky",
           );
           const a = document.querySelector('[role="alert"]')!.getBoundingClientRect();
           const b = document.querySelector('main button[type="submit"]')!.getBoundingClientRect();

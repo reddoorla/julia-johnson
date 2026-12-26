@@ -48,6 +48,15 @@ for (const [fontSize, width, height, overflows] of [
       await menu.evaluate((el) => el.scrollHeight > el.clientHeight),
       "the menu is taller than the screen",
     ).toBe(overflows);
+    // Where it scrolls, in a designed bar, never the browser's own (#151).
+    if (overflows) {
+      const bar = await menu.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { width: cs.scrollbarWidth, colour: cs.scrollbarColor };
+      });
+      expect(bar.width).not.toBe("auto");
+      expect(bar.colour).not.toBe("auto");
+    }
     for (const scrolled of overflows ? [false, true] : [false]) {
       if (scrolled) {
         await menu.evaluate((el) => el.scrollTo({ top: 10_000, behavior: "instant" }));

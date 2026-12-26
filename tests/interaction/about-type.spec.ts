@@ -150,37 +150,56 @@ test("/about at 320 with a 24px default: titles sit further apart than a wrapped
   expect(m.titleStep - m.wrapStep, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
 });
 
-// Found in #127's review: at 320 with a 24px default the nav's wordmark took
-// two lines, and the fixed bar grew past <main>'s top padding onto About's
-// first title (2px). The wordmark is capped by its row, so it keeps one line.
-test("/about at 320 with a 24px default: the wordmark keeps one line and the nav clears the content", async ({
-  page,
-  browserName,
-}) => {
-  await withDefaultFontSize(page, browserName, 24);
-  await openAbout(page, 320);
-  await page.evaluate(() => document.fonts.ready);
-  const m = await page.evaluate(() => {
-    // openAbout opens the page's disclosures, which can scroll it.
-    window.scrollTo({ top: 0, behavior: "instant" });
-    const mark = document.querySelector("nav [data-wordmark]")!;
-    const range = document.createRange();
-    range.selectNodeContents(mark);
-    const lines = new Set(
-      [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
-    ).size;
-    // Where <main>'s content starts: its top padding is the room left for the
-    // fixed bar, and the page's h1 sits there.
-    const main = document.querySelector("main")!;
-    return {
-      lines,
-      navBottom: document.querySelector("nav")!.getBoundingClientRect().bottom,
-      contentTop: main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop),
-    };
+// The bar over the page's first title, for a reader with larger text. At 320
+// with a 24px default the wordmark took two lines and the fixed bar covered
+// 2px of About's title (#127's review); with WCAG 1.4.12's text spacing it
+// covered 22 to 25px (#140). And the cap that then kept the name on one line
+// made it smaller as the default grew, 16.9px at 32px (#139).
+const SPACING =
+  "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }";
+for (const [width, size, spaced] of [
+  [320, 16, false],
+  [320, 24, false],
+  [320, 32, false],
+  [390, 32, false],
+  [320, 16, true],
+  [390, 24, true],
+  [320, 32, true],
+] as const)
+  test(`/about at ${width} with a ${size}px default${spaced ? " and 1.4.12's text spacing" : ""}: the name is whole and no smaller, and the nav clears the content`, async ({
+    page,
+    browserName,
+  }) => {
+    await withDefaultFontSize(page, browserName, size);
+    await openAbout(page, width);
+    if (spaced) await page.addStyleTag({ content: SPACING });
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      // openAbout opens the page's disclosures, which can scroll it.
+      window.scrollTo({ top: 0, behavior: "instant" });
+      const nav = document.querySelector("nav")!;
+      const mark = nav.querySelector("[data-wordmark]")!;
+      const range = document.createRange();
+      range.selectNodeContents(mark);
+      const main = document.querySelector("main")!;
+      return {
+        size: parseFloat(getComputedStyle(mark).fontSize),
+        nameRight: Math.max(...[...range.getClientRects()].map((r) => r.right)),
+        nameBottom: range.getBoundingClientRect().bottom,
+        buttonLeft: nav.querySelector("button[aria-label='Open menu']")!.getBoundingClientRect()
+          .left,
+        navBottom: nav.getBoundingClientRect().bottom,
+        contentTop:
+          main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop),
+      };
+    });
+    const seen = JSON.stringify(m);
+    // Her size at 320 with a 16px default.
+    expect(m.size, seen).toBeGreaterThanOrEqual(24);
+    expect(m.nameRight, seen).toBeLessThanOrEqual(m.buttonLeft + 0.5);
+    expect(m.nameBottom, seen).toBeLessThanOrEqual(m.navBottom);
+    expect(m.navBottom, seen).toBeLessThanOrEqual(m.contentTop);
   });
-  expect(m.lines, JSON.stringify(m)).toBe(1);
-  expect(m.navBottom, JSON.stringify(m)).toBeLessThanOrEqual(m.contentTop);
-});
 
 // reddoorla/julia-johnson#34: below lg the page is one column, and her photo
 // is capped (36rem) so that a 1023×700 tablet shows her first title on the
