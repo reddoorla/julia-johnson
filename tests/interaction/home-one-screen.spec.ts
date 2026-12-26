@@ -52,15 +52,15 @@ for (const size of [
   });
 }
 
-// A portrait screen centres the reel in the space between the nav and the
-// footer, as a phone does: from md the reel's width is set from the height,
-// which fills a landscape screen, but a portrait tablet is width-bound and
-// left the reel at the top with about 450px of black under it at 768×1024
-// (reddoorla/julia-johnson#37). Geometry, so scaffold tier.
+// The reel is centred in the space between the nav and the footer at every
+// size (the operator, 2026-12-26, #142). It was portrait screens only (#37),
+// so 1000×900 had 33px above it and 172px below. Geometry, so scaffold tier.
 for (const size of [
   { width: 390, height: 844 },
   { width: 768, height: 1024 },
   { width: 820, height: 1180 },
+  { width: 1000, height: 900 },
+  { width: 1920, height: 1080 },
 ]) {
   test(`/ at ${size.width}×${size.height}: the reel is centred between the nav and the footer`, async ({
     page,
@@ -80,7 +80,7 @@ for (const size of [
     });
     // Positive evidence: there is room to centre in, so equal gaps are not
     // two zeros.
-    expect(m.above + m.below, JSON.stringify(m)).toBeGreaterThan(200);
+    expect(m.above + m.below, JSON.stringify(m)).toBeGreaterThan(150);
     expect(Math.abs(m.above - m.below), JSON.stringify(m)).toBeLessThanOrEqual(4);
   });
 }

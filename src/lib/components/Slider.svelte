@@ -256,9 +256,11 @@
   </div>
 
   {#if maxSlide > 0}
-    <!-- Wraps rather than run past a narrow screen: at 320 wide with a 24px
-         default size, two 2.75rem (66px) arrows and four dots are 373px on a 245px row
-         (julia-johnson#126). -->
+    <!-- On a narrow screen with larger text the dots take more than one line
+         between the arrows, which stay either side of them (#141: the whole
+         row wrapped, and Next sat alone under Previous and the dots). 4rem is
+         the current dot, a gap and one more, so the row itself wraps only
+         where two dots do not fit (julia-johnson#126). -->
     <div class="flex flex-wrap justify-center items-center gap-4 mt-8 {navigationClass}">
       {#if autoplayEligible}
         <!-- First control in the carousel's tab order (APG). -->
@@ -303,7 +305,7 @@
       {/if}
 
       {#if dotsShown}
-        <div class="flex gap-2">
+        <div class="flex max-w-max flex-[1_1_4rem] flex-wrap justify-center gap-2">
           {#each Array(maxSlide + 1) as _, i (i)}
             <!-- 24px hit target (WCAG 2.5.8); the visual dot is the span. -->
             <button
