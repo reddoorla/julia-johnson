@@ -1,6 +1,7 @@
 import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test } from "@playwright/test";
 import { axe } from "../interaction/axe";
+import { over, ratio, rgbaIn, type Rgba } from "../interaction/contrast";
 import {
   HYDRATED,
   HYDRATION_TIMEOUT,
@@ -261,6 +262,7 @@ test("/about passes axe with every section open", { tag: "@smoke" }, async ({ pa
 // Run WITHOUT reduced motion: the shared harness forces "reduce", and under it
 // the ring computed bone where most visitors got charcoal-on-charcoal (the
 // palette's names before the brand sheet).
+const WHITE: Rgba = [255, 255, 255, 1];
 test.describe("focus rings, as most visitors see them", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
   for (const [path, firstVisit] of [
@@ -288,33 +290,18 @@ test.describe("focus rings, as most visitors see them", () => {
         const r = await page.evaluate(() => {
           const el = document.activeElement as HTMLElement | null;
           if (!el || el === document.body) return null;
-          // Any computed colour (rgb, oklab, color(srgb ...)) to 0-255 RGBA, by
-          // letting the browser paint it.
-          const cx = document.createElement("canvas").getContext("2d")!;
-          const rgb = (c: string) => {
-            cx.clearRect(0, 0, 1, 1);
-            cx.fillStyle = c;
-            cx.fillRect(0, 0, 1, 1);
-            const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
-            return [r, g, b, a / 255];
-          };
-          const lum = ([r, g, b]: number[]) =>
-            [r, g, b]
-              .map((v) => v / 255)
-              .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-              .reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
           // Tabbing on from a <video> moves focus into the browser's own
           // shadow-DOM controls, which draw their own ring; the host then no
           // longer matches :focus, and there is nothing of ours to measure.
-          if (el.tagName === "VIDEO" && !el.matches(":focus")) return { name: "", ratio: 99 };
+          if (el.tagName === "VIDEO" && !el.matches(":focus")) return { name: "", skip: true };
           const cs = getComputedStyle(el);
           if (cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) === 0) {
-            return { name: el.outerHTML.slice(0, 80), ratio: 0 };
+            return { name: `no ring: ${el.outerHTML.slice(0, 80)}` };
           }
           // A ring pulled inside the element lands on its own content (a
           // YouTube thumbnail, review round 2), which no ground measures.
           if (parseFloat(cs.outlineOffset) < 0) {
-            return { name: `inset ring: ${el.outerHTML.slice(0, 80)}`, ratio: 0 };
+            return { name: `inset ring: ${el.outerHTML.slice(0, 80)}` };
           }
           // The ground is what is painted where the ring lands: 3px outside the
           // element's left edge, so a fixed or overlaid control (the skip link
@@ -326,22 +313,22 @@ test.describe("focus rings, as most visitors see them", () => {
           const under =
             document.elementsFromPoint(x, y).find((n) => n !== el && !el.contains(n)) ??
             el.parentElement;
-          let p: Element | null = under ?? null;
-          let ground = "rgb(255, 255, 255)";
-          while (p) {
-            const bg = getComputedStyle(p).backgroundColor;
-            if (rgb(bg)[3] > 0.5) {
-              ground = bg;
-              break;
-            }
-            p = p.parentElement;
-          }
-          const [a, b] = [lum(rgb(cs.outlineColor)), lum(rgb(ground))];
-          const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-          return { name: el.outerHTML.slice(0, 80), ratio };
+          const grounds: string[] = [];
+          for (let p: Element | null = under ?? null; p; p = p.parentElement)
+            grounds.push(getComputedStyle(p).backgroundColor);
+          return { name: el.outerHTML.slice(0, 80), ring: cs.outlineColor, grounds };
         });
         if (!r) break;
-        if (r.ratio < 3) faint.push(`${r.ratio.toFixed(2)} ${r.name}`);
+        if (r.skip) continue;
+        // No ring of ours to see (none drawn, or drawn inside the element).
+        if (!r.ring) {
+          faint.push(r.name);
+          continue;
+        }
+        const [ring, ...layers] = await rgbaIn(page.locator("html"), [r.ring, ...r.grounds]);
+        const ground = layers.reverse().reduce((under, top) => over(top, under), WHITE);
+        const seen = ratio(over(ring, ground), ground);
+        if (seen < 3) faint.push(`${seen.toFixed(2)} ${r.name}`);
       }
       expect(faint).toEqual([]);
     });

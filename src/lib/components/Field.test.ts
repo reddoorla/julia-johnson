@@ -2,6 +2,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import { render, cleanup } from "@testing-library/svelte";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { hex, ratio } from "../../../tests/interaction/contrast";
 import Field from "./Field.svelte";
 
 afterEach(() => cleanup());
@@ -36,17 +37,7 @@ const THEME: Record<string, string> = (() => {
 })();
 
 /** WCAG 2.x contrast between two #rrggbb values. */
-function contrast(a: string, b: string): number {
-  const luminance = (hex: string) => {
-    const [r, g, bl] = [1, 3, 5].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-  };
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
+const contrast = (a: string, b: string) => ratio(hex(a), hex(b));
 
 describe("Field", () => {
   it("renders a label associated with the input", () => {

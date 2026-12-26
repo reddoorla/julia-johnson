@@ -35,6 +35,14 @@ export function ratio(a: Rgba, b: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** An opaque #rgb or #rrggbb token, for the unit tests that read app.css. */
+export function hex(value: string): Rgba {
+  const h = value.replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/i, "#$1$1$2$2$3$3");
+  if (!/^#[0-9a-f]{6}$/i.test(h)) throw new Error(`not an opaque hex colour: ${value}`);
+  const channel = (i: number) => parseInt(h.slice(i, i + 2), 16);
+  return [channel(1), channel(3), channel(5), 1];
+}
+
 /** Each CSS colour, as the page computes it (oklab, color(), rgb()), in
  *  sRGB with its alpha: painted to a canvas and read back. */
 export function rgbaIn(scope: Locator, css: string[]): Promise<Rgba[]> {
