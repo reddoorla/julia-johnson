@@ -1,4 +1,5 @@
 import { INTRO_SEEN_KEY } from "../../src/lib/intro/first-visit-script.js";
+import pkg from "../../package.json" with { type: "json" };
 // Committed per-site smoke manifest. `tests/smoke/pages.spec.ts` iterates this
 // list, asserting each route returns its expected status and paints a hydration
 // marker with no console errors. This ships the SAFE DEFAULT every reddoor-starter
@@ -115,6 +116,14 @@ export const smokeRoutes: SmokeRoute[] = [
   { path: "/privacy", name: "privacy policy", hydrationMarker: HYDRATED },
   { path: "/contact", name: "contact form", hydrationMarker: HYDRATED },
   ...(isPlaceholderRepo ? [] : SITE_ROUTES),
+];
+
+/** The a11y gate's pages (package.json `reddoor.a11yRoutes`), each path once.
+ *  The gate lists "/" twice, plain for the first-visit intro and with
+ *  localStorage for home under it; a spec that visits as a returning visitor
+ *  needs the path alone. */
+export const GATE_PATHS: string[] = [
+  ...new Set(pkg.reddoor.a11yRoutes.map((r) => (typeof r === "string" ? r : r.path))),
 ];
 
 /** A browser that has already seen the first-visit intro
