@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { hex, ratio } from "../tests/interaction/contrast";
 
 // Focus styling in this template is opt-in per component: the buttons on the
 // fixtures page carry their own rings and everything else falls back to the
@@ -30,19 +31,9 @@ const day = (() => {
   return out;
 })();
 const NAMED: Record<string, string> = { white: "#ffffff", black: "#000000" };
-const luminance = (value: string) => {
-  const raw = (NAMED[value] ?? value).replace("#", "");
-  const h = raw.length === 3 ? raw.replace(/./g, (c) => c + c) : raw;
-  expect(h, `cannot measure ${value}`).toMatch(/^[0-9a-f]{6}$/i);
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(h.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
 const contrast = (a: string, b: string, tokens: Record<string, string> = theme) => {
-  const [hi, lo] = [luminance(tokens[a]), luminance(tokens[b])].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
+  const [x, y] = [tokens[a], tokens[b]].map((value) => hex(NAMED[value] ?? value));
+  return ratio(x, y);
 };
 
 // What docs/accessibility.md promises the floor reaches.

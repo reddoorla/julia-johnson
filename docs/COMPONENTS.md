@@ -20,7 +20,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`animateIn.ts`](../src/lib/actions/animateIn.ts) | `animateIn` | 34 |  |
 | [`swipe.ts`](../src/lib/actions/swipe.ts) | `SWIPE_MIN_PX`, `swipe` | 7 | Horizontal swipe on touch, pen or mouse, as a Svelte action: `use:swipe={(dir) => …}` calls back with "left" or "right" |
 | [`trapFocus.ts`](../src/lib/actions/trapFocus.ts) | `trapFocus` | 24 | Focus management for modal overlays (WCAG 2.4.3 focus order + 2.1.2 no keyboard trap). Apply with `use:trapFocus` to an overlay element that is gated by an `{#if}` block, so the action's mount/destroy lifecycle matches open/close |
-| [`blog-post-load.ts`](../src/lib/blog-post-load.ts) | `loadBlogPost` | 9 | One blog_post and its head payload for /blog/<uid>; a 404 while the type has no documents |
+| [`blog-post-load.ts`](../src/lib/blog-post-load.ts) | `loadBlogPost` | 12 | One blog_post and its head payload for /blog/<uid>; a 404 while the type has no documents |
 | [`case-study-load.ts`](../src/lib/case-study-load.ts) | `PRODUCING_UID`, `caseStudyOrder`, `neighbours`, `loadCaseStudy` | 9 |  |
 | [`cms-href.ts`](../src/lib/cms-href.ts) | `withDocumentLinks` | 2 | Document links as the hrefs the routes-free client cannot fill |
 | [`Accordion.svelte`](../src/lib/components/Accordion.svelte) | `items`, `allowMultiple` | 4 |  |
@@ -45,8 +45,8 @@ source. It is the fastest way to recognise what a thing does.
 | [`MediaRows.svelte`](../src/lib/components/MediaRows.svelte) | `rows`, `cell`, `cap` | — |  |
 | [`Modal.svelte`](../src/lib/components/Modal.svelte) | `open`, `onclose`, `label`, `labelledby`, `dialogClass`, `children` | 15 | Accessible name for the dialog. Children arrive as an opaque snippet, so the component cannot derive one — pass `label` or `labelledby` |
 | [`NativeVideo.svelte`](../src/lib/components/NativeVideo.svelte) | `src`, `title`, `poster`, `captions`, `ratio`, `gallery` | 11 |  |
-| [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo`, `currentPath` | 22 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
-| [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label`, `focusOnClose` | 10 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
+| [`Nav.svelte`](../src/lib/components/Nav.svelte) | `navLinks`, `items`, `logo`, `currentPath` | 23 | Optional per-route override of the `$lib/site-config.json` nav (no route in the bare template supplies this). When non-empty they take precedence — inline links on desktop, a focus-trapped full-screen menu on mobile |
+| [`PhotoViewer.svelte`](../src/lib/components/PhotoViewer.svelte) | `photos`, `open`, `index`, `label`, `focusOnClose` | 11 | A full-screen dark photo viewer (lightbox) for a gallery: counter, ✕, Previous/Next, arrow keys and swipe; pass `photos`, bind `open` and `index` |
 | [`PlayMark.svelte`](../src/lib/components/PlayMark.svelte) | — | — |  |
 | [`PreNavTransition.svelte`](../src/lib/components/PreNavTransition.svelte) | `duration`, `holdDuration` | 10 | ms the overlay fades in before the deferred navigation is issued |
 | [`PrismicPreview.svelte`](../src/lib/components/PrismicPreview.svelte) | — | — |  |
@@ -67,10 +67,10 @@ source. It is the fastest way to recognise what a thing does.
 | [`first-visit-script.js`](../src/lib/intro/first-visit-script.js) | `INTRO_SEEN_KEY`, `INTRO_ATTR`, `INTRO_STATE`, `MARK_FONT_ATTR`, `MARK_FAMILY`, `MARK_FONT`, `INTRO_FAILSAFE_MS`, `FIRST_VISIT_SCRIPT`, `FIRST_VISIT_PLACEHOLDER` | — | The first-visit intro's pre-paint decision: the inline <head> script, its storage key and its states, for FirstVisitIntro.svelte, hooks.server.ts and the CSP's hash |
 | [`keep-jpeg.ts`](../src/lib/keep-jpeg.ts) | `KEEP_JPEG`, `photoId` | — | Case-study photos that stay JPEG, by file name in their Prismic URL |
 | [`photo-rows.ts`](../src/lib/media/photo-rows.ts) | `PORTRAIT_BELOW`, `PHOTO_FLOOR`, `photoRowOptions` | 7 | How PhotoGrid packs an uncropped gallery: dense rows (option C, the operator's choice of 2026-12-08, after Julia's email asked for more photos on each line and less endless scrolling). Kept here, out of the slice, so the tests pack with exactly what ships |
-| [`rows.ts`](../src/lib/media/rows.ts) | `ratioOf`, `packRows`, `rowSizes` | 34 | Justified rows for photos and videos: each item keeps its own shape, and the items in a row share one height. A row's items get widths in proportion to their aspect ratios (width / height), so nothing is cropped or letterboxed |
+| [`rows.ts`](../src/lib/media/rows.ts) | `ratioOf`, `packRows`, `rowSizes` | 36 | Justified rows for photos and videos: each item keeps its own shape, and the items in a row share one height. A row's items get widths in proportion to their aspect ratios (width / height), so nothing is cropped or letterboxed |
 | [`video.ts`](../src/lib/media/video.ts) | `videoUrl`, `youtubeId`, `embedYoutubeId` | 3 | Where a video plays from. Native files sit in Prismic's media library for now and move to Cloudflare R2 later (decision 2026-12-01-1721), so a slice's video field is a plain link: a Media link today, a Web link to R2 tomorrow, with no change to the slice. YouTube arrives as a Prismic Embed field |
-| [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `loadPage` | 6 |  |
-| [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 2 |  |
+| [`page-load.ts`](../src/lib/page-load.ts) | `CASE_STUDY_LINK_FIELDS`, `refuseBadUid`, `isMiss`, `loadPage` | 6 |  |
+| [`page-meta.ts`](../src/lib/page-meta.ts) | `pageMeta` | 3 |  |
 | [`parked-pages.ts`](../src/lib/parked-pages.ts) | `PARKED_PAGE_UIDS`, `PARKED_PAGE_IDS`, `isParkedPage`, `isParkedDoc` | — | Page documents the site does not show, though Prismic still publishes them |
 | [`prismicio.ts`](../src/lib/prismicio.ts) | `repositoryName`, `isPlaceholderRepo`, `linkResolver`, `createClient` | 6 |  |
 | [`policy.ts`](../src/lib/privacy/policy.ts) | `PRIVACY_POLICY_DRAFT`, `PRIVACY_PATH`, `formatEffectiveDate` | 2 | Final since launch (2026-12-16, the operator: "clear and date it"): no banner, indexed, in the sitemap |
@@ -87,7 +87,7 @@ source. It is the fastest way to recognise what a thing does.
 | [`createUniqueId.ts`](../src/lib/utils/createUniqueId.ts) | `createUniqueId` | 2 |  |
 | [`darkDismiss.ts`](../src/lib/utils/darkDismiss.ts) | `darkDismiss` | 3 | Close an overlay on a click on its dark ground, and only when both the press and the release land on it. Mark the ground and any empty wrapper with `data-dismiss`; spread the returned handlers on the overlay |
 | [`headerFace.ts`](../src/lib/utils/headerFace.ts) | `DISPLAY_HEADER_MAX`, `DISPLAY_WORD_MAX`, `isDisplayHeader`, `headerClass`, `INTRO_CLASS`, `gridHeaderClass`, `isGridIntro` | 4 | Her section headers take the display face (Julia, 2026-12-08: "consistency of headers to the big all caps header font"), at the card step (28 to 36px), so a header inside a case study reads like the project titles above it. A title block's header that is a sentence rather than a name stays in Space Grotesk: House of 2K's 157-character banner would set as eight lines of capitals on a phone. A grid's sentence heading (its 59-character "Broadcast commercial spots, …") is intermediary copy instead, in the body face like a title block's text (`gridHeaderClass`, 2026-12-10) |
-| [`image.ts`](../src/lib/utils/image.ts) | `PHOTO_PARAMS`, `photoParams`, `DEFAULT_IMAGE_WIDTHS`, `isPrismicImageUrl`, `imgix`, `srcset` | 17 | Helpers for serving responsively-sized Prismic (imgix) images |
+| [`image.ts`](../src/lib/utils/image.ts) | `PHOTO_PARAMS`, `photoParams`, `DEFAULT_IMAGE_WIDTHS`, `isPrismicImageUrl`, `imgix`, `photoUrl`, `srcset` | 17 | Helpers for serving responsively-sized Prismic (imgix) images |
 | [`instantNavScroll.ts`](../src/lib/utils/instantNavScroll.ts) | `disableSmoothScroll`, `restoreSmoothScroll` | 5 |  |
 | [`pageSwap.ts`](../src/lib/utils/pageSwap.ts) | `crossFadePageSwap`, `letTapsThrough`, `browserSwapEnv` | 16 |  |
 | [`preNavIntercept.ts`](../src/lib/utils/preNavIntercept.ts) | `samePath`, `underPath`, `shouldIntercept` | 13 |  |
@@ -96,4 +96,4 @@ source. It is the fastest way to recognise what a thing does.
 | [`titleParts.ts`](../src/lib/utils/titleParts.ts) | `titleParts` | 6 | Her case-study titles are written "Name - Role" ("All Day I Dream About Ball - Live Action Campaign"). The Producing grid and the case-study header set the name and the role as two steps of the type scale without changing a character: the separator is kept, so the text a reader or a screen reader gets is exactly what she wrote |
 | [`vimeo.ts`](../src/lib/utils/vimeo.ts) | `checkVimeoVideo` | 5 | True when the Vimeo video exists and is embeddable (oEmbed responds 200) |
 
-78 modules, 551 tests behind them.
+78 modules, 559 tests behind them.

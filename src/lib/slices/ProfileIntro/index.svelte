@@ -36,8 +36,9 @@
          postage stamp in dark gutters (defect 1). One column until lg (the UX
          pass): from 768 to 1023 a half-width column was 321 to 448px wide,
          which held her titles to 43 to 60px. The photo is landscape; capped at
-         36rem (576 by 384px) there, so on a 1023×700 tablet her first title
-         still ends on the first screen. -->
+         36rem (576 by 384px) there, so on a 1023×700 tablet the first line of
+         her first title is on the first screen (its second ends 13px below;
+         without the cap the first spans 845 to 901px). -->
     <div class="max-w-xl lg:sticky lg:top-28 lg:max-w-none lg:self-start">
       <PrismicImage
         field={slice.primary.photo}

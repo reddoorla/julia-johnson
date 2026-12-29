@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { over, ratio, rgbaIn, type Rgba } from "../interaction/contrast";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
 
 // The nav: which page it says is showing (julia-johnson#40), and that what it
@@ -8,6 +9,9 @@ import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } fr
 // for text, 3:1 for the toggle's parts and the focus ring), never a colour.
 
 test.skip(isPlaceholderRepo, "her nav and routes need the wired repository");
+
+const WHITE: Rgba = [255, 255, 255, 1];
+const BLACK: Rgba = [0, 0, 0, 1];
 
 const PAGES = [
   ["/about", "About"],
@@ -67,64 +71,50 @@ test.describe("the nav names the current page", () => {
 
 /** Contrast of every part of the bar against the bar's own ground. The bar is
  *  a little translucent, so its ground is taken at its worst: composited over
- *  white and over black, whichever reads lower. Colours are painted to a
- *  canvas to read them in sRGB, whatever space the browser computed them in. */
-const measureBar = (page: Page, root: string, ring = "") =>
-  page.evaluate(
-    ([rootSel, ringColor]) => {
-      const cx = document.createElement("canvas").getContext("2d")!;
-      const rgba = (c: string) => {
-        cx.clearRect(0, 0, 1, 1);
-        cx.fillStyle = c;
-        cx.fillRect(0, 0, 1, 1);
-        const [r, g, b, a] = cx.getImageData(0, 0, 1, 1).data;
-        return [r, g, b, a / 255];
-      };
-      const over = (top: number[], under: number[]) =>
-        [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
-      const lum = (rgb: number[]) =>
-        rgb
-          .map((v) => v / 255)
-          .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-          .reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
-      const ratio = (a: number[], b: number[]) => {
-        const [x, y] = [lum(a), lum(b)];
-        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
-      };
-      const root = document.querySelector<HTMLElement>(rootSel)!;
-      const bg = rgba(getComputedStyle(root).backgroundColor);
-      const grounds = [over(bg, [255, 255, 255]), over(bg, [0, 0, 0])];
-      const worst = (fg: string) => {
-        const c = rgba(fg);
-        return Math.min(...grounds.map((g) => ratio(over(c, g), g)));
-      };
-      const shown = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
-      const text = [...root.querySelectorAll("a")].filter(shown).map((a) => ({
-        what: (a.getAttribute("aria-label") ?? a.textContent ?? "").trim(),
-        ratio: worst(getComputedStyle(a).color),
-      }));
-      const marks = [
-        ...root.querySelectorAll(
-          '[data-theme-toggle], [data-theme-toggle] svg, [data-testid="theme-switch"], [data-testid="theme-switch"] > span, button[aria-label$="menu"] svg',
-        ),
-      ]
-        .filter(shown)
-        .map((el) => {
-          const cs = getComputedStyle(el);
-          // A mark is drawn in its stroke or its border, both currentColor here;
-          // a filled or outlined part is read from what it paints.
-          const paint =
-            el.tagName.toLowerCase() === "svg"
-              ? cs.color
-              : cs.borderTopWidth !== "0px"
-                ? cs.borderTopColor
-                : cs.color;
-          return { what: el.getAttribute("data-testid") ?? el.tagName, ratio: worst(paint) };
-        });
-      return { text, marks, ring: ringColor ? worst(ringColor) : 0 };
-    },
-    [root, ring] as const,
-  );
+ *  white and over black, whichever reads lower. */
+const measureBar = async (page: Page, root: string, ring = "") => {
+  const bar = page.locator(root).first();
+  const read = await bar.evaluate((el) => {
+    const shown = (e: Element) => (e as HTMLElement).getClientRects().length > 0;
+    const text = [...el.querySelectorAll("a")].filter(shown).map((a) => ({
+      what: (a.getAttribute("aria-label") ?? a.textContent ?? "").trim(),
+      paint: getComputedStyle(a).color,
+    }));
+    const marks = [
+      ...el.querySelectorAll(
+        '[data-theme-toggle], [data-theme-toggle] svg, [data-testid="theme-switch"], [data-testid="theme-switch"] > span, button[aria-label$="menu"] svg',
+      ),
+    ]
+      .filter(shown)
+      .map((e) => {
+        const cs = getComputedStyle(e);
+        // A mark is drawn in its stroke or its border, both currentColor here;
+        // a filled or outlined part is read from what it paints.
+        const paint =
+          e.tagName.toLowerCase() === "svg"
+            ? cs.color
+            : cs.borderTopWidth !== "0px"
+              ? cs.borderTopColor
+              : cs.color;
+        return { what: e.getAttribute("data-testid") ?? e.tagName, paint };
+      });
+    return { ground: getComputedStyle(el).backgroundColor, text, marks };
+  });
+  const parts = [...read.text, ...read.marks];
+  const [ground, ...paints] = await rgbaIn(bar, [
+    read.ground,
+    ...parts.map((p) => p.paint),
+    ...(ring ? [ring] : []),
+  ]);
+  const grounds = [WHITE, BLACK].map((page) => over(ground, page));
+  const worst = (paint: Rgba) => Math.min(...grounds.map((g) => ratio(over(paint, g), g)));
+  const seen = parts.map(({ what }, i) => ({ what, ratio: worst(paints[i]) }));
+  return {
+    text: seen.slice(0, read.text.length),
+    marks: seen.slice(read.text.length),
+    ring: ring ? worst(paints[parts.length]) : 0,
+  };
+};
 
 test.describe("the nav is readable on its own ground", () => {
   // The ring is read the instant a link takes focus. The shared harness forces

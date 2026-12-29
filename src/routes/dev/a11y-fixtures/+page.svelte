@@ -18,6 +18,8 @@
   import MediaText from "$lib/slices/MediaText/index.svelte";
   import SectionGrid from "$lib/slices/SectionGrid/index.svelte";
   import LeadText from "$lib/slices/LeadText/index.svelte";
+  import RichText from "$lib/slices/RichText/index.svelte";
+  import TextBlock from "$lib/slices/TextBlock/index.svelte";
   import TextColumns from "$lib/slices/TextColumns/index.svelte";
   import Testimonial from "$lib/slices/Testimonial/index.svelte";
   import CtaBanner from "$lib/slices/CtaBanner/index.svelte";
@@ -70,6 +72,34 @@
       spans: [],
     },
   ] as unknown as RichTextField;
+
+  // Long-form prose with every block a blog post is likely to hold (#173), on
+  // Night's ground: the text_block's left-aligned copy, then the centred
+  // rich_text.
+  const prose = [
+    { type: "paragraph", text: "An opening paragraph of the article.", spans: [] },
+    { type: "heading2", text: "A subhead in the copy", spans: [] },
+    { type: "paragraph", text: "A paragraph under the subhead, then a list.", spans: [] },
+    { type: "list-item", text: "The first point", spans: [] },
+    {
+      type: "list-item",
+      text: "The second point, long enough that it wraps on a phone and shows where its second line starts",
+      spans: [],
+    },
+    { type: "paragraph", text: "Then the steps, in order.", spans: [] },
+    { type: "o-list-item", text: "Step one", spans: [] },
+    { type: "o-list-item", text: "Step two", spans: [] },
+    { type: "heading3", text: "A second subhead", spans: [] },
+    { type: "paragraph", text: "A closing paragraph.", spans: [] },
+  ] as unknown as RichTextField;
+  const textBlockFixture = {
+    slice_type: "text_block",
+    primary: { text: prose },
+  } as unknown as ComponentProps<typeof TextBlock>["slice"];
+  const richTextFixture = {
+    slice_type: "rich_text",
+    primary: { content: prose },
+  } as unknown as ComponentProps<typeof RichText>["slice"];
 
   // Prismic slice fixtures. Images use the inline pixel (hermetic — no
   // external hosts). Headings are h2 (slice sections) / h3 (items) so the page
@@ -460,6 +490,8 @@
     <div data-theme="night" class="bg-ground text-ink">
       <LeadText slice={nightLeadTextFixture} />
       <TextColumns slice={nightTextColumnsFixture} />
+      <TextBlock slice={textBlockFixture} />
+      <RichText slice={richTextFixture} />
       <Testimonial slice={nightTestimonialFixture} />
     </div>
   </main>

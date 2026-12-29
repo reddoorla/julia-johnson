@@ -207,6 +207,9 @@
 /* The logo, "JULIA JOHNSON": 24px at 390, 28px at 1280, leading 1.0. The
    step is a variable so the nav can cap it by its row (Nav.svelte). */
 :root {
+  /* The nav's measured height (Nav.svelte), and 1px because it comes rounded.
+     Nothing before script runs: the lengths it is a floor under stand alone. */
+  --nav-clear: calc(var(--nav-height, 0px) + 1px);
   --logo-step: clamp(1.5rem, 1.3906rem + 0.4494vw, 1.75rem);
 }
 @utility type-logo {
@@ -481,28 +484,41 @@ main > section.hero-band:first-child {
   min-height: 100vh;
 }
 
-/* The home reel centres in the space a phone leaves under it: main becomes a
-   column and the reel's band grows to fill it. From md the reel's width is
-   sized to the screen's height, which fills a landscape screen, but a portrait
-   tablet is width-bound and left the reel at the top with about 450px of
-   black under it at 768×1024 (#37), so portrait screens centre it too. A
-   landscape screen keeps the reel where it was. */
-@media (width < 48rem), (orientation: portrait) {
-  main:has(section[data-slice-type="reel_video"]) {
-    display: flex;
-    flex-direction: column;
-  }
-  main > section[data-slice-type="reel_video"] {
-    display: flex;
-    flex: 1 1 0%;
-    flex-direction: column;
-    justify-content: center;
-  }
+/* The home reel centres in the space between the nav and the footer, at every
+   size: main becomes a column and the reel's band grows to fill it. It was
+   phones and portrait screens only (#37), so one pixel of window height moved
+   the reel about 77px where a window turned from square to landscape (the
+   operator, 2026-12-26, #142). */
+main:has(section[data-slice-type="reel_video"]) {
+  display: flex;
+  flex-direction: column;
+}
+main > section[data-slice-type="reel_video"] {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  justify-content: center;
 }
 
-/* Multi-paragraph rich_text wants vertical rhythm between paragraphs. */
-.richtext-block p + p {
+/* Multi-paragraph rich_text wants vertical rhythm between paragraphs, and
+   round a list. */
+.richtext-block :is(p, ul, ol) + :is(p, ul, ol) {
   margin-top: 1em;
+}
+/* A subhead an editor writes in the copy (RichTextHeading, the only heading
+   with an aria-level): her heading face, one step larger than the copy it is
+   in, with space above. Preflight had left it at the copy's own size and
+   touching the paragraph before it (#173). */
+.richtext-block [aria-level] {
+  font-size: 1.25em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.richtext-block * + [aria-level] {
+  margin-top: 1.6em;
+}
+.richtext-block [aria-level] + * {
+  margin-top: 0.5em;
 }
 
 /* Blur-up companion to $lib/components/Img.svelte. Outside @layer base so it
@@ -528,13 +544,13 @@ main > section.hero-band:first-child {
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
     /* A focused element scrolled into view must clear the fixed nav (WCAG 2.4.11):
-       ~70px tall below lg, ~92px from lg, and <main> starts under it. */
-    scroll-padding-top: 5rem;
+       ~70px tall below lg, ~92px from lg, and <main> starts under it. The 4px is its ring. */
+    scroll-padding-top: max(5rem, var(--nav-clear) + 4px);
   }
 
   @media (min-width: 64rem) {
     html {
-      scroll-padding-top: 6.5rem;
+      scroll-padding-top: max(6.5rem, var(--nav-clear) + 4px);
     }
   }
 

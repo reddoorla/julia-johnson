@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, fireEvent, cleanup } from "@testing-library/svelte";
+import { render, fireEvent, cleanup, waitFor } from "@testing-library/svelte";
 import Nav from "./Nav.svelte";
+import { over, ratio, type Rgba } from "../../../tests/interaction/contrast";
 
 // jsdom has no WAAPI (Element.animate), so we report reduced motion: the
 // $lib/transitions wrappers then collapse durations to 0 and Svelte skips the
@@ -348,7 +349,7 @@ describe("Nav — a page still loading after the menu closes", () => {
         const said = () => getAllByRole("status").map((el) => el.textContent?.trim());
         // One live region, inside the aria-modal dialog: WebKit ignores a live
         // region outside a focused aria-modal dialog (julia-johnson#144 review).
-        expect(said()).toEqual(["Opening Producing…"]);
+        await waitFor(() => expect(said()).toEqual(["Opening Producing…"]));
         expect(getByRole("dialog").querySelector('[role="status"]')?.textContent?.trim()).toBe(
           "Opening Producing…",
         );
@@ -359,13 +360,41 @@ describe("Nav — a page still loading after the menu closes", () => {
         // on arrival.
         expect(queryByRole("status")).toBeNull();
         // The tapped page is still on its way: a menu reopened before it arrives names it.
+        // Empty first: a live region that arrives holding its text is usually
+        // not announced (#153).
         await fireEvent.click(getByLabelText("Open menu"));
-        await frame();
-        expect(getByRole("dialog").querySelector('[role="status"]')?.textContent?.trim()).toBe(
-          "Opening Producing…",
-        );
+        expect(said()).toEqual([""]);
+        await waitFor(() => expect(said()).toEqual(["Opening Producing…"]));
       });
     }
+
+  // #130: at body size a link still to be tapped needs 4.5:1, and her ink at
+  // 60%, the top-level items' dim, is 4.41:1 on Day's white. Neither shape is
+  // in her menu, so no page shows this; the dim is read off its class.
+  const INK: Rgba = [0x1f, 0x1e, 0x1a, 1];
+  const WHITE: Rgba = [255, 255, 255, 1];
+  for (const [shape, props] of [
+    ["navLinks", { navLinks: herNavLinks }],
+    ["a dropdown's child", { items: [{ label: "Work", href: "", children: herItems }] }],
+  ] as const)
+    it(`[${shape}] while a page loads, the other links stay at 4.5:1`, async () => {
+      const { getByLabelText, getByRole } = render(Nav, {
+        ...props,
+        currentPath: "/contact",
+      } as never);
+      await fireEvent.click(getByLabelText("Open menu"));
+      const menu = getByRole("dialog");
+      const work = [...menu.querySelectorAll("button")].find((b) =>
+        b.textContent?.includes("Work"),
+      );
+      if (work) await fireEvent.click(work);
+      const link = (href: string) => menu.querySelector<HTMLElement>(`a[href="${href}"]`)!;
+      await fireEvent.click(link("/producing"));
+      const dim = Number(/(?:^|\s)opacity-(\d+)/.exec(link("/about").className)?.[1]);
+      expect(dim, "the link is dimmed").toBeLessThan(80);
+      const drawn = over([INK[0], INK[1], INK[2], dim / 100], WHITE);
+      expect(ratio(drawn, WHITE)).toBeGreaterThanOrEqual(4.5);
+    });
 });
 
 // The trigger unmounts while the menu is open and the overlay renders its own

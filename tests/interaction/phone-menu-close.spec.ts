@@ -10,8 +10,7 @@ import {
 // replaces, at a 16px and a 24px default size, and stays there when the menu
 // scrolls (julia-johnson#52: with a 24px default the Close sat 1.5px low,
 // moved 15px left by the menu's scrollbar, and scrolled away with the links).
-// 24px is checked at 320, 390 and 900 wide: the name no longer wraps at 320 or
-// 390 since julia-johnson#138 (the bar is sized to hold it on one line).
+// 24px is checked at 320, 390 and 900 wide.
 
 test.skip(isPlaceholderRepo, "her nav needs the wired repository");
 
@@ -48,6 +47,15 @@ for (const [fontSize, width, height, overflows] of [
       await menu.evaluate((el) => el.scrollHeight > el.clientHeight),
       "the menu is taller than the screen",
     ).toBe(overflows);
+    // Where it scrolls, in a designed bar, never the browser's own (#151).
+    if (overflows) {
+      const bar = await menu.evaluate((el) => {
+        const cs = getComputedStyle(el);
+        return { width: cs.scrollbarWidth, colour: cs.scrollbarColor };
+      });
+      expect(["auto", "none"]).not.toContain(bar.width);
+      expect(bar.colour).not.toBe("auto");
+    }
     for (const scrolled of overflows ? [false, true] : [false]) {
       if (scrolled) {
         await menu.evaluate((el) => el.scrollTo({ top: 10_000, behavior: "instant" }));

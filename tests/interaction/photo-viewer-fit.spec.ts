@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo } from "../smoke/routes";
+import { over, ratio, rgbaIn } from "./contrast";
+import { withDefaultFontSize } from "./font-size";
 
 // The photo viewer's Previous/Next must be in view without the visitor
 // scrolling. Review round 2 of #3 measured them at y=800 on a 1440×900 screen,
@@ -344,6 +346,49 @@ test.describe("on a short screen, 320×200, with a caption", () => {
   });
 });
 
+// #129: that scroll showed the browser's own scrollbar.
+test.describe("on a short screen, 1280×460, with a caption", () => {
+  test.use({ viewport: { width: 1280, height: 460 }, bypassCSP: true });
+  test("/producing/amazon-mgm-studios: the scrollbar is the thin one, in a set colour", async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    const viewer = await openOn(page, "/producing/amazon-mgm-studios", CAPTION_240);
+    const bar = await viewer.evaluate((d) => ({
+      scrolls: d.scrollHeight > d.clientHeight,
+      width: getComputedStyle(d).scrollbarWidth,
+      color: getComputedStyle(d).scrollbarColor,
+    }));
+    expect(bar.scrolls).toBe(true);
+    expect(bar.width).toBe("thin");
+    expect(bar.color).not.toBe("auto");
+  });
+});
+
+// #132: the short-screen breakpoint was in rem, which a media query reads
+// from the reader's default size, so at 24px an ordinary phone took that
+// layout, a caption 89px wide beside the arrows' padding.
+test.describe("a phone with a 24px default font, 320×568", () => {
+  test.use({ viewport: { width: 320, height: 568 }, bypassCSP: true });
+  test("/producing/nba-2k-mart: the caption keeps the phone's layout, not the short screen's", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await withDefaultFontSize(page, browserName, 24);
+    const viewer = await openOn(page, "/producing/nba-2k-mart", CAPTION_240);
+    const m = await viewer.locator("figcaption").evaluate((el) => {
+      const s = getComputedStyle(el);
+      return {
+        text: el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        photo: el.closest("figure")!.querySelector("img")!.getBoundingClientRect().height,
+      };
+    });
+    expect(m.text, JSON.stringify(m)).toBeGreaterThan(200);
+    expect(m.photo, JSON.stringify(m)).toBeGreaterThan(200);
+  });
+});
+
 // #12: the bar lay over a short screen's photo on a 70% charcoal band, its
 // top 60px dimmed. Only the controls stand over the photo now, and the ✕
 // keeps 3:1 or better over a white photo on its own disc.
@@ -355,35 +400,20 @@ test.describe("on a short screen, 844×390", () => {
     test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
     const viewer = await openOn(page, "/producing/amazon-mgm-studios", undefined, 2);
     const m = await viewer.evaluate((d) => {
-      const rgba = (c: string) => {
-        const n = c.match(/[\d.]+/g)!.map(Number);
-        return { r: n[0], g: n[1], b: n[2], a: n[3] ?? 1 };
-      };
-      const lum = ({ r, g, b }: { r: number; g: number; b: number }) => {
-        const f = (v: number) => {
-          const s = v / 255;
-          return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-        };
-        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-      };
-      const close = d.querySelector('[aria-label="Close"]')!;
-      const bg = rgba(getComputedStyle(close).backgroundColor);
-      const over = (v: number) => v * bg.a + 255 * (1 - bg.a);
-      const ground = lum({ r: over(bg.r), g: over(bg.g), b: over(bg.b) });
-      const glyph = lum(rgba(getComputedStyle(close).color));
-      const [hi, lo] = [Math.max(ground, glyph), Math.min(ground, glyph)];
+      const close = getComputedStyle(d.querySelector('[aria-label="Close"]')!);
       const bar = d.querySelector(".viewer-bar")!;
       const photo = d.querySelector("figure img")!.getBoundingClientRect();
       return {
-        contrast: (hi + 0.05) / (lo + 0.05),
-        barGround: rgba(getComputedStyle(bar).backgroundColor).a,
+        colours: [close.color, close.backgroundColor, getComputedStyle(bar).backgroundColor],
         barFoot: bar.getBoundingClientRect().bottom,
         photoTop: photo.top,
       };
     });
     expect(m.photoTop, "the photo reaches under the bar").toBeLessThan(m.barFoot);
-    expect(m.barGround, JSON.stringify(m)).toBe(0);
-    expect(m.contrast, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
+    const [glyph, disc, barGround] = await rgbaIn(viewer, m.colours);
+    expect(barGround[3], JSON.stringify(m)).toBe(0);
+    const ground = over(disc, [255, 255, 255, 1]);
+    expect(ratio(over(glyph, ground), ground), JSON.stringify(m)).toBeGreaterThanOrEqual(3);
   });
 });
 

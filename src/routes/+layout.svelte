@@ -74,8 +74,14 @@
   />
 
   <!-- Clears the fixed nav: its home link is held at 46px tall below lg and
-       68px from lg (the old logotype's height), plus 12px of padding each side. -->
-  <main id="main-content" tabindex="-1" class="flex-1 pt-[4.5rem] lg:pt-24">
+       68px from lg (the old logotype's height), plus 12px of padding each side;
+       a bar the reader's text makes taller is cleared too (`--nav-clear`,
+       app.css). -->
+  <main
+    id="main-content"
+    tabindex="-1"
+    class="flex-1 pt-[max(4.5rem,var(--nav-clear))] lg:pt-[max(6rem,var(--nav-clear))]"
+  >
     {@render children?.()}
   </main>
 

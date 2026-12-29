@@ -5,7 +5,8 @@
   let { data } = $props();
 </script>
 
-<!-- The model has no title field, so the one h1 is the meta title, for screen
-     readers and search, as on a page. -->
-{#if data.title}<h1 class="sr-only">{data.title}</h1>{/if}
+<!-- The page's one h1, for screen readers and search, as on a page. The loader
+     always finds words for it (postTitle in $lib/blog-post-load). How a post
+     shows its title waits for a blog design. -->
+<h1 class="sr-only">{data.title}</h1>
 <SliceZone slices={data.page.data.slices} {components} />

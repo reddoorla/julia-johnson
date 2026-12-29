@@ -150,44 +150,129 @@ test("/about at 320 with a 24px default: titles sit further apart than a wrapped
   expect(m.titleStep - m.wrapStep, JSON.stringify(m)).toBeGreaterThanOrEqual(3);
 });
 
-// Found in #127's review: at 320 with a 24px default the nav's wordmark took
-// two lines, and the fixed bar grew past <main>'s top padding onto About's
-// first title (2px). The wordmark is capped by its row, so it keeps one line.
-test("/about at 320 with a 24px default: the wordmark keeps one line and the nav clears the content", async ({
-  page,
-  browserName,
-}) => {
-  await withDefaultFontSize(page, browserName, 24);
-  await openAbout(page, 320);
-  await page.evaluate(() => document.fonts.ready);
-  const m = await page.evaluate(() => {
-    // openAbout opens the page's disclosures, which can scroll it.
-    window.scrollTo({ top: 0, behavior: "instant" });
-    const mark = document.querySelector("nav [data-wordmark]")!;
-    const range = document.createRange();
-    range.selectNodeContents(mark);
-    const lines = new Set(
-      [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
-    ).size;
-    // Where <main>'s content starts: its top padding is the room left for the
-    // fixed bar, and the page's h1 sits there.
-    const main = document.querySelector("main")!;
-    return {
-      lines,
-      navBottom: document.querySelector("nav")!.getBoundingClientRect().bottom,
-      contentTop: main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop),
-    };
+// The bar over the page's first title, for a reader with larger text. At 320
+// with a 24px default the wordmark took two lines and the fixed bar covered
+// 2px of About's title (#127's review); with WCAG 1.4.12's text spacing it
+// covered 22 to 25px (#140). And the cap that then kept the name on one line
+// made it smaller as the default grew, 16.9px at 32px (#139).
+const SPACING =
+  "* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }";
+for (const [width, size, spaced] of [
+  [320, 16, false],
+  [320, 24, false],
+  [320, 32, false],
+  [390, 32, false],
+  [320, 16, true],
+  [390, 24, true],
+  [320, 32, true],
+] as const)
+  test(`/about at ${width} with a ${size}px default${spaced ? " and 1.4.12's text spacing" : ""}: the name is whole and no smaller, and the nav clears the content`, async ({
+    page,
+    browserName,
+  }) => {
+    await withDefaultFontSize(page, browserName, size);
+    await openAbout(page, width);
+    if (spaced) await page.addStyleTag({ content: SPACING });
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      // openAbout opens the page's disclosures, which can scroll it.
+      window.scrollTo({ top: 0, behavior: "instant" });
+      const nav = document.querySelector("nav")!;
+      const mark = nav.querySelector("[data-wordmark]")!;
+      const range = document.createRange();
+      range.selectNodeContents(mark);
+      const main = document.querySelector("main")!;
+      return {
+        size: parseFloat(getComputedStyle(mark).fontSize),
+        nameRight: Math.max(...[...range.getClientRects()].map((r) => r.right)),
+        nameBottom: range.getBoundingClientRect().bottom,
+        buttonLeft: nav.querySelector("button[aria-label='Open menu']")!.getBoundingClientRect()
+          .left,
+        navBottom: nav.getBoundingClientRect().bottom,
+        contentTop:
+          main.getBoundingClientRect().top + parseFloat(getComputedStyle(main).paddingTop),
+      };
+    });
+    const seen = JSON.stringify(m);
+    // Her size at 320 with a 16px default.
+    expect(m.size, seen).toBeGreaterThanOrEqual(24);
+    expect(m.nameRight, seen).toBeLessThanOrEqual(m.buttonLeft + 0.5);
+    expect(m.nameBottom, seen).toBeLessThanOrEqual(m.navBottom);
+    expect(m.navBottom, seen).toBeLessThanOrEqual(m.contentTop);
   });
-  expect(m.lines, JSON.stringify(m)).toBe(1);
-  expect(m.navBottom, JSON.stringify(m)).toBeLessThanOrEqual(m.contentTop);
-});
+
+// The other half: a control scrolled into view stops clear of the taller bar,
+// with the 4px its focus ring takes (a 2px ring, 2px off it).
+for (const [width, size] of [
+  [320, 16],
+  [390, 24],
+] as const)
+  test(`/producing at ${width} with a ${size}px default and 1.4.12's text spacing: a focused link and its ring clear the nav`, async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await withDefaultFontSize(page, browserName, size);
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto("/producing");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.addStyleTag({ content: SPACING + "html { scroll-behavior: auto !important; }" });
+    await page.evaluate(() => document.fonts.ready);
+    const links = page.locator("main a");
+    const count = await links.count();
+    await links.last().focus();
+    let atEdge = 0;
+    for (let i = 1; i < count; i++) {
+      await page.keyboard.press("Shift+Tab");
+      const { top, bar } = await page.evaluate(() => ({
+        top: document.activeElement!.getBoundingClientRect().top,
+        bar: document.querySelector("nav")!.getBoundingClientRect().bottom,
+      }));
+      expect(top - bar, `link ${count - i}`).toBeGreaterThanOrEqual(4);
+      if (top - bar < 30) atEdge++;
+    }
+    // Control: some link was scrolled to the bar's edge, where the padding decides.
+    expect(atEdge).toBeGreaterThan(0);
+  });
+
+// A focus in the bar must not move the page: a bar inside the root's scroll
+// padding (a sticky one was tried for #140) scrolled it up a screenful when
+// the menu closed and its trigger took focus back.
+for (const [width, height] of [
+  [390, 700],
+  [1280, 800],
+] as const)
+  test(`/producing at ${width}, scrolled: focus moving through the bar leaves the page where it is`, async ({
+    page,
+  }) => {
+    test.skip(isPlaceholderRepo, "needs the Prismic repository wired");
+    await page.setViewportSize({ width, height });
+    await page.goto("/producing");
+    await expect(page.locator(HYDRATED)).toBeAttached({ timeout: HYDRATION_TIMEOUT });
+    await page.evaluate(() => window.scrollTo({ top: 1200, behavior: "instant" }));
+    const at = () => page.evaluate(() => Math.round(window.scrollY));
+    expect(await at()).toBe(1200);
+    const bar = page.locator("nav").first();
+    if (width < 1024) {
+      await bar.getByRole("button", { name: "Open menu" }).click();
+      await page.keyboard.press("Escape");
+      await expect(bar.getByRole("button", { name: "Open menu" })).toBeFocused();
+    } else await bar.getByRole("link", { name: "Contact" }).focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(bar.locator(":focus")).toHaveCount(1);
+    // Two frames: a focus scroll lands with the next one.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+    });
+    expect(await at()).toBe(1200);
+  });
 
 // reddoorla/julia-johnson#34: below lg the page is one column, and her photo
 // is capped (36rem) so that a 1023×700 tablet shows her first title on the
 // first screen. Since the 12-10 stagger every title is two lines, and the
 // second line of the first ends at 712.6px of 700 (measured 2026-12-14), so
 // what the cap still holds is the first line; without the cap the first line
-// starts at about 870px. Geometry, so scaffold tier.
+// spans 845 to 901px. Geometry, so scaffold tier.
 test("/about at 1023×700: the first title's first line is on the first screen", async ({
   page,
 }) => {

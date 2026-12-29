@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import type { Page } from "@playwright/test";
+import { luminance } from "./contrast";
 
 // Windows contrast themes repaint a ground with the theme's Canvas but leave an
 // <img> as drawn. The footer's JJ mark was white ink, so in a light theme it
@@ -39,7 +40,7 @@ for (const { name, locate } of MARKS)
         await expect(mark).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
         const shot = (await mark.screenshot()).toString("base64");
-        const ratio = await page.evaluate(async (b64) => {
+        const pixels = await page.evaluate(async (b64) => {
           const img = new Image();
           img.src = `data:image/png;base64,${b64}`;
           await img.decode();
@@ -49,20 +50,13 @@ for (const { name, locate } of MARKS)
           const ctx = canvas.getContext("2d")!;
           ctx.drawImage(img, 0, 0);
           const { data } = ctx.getImageData(0, 0, img.width, img.height);
-          const lin = (c: number) => {
-            const s = c / 255;
-            return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-          };
-          let lo = 1;
-          let hi = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            const l = 0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]);
-            lo = Math.min(lo, l);
-            hi = Math.max(hi, l);
-          }
-          return (hi + 0.05) / (lo + 0.05);
+          const seen = new Set<string>();
+          for (let i = 0; i < data.length; i += 4) seen.add(data.slice(i, i + 3).join());
+          return [...seen].map((c) => c.split(",").map(Number));
         }, shot);
-        expect(ratio).toBeGreaterThanOrEqual(3);
+        const lums = pixels.map(([r, g, b]) => luminance([r, g, b, 1]));
+        const [lo, hi] = [Math.min(...lums), Math.max(...lums)];
+        expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(3);
       } finally {
         await context.close();
       }

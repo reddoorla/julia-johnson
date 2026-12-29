@@ -22,7 +22,13 @@
   type Item = Content.VideoGridSliceDefaultPrimaryVideosItem;
   type Tile = { ratio: number; feature: boolean; title: string } & (
     | { kind: "file"; src: string; poster: Item["poster"]; captions: string | null }
-    | { kind: "youtube"; id: string; poster: string | null; posterSet: string | undefined }
+    | {
+        kind: "youtube";
+        id: string;
+        poster: string | null;
+        posterSet?: string;
+        posterRatio?: number;
+      }
   );
 
   // A video's shape: the editor's choice, else a YouTube Short's 9:16, else
@@ -55,7 +61,9 @@
         // 960 in the ladder: a tile in a row of three at 1280 on a 2x screen
         // needs 812px, and the default ladder's next step is 1024.
         const posterSet = filled ? srcset(v.poster.url, POSTER_WIDTHS) : undefined;
-        return [{ ...base, kind: "youtube", id, poster, posterSet }];
+        const d = filled ? v.poster.dimensions : null;
+        const posterRatio = d ? d.width / d.height : undefined;
+        return [{ ...base, kind: "youtube", id, poster, posterSet, posterRatio }];
       }
       return [];
     }),
@@ -140,7 +148,7 @@
       title={tile.title}
       poster={tile.poster}
       srcset={tile.posterSet}
-      sizes={rowSizes(placed, row, { capVh: ROW_CAP_VH })}
+      sizes={rowSizes(placed, row, { capVh: ROW_CAP_VH, imageRatio: tile.posterRatio })}
       ratio={tile.ratio}
     />
   {/if}
