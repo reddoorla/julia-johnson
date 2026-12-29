@@ -1,8 +1,13 @@
 import { INTRO_ATTR } from "../../src/lib/intro/first-visit-script.js";
 import { expect, test, type Page } from "@playwright/test";
-import pkg from "../../package.json" with { type: "json" };
 import { axe } from "../interaction/axe";
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
+import {
+  GATE_PATHS,
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  asReturningVisitor,
+} from "./routes";
 
 // Night and Day (the operator, 2026-12-02: "can you add a light dark toggle?").
 // Night is the default; Day is a visitor's choice, remembered, and painted
@@ -204,7 +209,7 @@ test.describe("the theme toggle", () => {
         if (keys.includes("equalRatio")) found.push(`${where} 1:1 text: ${n.target.join(" ")}`);
       }
     };
-    for (const path of pkg.reddoor.a11yRoutes) {
+    for (const path of GATE_PATHS) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
       expect(await theme(page), path).toBe("day");

@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
-import pkg from "../../package.json" with { type: "json" };
-import { HYDRATED, HYDRATION_TIMEOUT, isPlaceholderRepo, asReturningVisitor } from "./routes";
+import {
+  GATE_PATHS,
+  HYDRATED,
+  HYDRATION_TIMEOUT,
+  isPlaceholderRepo,
+  asReturningVisitor,
+} from "./routes";
 import { withDefaultFontSize } from "../interaction/font-size";
 
 // Reflow (WCAG 1.4.10): at 320 wide, with a reader's 24px default size, no
@@ -15,9 +20,7 @@ import { withDefaultFontSize } from "../interaction/font-size";
 
 test.skip(isPlaceholderRepo, "her routes need the wired repository");
 
-const ROUTES: string[] = pkg.reddoor.a11yRoutes;
-
-for (const path of ROUTES) {
+for (const path of GATE_PATHS) {
   test(
     `${path} at 320 with a 24px default size does not scroll sideways`,
     {

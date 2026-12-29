@@ -134,10 +134,9 @@ test.describe("with her content", () => {
     await expect(page).toHaveURL("/producing");
   });
 
-  // The shared a11y gate (`pnpm test:a11y`) opens every route in a fresh
-  // browser, so on "/" it audits the first-visit intro, with the page hidden
-  // under it. Home itself, as a returning visitor sees it, is audited here
-  // (reddoorla/julia-johnson#51 review, round 4).
+  // The shared a11y gate (`pnpm test:a11y`) audits home too, from its second
+  // "/" entry in package.json (#58). This one also proves that no intro is on
+  // the page it audits (reddoorla/julia-johnson#51 review, round 4).
   test("home, as a returning visitor sees it, passes axe", { tag: "@smoke" }, async ({ page }) => {
     await asReturningVisitor(page);
     await page.goto("/");

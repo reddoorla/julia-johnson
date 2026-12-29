@@ -1885,3 +1885,15 @@ The open issues of this repo, most of them minors filed by earlier reviews. Four
 **Left open.** #58 needs the shared a11y audit to accept a set-up per route, in `reddoorla/reddoor-maintenance`. #4 and #56 wait on captions that Julia has to read.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-26).
+
+## 2026-12-29 — The a11y gate scans the home page, not only the intro over it (#58)
+
+A fresh browser landing on `/` meets the first-visit intro, with the page `visibility: hidden` under it, and axe skips hidden nodes. So the shared gate had never looked at home. `@reddoorla/maintenance` 0.127.0 lets an `a11yRoutes` entry carry `localStorage`, and `/` is now listed twice: plain, for the intro, and with `jj-intro-seen`, for home.
+
+**Checked with a planted defect.** One line of low-contrast text on home: the old list passed with 0 violations, the new one failed with `color-contrast on / (localStorage jj-intro-seen=1)`.
+
+**It was not the one-line change the issue said.** `reflow.spec.ts` and `theme.spec.ts` read the same list as plain strings and would have been handed an object. They take `GATE_PATHS` from `tests/smoke/routes.ts` now, each path once. And the entry spells the storage key in JSON, which cannot import it: rename the key and the gate scans the intro twice, green. `scripts/a11y-routes.test.ts` holds the two together.
+
+**The bump brings two things a visitor or a report can see.** A stored contact message now sends GA4 one `generate_lead` event, and a sender the ingest rate-limits is asked to wait a minute instead of reading a general failure.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-29).
