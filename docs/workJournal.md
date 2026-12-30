@@ -1897,3 +1897,9 @@ A fresh browser landing on `/` meets the first-visit intro, with the page `visib
 **The bump brings two things a visitor or a report can see.** A stored contact message now sends GA4 one `generate_lead` event, and a sender the ingest rate-limits is asked to wait a minute instead of reading a general failure.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-29).
+
+## 2026-12-30 — The privacy page says Google Analytics counts sent contact forms (#206)
+
+Since `@reddoorla/maintenance` 0.127.0 each stored message sends GA4 one `generate_lead` event. The page listed what Analytics measures, and that was not on the list. The sentence is the operator's (reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`), shown only where the site has both Analytics and a form. The effective date moves with it to 2026-12-30, because the page promises that any change to the policy updates the date.
+
+Usage: recorded in the home base entry for this session (`journal/`, 2026-12-30).
