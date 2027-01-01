@@ -1903,3 +1903,11 @@ Usage: recorded in the home base entry for this session (`journal/`, 2026-12-29)
 Since `@reddoorla/maintenance` 0.127.0 each stored message sends GA4 one `generate_lead` event. The page listed what Analytics measures, and that was not on the list. The sentence is the operator's (reddoor-workspace `decisions/2026-12-29-2145-julia-privacy-lead-event.md`), shown only where the site has both Analytics and a form. The effective date moves with it to 2026-12-30, because the page promises that any change to the policy updates the date.
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-30).
+
+## 2027-01-01 — A hung Prismic read is really ended, and vitest 5 (`fix/reply-copy-and-gate`, into `staging`)
+
+Since 0.127.0 the shared package gives each Prismic read for the confirmation email a time limit and ends it through a signal. This site's `reply-copy.ts` dropped that signal, so the message got through but the dead request stayed open, and Prismic's client hands that same open request to later page loads. The two lines now pass it on, as in the starters. `reply-copy.test.ts` comes with them and is red on the old lines.
+
+vitest goes from 4 to 5: the same 117 files and 976 tests (3 skipped) on 4.1.12 and 5.1.2, with no config change (reddoorla/reddoor-maintenance#1949).
+
+The production gate's file (reddoorla/reddoor-maintenance#545) was in this change and came out again. Review found that Renovate does not merge a pull request with any failed check, required or not, and the gate fails every Renovate pull request that lacks the label the fleet's staging setup adds. On its own it would have stopped this site's automatic updates. It has to arrive together with that setup, which first needs a protection rule on `staging`; the operator adds those.
