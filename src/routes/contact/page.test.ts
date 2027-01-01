@@ -4,6 +4,7 @@ import { render, cleanup, act } from "@testing-library/svelte";
 type Settle = (opts: { result: { type: string }; update: () => Promise<void> }) => Promise<void>;
 const failure = { type: "failure" };
 const success = { type: "success" };
+const dropped = { type: "error" };
 
 // `use:enhance`'s submit callback is captured so a case can drive the page
 // through its sending state without a network.
@@ -131,6 +132,7 @@ describe("the contact page's submit button", () => {
       for (const [result, calls] of [
         [success, 0],
         [failure, 1],
+        [dropped, 1],
       ] as const) {
         scroll.mockClear();
         let settle!: Settle;
@@ -147,6 +149,35 @@ describe("the contact page's submit button", () => {
     } finally {
       HTMLElement.prototype.scrollIntoView = original;
     }
+  });
+});
+
+describe("a send that never reached the site", () => {
+  // Kit reports a dropped connection, or a proxy's own 502 page, as `error`.
+  // Applying one replaces the page, and what was typed, with the error page.
+  it("keeps the page and the typed message, says so, and says so again next time", async () => {
+    const { container, queryByRole } = render(ContactPage, props({ error: "It broke." }));
+    const message = container.querySelector<HTMLTextAreaElement>('[name="message"]')!;
+    message.value = "Hello";
+    message.dispatchEvent(new Event("input"));
+    const update = vi.fn(async () => {});
+    for (let i = 0; i < 2; i++) {
+      let settle!: Settle;
+      await act(() => {
+        settle = enhanced.submit!({ cancel: () => {} }) as Settle;
+      });
+      expect(queryByRole("alert"), "an old failure is gone during a retry").toBeNull();
+      await act(() => settle({ result: dropped, update }));
+      expect(queryByRole("alert")?.textContent).toMatch(/couldn't send/i);
+    }
+    expect(update).not.toHaveBeenCalled();
+    expect(message.value).toBe("Hello");
+
+    // A refusal after it is applied, and shows its own words.
+    const settle = enhanced.submit!({ cancel: () => {} }) as Settle;
+    await act(() => settle({ result: failure, update }));
+    expect(update).toHaveBeenCalledOnce();
+    expect(queryByRole("alert")?.textContent).toContain("It broke.");
   });
 });
 

@@ -14,6 +14,14 @@
   let submitting = $state(false);
   let sendButton = $state<HTMLButtonElement | null>(null);
 
+  const SEND_ERROR = "We couldn't send that. Check your connection and try again.";
+  /** Set when a send got no answer from the action (a dropped connection, a
+   *  proxy's own error page). Applying that result would swap the page, and the
+   *  typed message with it, for the site's error page. */
+  let sendError = $state("");
+  // Gone while a send is in flight, so the same words are announced again.
+  const error = $derived(submitting ? "" : sendError || form?.error);
+
   /** Focused when the confirmation replaces the form. Without this, focus is
    *  left on a submit button that no longer exists, which drops it to <body> —
    *  a keyboard or screen-reader user is then sitting at the top of the
@@ -85,9 +93,11 @@
             return;
           }
           submitting = true;
+          sendError = "";
           return async ({ result, update }) => {
             try {
-              await update();
+              if (result.type === "error") sendError = SEND_ERROR;
+              else await update();
             } finally {
               submitting = false;
             }
@@ -98,7 +108,7 @@
             // reduced-motion rule makes it instant. Focus does not move: after
             // Enter in a field, the field may scroll out of view, which is
             // the price of showing the refusal.
-            if (result.type === "failure") {
+            if (result.type === "failure" || result.type === "error") {
               await tick();
               sendButton?.scrollIntoView({ block: "nearest" });
             }
@@ -161,12 +171,12 @@
                refusal is on screen (at the top of the panel it was scrolled
                out of view on a short phone), and outside the dimmed fieldset
                so it is never drawn at half strength. -->
-          {#if form?.error}
+          {#if error}
             <p
               role="alert"
               class="border-l-4 border-(--error-ink) pl-4 text-body text-(--error-ink)"
             >
-              {form.error}
+              {error}
             </p>
           {/if}
           <button
