@@ -1904,10 +1904,10 @@ Since `@reddoorla/maintenance` 0.127.0 each stored message sends GA4 one `genera
 
 Usage: recorded in the home base entry for this session (`journal/`, 2026-12-30).
 
-## 2027-01-01 — A hung Prismic read is really ended, vitest 5, and the production gate's file (`fix/reply-copy-and-gate`, into `staging`)
+## 2027-01-01 — A hung Prismic read is really ended, and vitest 5 (`fix/reply-copy-and-gate`, into `staging`)
 
 Since 0.127.0 the shared package gives each Prismic read for the confirmation email a time limit and ends it through a signal. This site's `reply-copy.ts` dropped that signal, so the message got through but the dead request stayed open, and Prismic's client hands that same open request to later page loads. The two lines now pass it on, as in the starters. `reply-copy.test.ts` comes with them and is red on the old lines.
 
 vitest goes from 4 to 5: the same 117 files and 976 tests (3 skipped) on 4.1.12 and 5.1.2, with no config change (reddoorla/reddoor-maintenance#1949).
 
-`main-gate.yml` is the shared template, unchanged (reddoorla/reddoor-maintenance#545). On its own it blocks nothing: it starts to matter when the operator makes it a required check, after one promotion has passed it. Renovate still sends its updates to `main`. Moving the larger ones to `staging` has to wait until `staging` has its own protection rule, which it lacks today, or Renovate could merge there before the checks have run.
+The production gate's file (reddoorla/reddoor-maintenance#545) was in this change and came out again. Review found that Renovate does not merge a pull request with any failed check, required or not, and the gate fails every Renovate pull request that lacks the label the fleet's staging setup adds. On its own it would have stopped this site's automatic updates. It has to arrive together with that setup, which first needs a protection rule on `staging`; the operator adds those.
