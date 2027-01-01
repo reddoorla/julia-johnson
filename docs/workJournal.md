@@ -1911,3 +1911,22 @@ Since 0.127.0 the shared package gives each Prismic read for the confirmation em
 vitest goes from 4 to 5: the same 117 files and 976 tests (3 skipped) on 4.1.12 and 5.1.2, with no config change (reddoorla/reddoor-maintenance#1949).
 
 The production gate's file (reddoorla/reddoor-maintenance#545) was in this change and came out again. Review found that Renovate does not merge a pull request with any failed check, required or not, and the gate fails every Renovate pull request that lacks the label the fleet's staging setup adds. On its own it would have stopped this site's automatic updates. It has to arrive together with that setup, which first needs a protection rule on `staging`; the operator adds those.
+
+## 2027-01-01: a send that gets no answer keeps what was typed (`fix/keep-message-on-dropped-send`, into `staging`)
+
+When the connection drops while the form is sending, SvelteKit hands the form an
+`error` result, and applying one swaps the whole page for "500 Internal Error".
+The visitor lost the message and was told nothing useful. Reproduced in a
+browser on this site's production build by cutting the POST: the form was gone
+and nothing had been sent. The page now stays as it is, with everything typed
+still in it, and says "We couldn't send that. Check your connection and try
+again." Pressing send again with the connection back delivered the message once,
+whole.
+
+The error sits just above the button, where a refused send already showed, and
+the page scrolls the button back into view as it did for those. Focus stays on
+the button. An old error is taken away while a new send is running, so the same
+words are announced again.
+
+The fix came from reddoorla/reddoor-starter (#284). The unit test drives the
+form's own submit callback; putting the old line back turns it red.
